@@ -1,8 +1,14 @@
 import { db } from '../config/db.js'
+import { env } from '../config/env.js'
 import { exigirTextoPermitido } from '../services/moderacaoDeTexto.js'
+import { conferirChavesDaMensagem } from './chaveCriptoModel.js'
 import { erroHttp } from '../utils/erroHttp.js'
 import { formatarAudioDoChat, formatarFotoDoChat, formatarVideoDoChat } from '../utils/fotos.js'
 import { lerId, lerTexto } from '../utils/validacao.js'
+
+const SELECIONAR_MENSAGEM = `SELECT id, conversa_id, remetente_id, texto, foto, video, audio, audio_segundos, audio_ondas, enviada_em, lida, entregue_em, editada_em, apagada_em,
+                                   cifra, chave_remetente_id, chave_destinatario_id
+                              FROM mensagem WHERE id = ?`
 
 // Editar e "apagar para todos" seguem os prazos do WhatsApp
 export const PRAZO_PARA_EDITAR_S = 15 * 60
@@ -25,7 +31,15 @@ export function formatarMensagem(m) {
     entregue: Boolean(m.entregue_em) || Boolean(m.lida),
     editada: Boolean(m.editada_em) && !apagada,
     apagada: apagada,
+    // criptografia de ponta a ponta: o texto vem vazio e só o navegador de quem conversa abre a cifra
+    ...(m.cifra && !apagada ? { cifra: m.cifra, chave_remetente_id: m.chave_remetente_id, chave_destinatario_id: m.chave_destinatario_id } : {}),
   }
+}
+
+// Com a criptografia ligada, mensagem de texto precisa ir cifrada: o servidor recusa texto aberto (só foto e
+// vídeo continuam com legenda aberta, que passa pela moderação).
+function exigirCifraNoTexto() {
+  if (env.e2eeChat) throw erroHttp(400, 'Com a criptografia de ponta a ponta ligada, a mensagem de texto precisa ir cifrada.')
 }
 
 export async function buscarMensagens(conversaId, usuarioId) {
@@ -77,7 +91,8 @@ export async function buscarMensagens(conversaId, usuarioId) {
 
     // as que a pessoa apagou só para ela não voltam
     const [mensagens] = await conexao.query(
-      `SELECT m.id, m.conversa_id, m.remetente_id, m.texto, m.foto, m.video, m.audio, m.audio_segundos, m.audio_ondas, m.enviada_em, m.lida, m.entregue_em, m.editada_em, m.apagada_em
+      `SELECT m.id, m.conversa_id, m.remetente_id, m.texto, m.foto, m.video, m.audio, m.audio_segundos, m.audio_ondas, m.enviada_em, m.lida, m.entregue_em, m.editada_em, m.apagada_em,
+              m.cifra, m.chave_remetente_id, m.chave_destinatario_id
        FROM mensagem m
        WHERE m.conversa_id = ?
          AND NOT EXISTS (SELECT 1 FROM mensagem_oculta o WHERE o.mensagem_id = m.id AND o.usuario_id = ?)
@@ -141,18 +156,28 @@ export async function buscarMensagens(conversaId, usuarioId) {
 // legenda (o áudio não tem legenda); sem anexo, o texto é obrigatório.
 // programadaId: a mensagem programada que está saindo agora. Ela sai da fila na mesma transação em que a
 // mensagem é gravada; se outra pessoa (ou o "Enviar agora") já mandou, nada é gravado (404).
-export async function salvarMensagem(conversaId, usuarioId, texto, foto = null, video = null, audio = null, { programadaId = null } = {}) {
+// cifrada: { cifra, chaveRemetenteId, chaveDestinatarioId } (criptografia de ponta a ponta, só texto). O
+// servidor não lê nem modera esse texto: a conferência das regras roda no navegador antes de cifrar.
+export async function salvarMensagem(conversaId, usuarioId, texto, foto = null, video = null, audio = null, { programadaId = null, cifrada = null, exigirChavesAtivas = true } = {}) {
   // Essas validações também são usadas pelo Socket.IO.
   conversaId = lerId(conversaId, 'id da conversa')
   const temAnexo = Boolean(foto || video || audio)
 
-  texto = audio ? '' : lerTexto(texto, 'texto', {
-    obrigatorio: !temAnexo,
-    min: temAnexo ? 0 : 1,
-    max: 1000,
-  }) ?? ''
-  // moderação (vale para o envio pela API, pelo Socket.IO e para a programada na hora de sair)
-  exigirTextoPermitido({ texto }, { onde: 'chat', usuarioId })
+  if (cifrada) {
+    if (!env.e2eeChat) throw erroHttp(400, 'A criptografia de ponta a ponta está desligada neste servidor.')
+    if (temAnexo) throw erroHttp(400, 'A criptografia de ponta a ponta vale só para mensagem de texto.')
+    if (texto !== undefined && texto !== null && texto !== '') throw erroHttp(400, 'Mensagem cifrada não leva texto aberto junto.')
+    texto = ''
+  } else {
+    texto = audio ? '' : lerTexto(texto, 'texto', {
+      obrigatorio: !temAnexo,
+      min: temAnexo ? 0 : 1,
+      max: 1000,
+    }) ?? ''
+    if (!temAnexo) exigirCifraNoTexto()
+    // moderação (vale para o envio pela API, pelo Socket.IO e para a programada na hora de sair)
+    exigirTextoPermitido({ texto }, { onde: 'chat', usuarioId })
+  }
 
   const conexao = await db.getConnection()
 
@@ -187,10 +212,21 @@ export async function salvarMensagem(conversaId, usuarioId, texto, foto = null, 
       throw erroHttp(403, 'Você não participa desta conversa.')
     }
 
+    if (cifrada) {
+      await conferirChavesDaMensagem(conexao, {
+        remetenteId: usuarioId,
+        destinatarioId: comprador ? vendedorId : conversa.comprador_id,
+        chaveRemetenteId: cifrada.chaveRemetenteId,
+        chaveDestinatarioId: cifrada.chaveDestinatarioId,
+        exigirAtivas: exigirChavesAtivas,
+      })
+    }
+
     const [resultado] = await conexao.query(
-      `INSERT INTO mensagem (conversa_id, remetente_id, texto, foto, video, audio, audio_segundos, audio_ondas)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [conversaId, usuarioId, texto, foto, video, audio?.arquivo ?? null, audio?.segundos ?? null, audio?.ondas ?? null],
+      `INSERT INTO mensagem (conversa_id, remetente_id, texto, foto, video, audio, audio_segundos, audio_ondas, cifra, chave_remetente_id, chave_destinatario_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [conversaId, usuarioId, texto, foto, video, audio?.arquivo ?? null, audio?.segundos ?? null, audio?.ondas ?? null,
+        cifrada?.cifra ?? null, cifrada?.chaveRemetenteId ?? null, cifrada?.chaveDestinatarioId ?? null],
     )
 
     if (programadaId) {
@@ -201,12 +237,7 @@ export async function salvarMensagem(conversaId, usuarioId, texto, foto = null, 
       if (saiu.affectedRows !== 1) throw erroHttp(404, 'Mensagem programada não encontrada.')
     }
 
-    const [mensagens] = await conexao.query(
-      `SELECT id, conversa_id, remetente_id, texto, foto, video, audio, audio_segundos, audio_ondas, enviada_em, lida, entregue_em, editada_em, apagada_em
-       FROM mensagem
-       WHERE id = ?`,
-      [resultado.insertId],
-    )
+    const [mensagens] = await conexao.query(SELECIONAR_MENSAGEM, [resultado.insertId])
 
     const mensagem = formatarMensagem(mensagens[0])
     // quem mandou: o aviso de mensagem nova mostra a foto e o nome (sem foto, as iniciais, como no perfil)
@@ -282,6 +313,7 @@ export async function idsDasConversasDoAnuncio(anuncioId) {
 async function mensagemDaConversa(conexao, conversaId, mensagemId, usuarioId) {
   const [linhas] = await conexao.query(
     `SELECT m.id, m.conversa_id, m.remetente_id, m.texto, m.foto, m.video, m.audio, m.audio_segundos, m.audio_ondas, m.enviada_em, m.lida, m.entregue_em, m.editada_em, m.apagada_em,
+            m.cifra, m.chave_remetente_id, m.chave_destinatario_id,
             TIMESTAMPDIFF(SECOND, m.enviada_em, NOW()) AS idade_s, c.comprador_id, a.usuario_id AS vendedor_id
        FROM conversa c
        JOIN anuncio a ON a.id = c.anuncio_id
@@ -313,10 +345,10 @@ async function naTransacao(trabalho) {
   }
 }
 
-const SELECIONAR_MENSAGEM = 'SELECT id, conversa_id, remetente_id, texto, foto, video, audio, audio_segundos, audio_ondas, enviada_em, lida, entregue_em, editada_em, apagada_em FROM mensagem WHERE id = ?'
-
 // PATCH: só quem enviou, até 15 minutos depois. Mensagem com foto pode ficar sem legenda.
-export async function editarMensagem(conversaId, mensagemId, usuarioId, texto) {
+// Mensagem cifrada: a edição vem cifrada também (mesmo id dentro da cifra, número de edição maior; quem
+// recebe confere). Mensagem de texto aberta não é editada com a criptografia ligada.
+export async function editarMensagem(conversaId, mensagemId, usuarioId, texto, cifrada = null) {
   conversaId = lerId(conversaId, 'id da conversa')
   mensagemId = lerId(mensagemId, 'id da mensagem')
   return naTransacao(async (conexao) => {
@@ -325,6 +357,21 @@ export async function editarMensagem(conversaId, mensagemId, usuarioId, texto) {
     if (mensagem.apagada_em) throw erroHttp(409, 'Esta mensagem foi apagada.')
     if (mensagem.idade_s > PRAZO_PARA_EDITAR_S) throw erroHttp(409, 'Só dá para editar até 15 minutos depois de enviar.')
     if (mensagem.audio) throw erroHttp(409, 'Áudio não pode ser editado. Apague e grave de novo.')
+    if (mensagem.cifra || cifrada) {
+      if (!env.e2eeChat) throw erroHttp(400, 'A criptografia de ponta a ponta está desligada neste servidor.')
+      if (!mensagem.cifra) throw erroHttp(400, 'Esta mensagem foi enviada sem criptografia e não pode virar cifrada.')
+      if (!cifrada) throw erroHttp(400, 'A edição de uma mensagem cifrada precisa ir cifrada.')
+      if (texto !== undefined && texto !== null && texto !== '') throw erroHttp(400, 'Mensagem cifrada não leva texto aberto junto.')
+      const destinatarioId = participantes.find((id) => id !== usuarioId)
+      await conferirChavesDaMensagem(conexao, { remetenteId: usuarioId, destinatarioId, chaveRemetenteId: cifrada.chaveRemetenteId, chaveDestinatarioId: cifrada.chaveDestinatarioId })
+      await conexao.query(
+        'UPDATE mensagem SET cifra = ?, chave_remetente_id = ?, chave_destinatario_id = ?, editada_em = NOW() WHERE id = ?',
+        [cifrada.cifra, cifrada.chaveRemetenteId, cifrada.chaveDestinatarioId, mensagemId],
+      )
+      const [[atual]] = await conexao.query(SELECIONAR_MENSAGEM, [mensagemId])
+      return { mensagem: formatarMensagem(atual), participantes }
+    }
+    if (!mensagem.foto && !mensagem.video) exigirCifraNoTexto()
     const novo = lerTexto(texto, 'texto', { obrigatorio: !mensagem.foto && !mensagem.video, min: mensagem.foto || mensagem.video ? 0 : 1, max: 1000 }) ?? ''
     exigirTextoPermitido({ texto: novo }, { onde: 'chat', usuarioId })
     if (novo !== mensagem.texto) {
@@ -348,7 +395,12 @@ export async function apagarParaTodos(conversaId, mensagemId, usuarioId) {
       if (mensagem.idade_s > PRAZO_PARA_APAGAR_PARA_TODOS_S) {
         throw erroHttp(409, 'Só dá para apagar para todos até 2 dias depois de enviar. Você ainda pode apagar só para você.')
       }
-      await conexao.query("UPDATE mensagem SET texto = '', foto = NULL, video = NULL, audio = NULL, audio_segundos = NULL, audio_ondas = NULL, apagada_em = NOW() WHERE id = ?", [mensagemId])
+      await conexao.query(
+        `UPDATE mensagem SET texto = '', foto = NULL, video = NULL, audio = NULL, audio_segundos = NULL, audio_ondas = NULL,
+                             cifra = NULL, chave_remetente_id = NULL, chave_destinatario_id = NULL, apagada_em = NOW()
+          WHERE id = ?`,
+        [mensagemId],
+      )
     }
     const [[atual]] = await conexao.query(SELECIONAR_MENSAGEM, [mensagemId])
     return {

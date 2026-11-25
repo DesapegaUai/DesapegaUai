@@ -64,6 +64,25 @@ export async function avisarAvaliacaoRecebida(avaliacao) {
 }
 
 /**
+ * Criptografia do chat: a cópia da chave protegida pelo PIN foi baixada (aparelho novo ou alguém tentando).
+ * Vai para o sininho e, por push, para os aparelhos da pessoa, para ela perceber se não foi ela.
+ */
+export async function avisarCopiaDeRecuperacaoBaixada(usuarioId) {
+  try {
+    const aviso = await repo.criarAviso({
+      usuarioId,
+      tipo: 'seguranca_chat',
+      titulo: 'Sua cópia de recuperação foi baixada',
+      texto: 'A cópia da chave do chat protegida pelo seu PIN foi baixada agora. Se não foi você, troque o PIN e a chave.',
+    })
+    avisarUsuarios([usuarioId], 'nova_notificacao', aviso)
+    await push.enviarPara([usuarioId], { titulo: aviso.titulo, texto: aviso.texto, url: '/conversas', tag: 'seguranca-chat' })
+  } catch (erro) {
+    console.error('Não foi possível avisar sobre a cópia de recuperação:', erro.message)
+  }
+}
+
+/**
  * Mensagem nova no chat: notificação no aparelho de quem recebe, sem precisar ativar nada no sininho
  * (basta o navegador ter permitido as notificações). Quem está com o site na tela não recebe, porque
  * a mensagem já aparece no próprio site. Só não chega para quem desligou "Avisar mensagens novas".

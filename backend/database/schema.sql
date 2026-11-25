@@ -7,8 +7,8 @@ USE desapegauai;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS comparecimento, procura, lista_compras, denuncia_anuncio, historico_preco, denuncia, inscricao_push, notificacao, preferencia_localizacao, localizacao_usuario, localizacao_anuncio,
-  avaliacao, mensagem_programada, mensagem_fixada, conversa_fixada, mensagem_oculta, mensagem, conversa, favorito, foto_anuncio, anuncio, subcategoria, categoria, usuario,
+DROP TABLE IF EXISTS comparecimento, procura, lista_compras, denuncia_anuncio, historico_preco, denuncia_mensagem, denuncia, inscricao_push, notificacao, preferencia_localizacao, localizacao_usuario, localizacao_anuncio,
+  avaliacao, mensagem_programada, mensagem_fixada, conversa_fixada, mensagem_oculta, mensagem, chave_cripto, conversa, favorito, foto_anuncio, anuncio, subcategoria, categoria, usuario,
   rua, bairro, cidade;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -273,6 +273,30 @@ CREATE TABLE favorito (
   CONSTRAINT fk_favorito_anuncio FOREIGN KEY (anuncio_id) REFERENCES anuncio (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Criptografia de ponta a ponta do chat (versão 1: só as mensagens de texto).
+-- Chave pública da conta de cada pessoa (ECDH na curva P-256). A chave privada nunca chega aqui: fica no
+-- navegador. Se a pessoa criar um PIN, fica aqui uma cópia da privada cifrada com esse PIN (scrypt + AES-GCM),
+-- que o servidor não consegue abrir. Uma chave ativa por pessoa; a que foi trocada continua guardada,
+-- porque as mensagens antigas apontam para ela.
+CREATE TABLE chave_cripto (
+  id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  usuario_id     INT UNSIGNED  NOT NULL,
+  publica        CHAR(87)      NOT NULL,                              -- ponto da curva P-256 (65 bytes) em base64url
+  impressao      CHAR(64)      NOT NULL,                              -- SHA-256 da chave pública, em hexadecimal
+  copia_pin      VARCHAR(120)  NULL,                                  -- privada cifrada com o PIN: 1.custo.sal.iv.cifra
+  ativa          BOOLEAN       NULL DEFAULT TRUE,                     -- TRUE na chave em uso, NULL na trocada (o UNIQUE deixa só uma TRUE)
+  criada_em      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  substituida_em DATETIME      NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_chave_cripto_ativa (usuario_id, ativa),
+  UNIQUE KEY uq_chave_cripto_impressao (impressao),
+  CONSTRAINT fk_chave_cripto_usuario FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE,
+  CONSTRAINT ck_chave_cripto_publica   CHECK (publica REGEXP '^[A-Za-z0-9_-]{87}$'),
+  CONSTRAINT ck_chave_cripto_impressao CHECK (impressao REGEXP '^[0-9a-f]{64}$' AND CAST(impressao AS BINARY) = CAST(LOWER(impressao) AS BINARY)),   -- o REGEXP não diferencia maiúsculas (collation _ci)
+  CONSTRAINT ck_chave_cripto_copia     CHECK (copia_pin IS NULL OR copia_pin REGEXP '^1[.](1[5-9]|20)[.][A-Za-z0-9_-]{22}[.][A-Za-z0-9_-]{16}[.][A-Za-z0-9_-]{64}$'),
+  CONSTRAINT ck_chave_cripto_ativa     CHECK ((ativa IS NOT NULL AND ativa = TRUE AND substituida_em IS NULL) OR (ativa IS NULL AND substituida_em IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE conversa (
   id            INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   anuncio_id    INT UNSIGNED  NOT NULL,
@@ -305,11 +329,22 @@ CREATE TABLE mensagem (
   entregue_em  DATETIME       NULL,                                  -- chegou no aparelho de quem recebe (site aberto)
   editada_em   DATETIME       NULL,                                  -- quando o texto foi editado (até 15 min depois de enviar)
   apagada_em   DATETIME       NULL,                                  -- "apagar para todos": o texto e a foto saem
+  -- Mensagem de texto cifrada no navegador (criptografia de ponta a ponta). O servidor guarda e entrega, mas
+  -- não lê: o texto fica vazio e a cifra vem no formato 1.iv.iv.chave.cifra (base64url).
+  cifra        VARCHAR(5600)  NULL,
+  chave_remetente_id    INT UNSIGNED NULL,                           -- chave_cripto de quem enviou, usada nesta cifra
+  chave_destinatario_id INT UNSIGNED NULL,                           -- chave_cripto de quem recebe, usada nesta cifra
   PRIMARY KEY (id),
   KEY ix_mensagem_conversa (conversa_id, id),
+  KEY ix_mensagem_chave_remetente (chave_remetente_id),
+  KEY ix_mensagem_chave_destinatario (chave_destinatario_id),
   CONSTRAINT fk_mensagem_conversa  FOREIGN KEY (conversa_id)  REFERENCES conversa (id) ON DELETE CASCADE,
   CONSTRAINT fk_mensagem_remetente FOREIGN KEY (remetente_id) REFERENCES usuario (id) ON DELETE CASCADE,
-  CONSTRAINT ck_mensagem_texto CHECK (TRIM(texto) <> '' OR foto IS NOT NULL OR video IS NOT NULL OR audio IS NOT NULL OR apagada_em IS NOT NULL),   -- precisa ter texto, foto, vídeo ou áudio (a apagada fica vazia)
+  CONSTRAINT fk_mensagem_chave_remetente    FOREIGN KEY (chave_remetente_id)    REFERENCES chave_cripto (id) ON DELETE SET NULL,
+  CONSTRAINT fk_mensagem_chave_destinatario FOREIGN KEY (chave_destinatario_id) REFERENCES chave_cripto (id) ON DELETE SET NULL,
+  CONSTRAINT ck_mensagem_texto CHECK (TRIM(texto) <> '' OR foto IS NOT NULL OR video IS NOT NULL OR audio IS NOT NULL OR cifra IS NOT NULL OR apagada_em IS NOT NULL),   -- precisa ter texto, foto, vídeo, áudio ou cifra (a apagada fica vazia)
+  CONSTRAINT ck_mensagem_cifra CHECK (cifra IS NULL OR (texto = '' AND foto IS NULL AND video IS NULL AND audio IS NULL
+    AND cifra REGEXP '^1[.][A-Za-z0-9_-]{16}[.][A-Za-z0-9_-]{16}[.][A-Za-z0-9_-]{64}[.][A-Za-z0-9_-]{70,5402}$')),
   CONSTRAINT ck_mensagem_foto  CHECK (foto IS NULL OR foto REGEXP '^[a-f0-9]{32}$'),
   CONSTRAINT ck_mensagem_video CHECK (video IS NULL OR video REGEXP '^[a-f0-9]{32}[.](mp4|webm|mov)$'),
   CONSTRAINT ck_mensagem_audio CHECK (audio IS NULL OR (audio REGEXP '^[a-f0-9]{32}[.]m4a$' AND audio_segundos BETWEEN 1 AND 120 AND audio_ondas REGEXP '^[0-9a-v]{40}$'))
@@ -364,12 +399,22 @@ CREATE TABLE mensagem_programada (
   texto          VARCHAR(1000)  NOT NULL,
   enviar_em      DATETIME       NOT NULL,
   criada_em      DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- programada cifrada: o navegador cifra na hora de programar; na hora certa a cifra vai igual para a mensagem
+  cifra          VARCHAR(5600)  NULL,
+  chave_remetente_id    INT UNSIGNED NULL,
+  chave_destinatario_id INT UNSIGNED NULL,
   PRIMARY KEY (id),
   KEY ix_programada_hora (enviar_em),
   KEY ix_programada_conversa (conversa_id, remetente_id),
+  KEY ix_programada_chave_remetente (chave_remetente_id),
+  KEY ix_programada_chave_destinatario (chave_destinatario_id),
   CONSTRAINT fk_programada_conversa  FOREIGN KEY (conversa_id)  REFERENCES conversa (id) ON DELETE CASCADE,
   CONSTRAINT fk_programada_remetente FOREIGN KEY (remetente_id) REFERENCES usuario (id)  ON DELETE CASCADE,
-  CONSTRAINT ck_programada_texto CHECK (TRIM(texto) <> '')
+  CONSTRAINT fk_programada_chave_remetente    FOREIGN KEY (chave_remetente_id)    REFERENCES chave_cripto (id) ON DELETE SET NULL,
+  CONSTRAINT fk_programada_chave_destinatario FOREIGN KEY (chave_destinatario_id) REFERENCES chave_cripto (id) ON DELETE SET NULL,
+  CONSTRAINT ck_programada_texto CHECK (TRIM(texto) <> '' OR cifra IS NOT NULL),
+  CONSTRAINT ck_programada_cifra CHECK (cifra IS NULL OR (texto = ''
+    AND cifra REGEXP '^1[.][A-Za-z0-9_-]{16}[.][A-Za-z0-9_-]{16}[.][A-Za-z0-9_-]{64}[.][A-Za-z0-9_-]{70,5402}$'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Avaliação do vendedor, feita por quem comprou. Fica guardada mesmo se o anúncio for excluído
@@ -415,6 +460,29 @@ CREATE TABLE denuncia (
   CONSTRAINT ck_denuncia_motivo   CHECK (motivo IN ('golpe', 'ofensa', 'spam', 'proibido', 'perfil_falso', 'outro')),
   CONSTRAINT ck_denuncia_situacao CHECK (situacao IN ('aberta', 'analisada')),
   CONSTRAINT ck_denuncia_usuarios CHECK (denunciante_id <> denunciado_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Mensagens que quem denunciou a conversa escolheu mostrar para a equipe (é voluntário).
+-- Mensagem cifrada: a pessoa entrega a chave só daquela mensagem; o servidor abre a cifra guardada, confere
+-- e guarda o texto aqui. A chave não é salva e o resto da conversa continua fechado para o servidor.
+-- O texto fica mesmo se a mensagem for apagada depois (mensagem_id vira NULL), para a prova não sumir.
+CREATE TABLE denuncia_mensagem (
+  id            INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  denuncia_id   INT UNSIGNED  NOT NULL,
+  mensagem_id   INT UNSIGNED  NULL,
+  remetente_id  INT UNSIGNED  NULL,                                   -- quem escreveu (NULL se a conta for excluída)
+  texto         VARCHAR(1000) NOT NULL,                               -- texto conferido pelo servidor
+  cifrada       BOOLEAN       NOT NULL,                               -- TRUE: era cifrada e foi aberta com a chave entregue
+  enviada_em    DATETIME      NOT NULL,
+  criada_em     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_denuncia_mensagem (denuncia_id, mensagem_id),
+  KEY ix_denuncia_mensagem_mensagem (mensagem_id),
+  KEY ix_denuncia_mensagem_remetente (remetente_id),
+  CONSTRAINT fk_denuncia_mensagem_denuncia  FOREIGN KEY (denuncia_id)  REFERENCES denuncia (id) ON DELETE CASCADE,
+  CONSTRAINT fk_denuncia_mensagem_mensagem  FOREIGN KEY (mensagem_id)  REFERENCES mensagem (id) ON DELETE SET NULL,
+  CONSTRAINT fk_denuncia_mensagem_remetente FOREIGN KEY (remetente_id) REFERENCES usuario (id)  ON DELETE SET NULL,
+  CONSTRAINT ck_denuncia_mensagem_texto CHECK (TRIM(texto) <> '')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Denúncia de anúncio (os três pontinhos da página do anúncio). Cada pessoa denuncia um anúncio uma vez.
@@ -497,7 +565,7 @@ CREATE TABLE notificacao (
   id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   usuario_id INT UNSIGNED  NOT NULL,
   tipo       ENUM('novo_anuncio', 'nova_avaliacao', 'procura_atendida', 'lista_compras', 'queda_preco',
-                  'anuncio_em_analise', 'anuncio_liberado', 'anuncio_removido') NOT NULL,
+                  'anuncio_em_analise', 'anuncio_liberado', 'anuncio_removido', 'seguranca_chat') NOT NULL,
   anuncio_id INT UNSIGNED  NULL,
   titulo     VARCHAR(120)  NOT NULL,
   texto      VARCHAR(255)  NOT NULL,

@@ -50,6 +50,12 @@ export const env = {
     contato: process.env.VAPID_CONTATO || 'https://github.com/DesapegaUai/DesapegaUai', // mailto: ou https:
   },
 
+  // Criptografia de ponta a ponta no texto do chat (versão experimental, docs/criptografia-do-chat.md).
+  // Só liga em desenvolvimento, com E2EE_CHAT=true. No site publicado fica desligada até a revisão
+  // independente do protocolo: para ligar lá, é preciso tirar o !producao daqui de propósito.
+  // Os testes ligam e desligam mudando env.e2eeChat (por isso o código lê na hora, sem guardar).
+  e2eeChat: !producao && process.env.E2EE_CHAT === 'true',
+
   silenciarLogs: emTeste,
   logRequisicoes: process.env.LOG_REQUISICOES === 'true',
 }

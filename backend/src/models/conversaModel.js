@@ -108,6 +108,9 @@ export async function listarConversas(usuarioId, filtro) {
        ultima.remetente_id AS mensagem_remetente_id,
        ultima.enviada_em AS mensagem_enviada_em,
        ultima.apagada_em AS mensagem_apagada_em,
+       ultima.cifra AS mensagem_cifra,
+       ultima.chave_remetente_id AS mensagem_chave_remetente_id,
+       ultima.chave_destinatario_id AS mensagem_chave_destinatario_id,
        (
          SELECT COUNT(*)
          FROM mensagem m
@@ -193,6 +196,12 @@ export async function listarConversas(usuarioId, filtro) {
         remetente_id: resultado.mensagem_remetente_id,
         enviada_em: resultado.mensagem_enviada_em,
         minha: resultado.mensagem_remetente_id === usuarioId,
+        // cifrada: o texto vem vazio e a lista abre a cifra no navegador (o servidor não sabe o que diz)
+        ...(resultado.mensagem_cifra && !resultado.mensagem_apagada_em ? {
+          cifra: resultado.mensagem_cifra,
+          chave_remetente_id: resultado.mensagem_chave_remetente_id,
+          chave_destinatario_id: resultado.mensagem_chave_destinatario_id,
+        } : {}),
       }
     }
 

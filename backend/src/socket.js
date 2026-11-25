@@ -7,6 +7,7 @@ import { env } from './config/env.js'
 import { listarParceirosDeConversa, marcarComoLidas, participantesDaConversa, salvarMensagem, marcarComoEntregues } from './models/mensagemModel.js'
 import * as usuarioModel from './models/usuarioModel.js'
 import { avisarMensagemNova } from './services/notificacaoService.js'
+import { lerCifrada } from './services/criptografiaDoChat.js'
 import { registrar } from './utils/log.js'
 import { usuarioDoCookie } from './middlewares/autenticacao.js'
 import { lerId } from './utils/validacao.js'
@@ -114,7 +115,8 @@ export function iniciarSocket(servidor) {
       if (typeof responder !== 'function') return
       if (!podeMandarMensagem()) return responder({ ok: false, erro: 'Muitas mensagens em pouco tempo. Aguarde alguns segundos.' })
       try {
-        const resultado = await salvarMensagem(dados?.conversa_id, usuarioId, dados?.texto)
+        // { conversa_id, texto } ou, com a criptografia ligada, { conversa_id, cifra, chave_remetente_id, chave_destinatario_id }
+        const resultado = await salvarMensagem(dados?.conversa_id, usuarioId, dados?.texto, null, null, null, { cifrada: lerCifrada(dados) })
         await marcarEntregueSeOnline(resultado.mensagem, resultado.participantes)
         avisarUsuarios(resultado.participantes, 'nova_mensagem', resultado.mensagem)
         avisarMensagemNova(resultado.mensagem, resultado.participantes) // notificação no aparelho de quem não está no site

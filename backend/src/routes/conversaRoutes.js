@@ -22,6 +22,7 @@ conversaRoutes.post('/:id/videos', limiteMensagens, limiteMidia, receberVideoDoC
 conversaRoutes.get('/:id/videos/:arquivo', conversa.verVideo)
 conversaRoutes.post('/:id/audios', limiteMensagens, limiteMidia, receberAudioDoChat, conversa.enviarAudio)
 conversaRoutes.get('/:id/audios/:arquivo', conversa.verAudio)
+conversaRoutes.get('/:id/chaves', conversa.verChaves)
 conversaRoutes.get('/:id/denuncia', denuncia.ver)
 conversaRoutes.post('/:id/denuncia', limiteGravacao, denuncia.criar)
 conversaRoutes.get('/:id/programadas', conversa.listarProgramadas)

@@ -17,6 +17,24 @@ import { apagarDoDisco } from '../utils/arquivos.js'
 import { avisarUsuarios, estaOnline, marcarEntregueSeOnline } from '../socket.js'
 import { avisarMensagemNova } from '../services/notificacaoService.js'
 import * as programadas from '../services/mensagemProgramadaService.js'
+import { exigirCriptografiaLigada, lerCifrada } from '../services/criptografiaDoChat.js'
+import * as chaveCripto from '../models/chaveCriptoModel.js'
+
+// GET /api/conversas/:id/chaves: as chaves públicas ativas das duas pessoas da conversa (criptografia de
+// ponta a ponta). Quem decide se confia nelas é o navegador (código de segurança), não o servidor.
+export async function verChaves(req, res) {
+  exigirCriptografiaLigada()
+  const conversaId = lerId(req.params.id, 'id da conversa')
+  const participantes = await participantesDaConversa(conversaId)
+  if (!participantes.length) throw erroHttp(404, 'Conversa não encontrada.')
+  if (!participantes.includes(req.usuario.id)) throw erroHttp(403, 'Você não participa desta conversa.')
+  const outroId = participantes.find((id) => id !== req.usuario.id)
+  res.json({
+    outro_usuario_id: outroId,
+    minha: chaveCripto.formatar(await chaveCripto.ativaDe(req.usuario.id), { daPropriaPessoa: true }),
+    outra: chaveCripto.formatar(await chaveCripto.ativaDe(outroId)),
+  })
+}
 
 // GET /api/conversas/:id/programadas: as mensagens programadas de quem pediu (a outra pessoa não vê)
 export async function listarProgramadas(req, res) {
@@ -148,10 +166,13 @@ export async function enviarMensagem(req, res) {
   const conversaId = lerId(req.params.id, 'id da conversa')
   const usuarioId = req.usuario.id
 
+  // { texto } ou, com a criptografia ligada, { cifra, chave_remetente_id, chave_destinatario_id }
   const resultado = await salvarMensagem(
     conversaId,
     usuarioId,
     req.body?.texto,
+    null, null, null,
+    { cifrada: lerCifrada(req.body) },
   )
 
   await marcarEntregueSeOnline(resultado.mensagem, resultado.participantes)
@@ -170,7 +191,7 @@ export async function enviarMensagem(req, res) {
 // PATCH /api/conversas/:id/mensagens/:mensagemId  { texto }
 // Editar a própria mensagem até 15 minutos depois de enviar (como no WhatsApp).
 export async function editarMensagem(req, res) {
-  const resultado = await editarNoBanco(req.params.id, req.params.mensagemId, req.usuario.id, req.body?.texto)
+  const resultado = await editarNoBanco(req.params.id, req.params.mensagemId, req.usuario.id, req.body?.texto, lerCifrada(req.body))
   avisarUsuarios(resultado.participantes, 'mensagem_editada', resultado.mensagem)
   res.json({ mensagem: { ...resultado.mensagem, minha: true } })
 }

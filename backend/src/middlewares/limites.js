@@ -86,3 +86,22 @@ export const limiteGeocodificacao = criarLimite({
   sempre: true,
   mensagem: 'Muitas consultas de endereço em pouco tempo. Aguarde um pouco.',
 })
+
+// Baixar a cópia da chave do chat protegida pelo PIN (criptografia de ponta a ponta): 5 por hora e 20 por
+// dia por conta. Isso atrapalha quem tenta pelo site; quem já tem uma cópia do banco ou de um backup tenta
+// fora dele, sem limite, e aí o que protege é o scrypt somado ao tamanho do PIN.
+export const limiteCopiaPorHora = criarLimite({
+  minutos: 60,
+  maximo: 5,
+  porUsuario: true,
+  sempre: true,
+  mensagem: 'Você já pediu a cópia de recuperação 5 vezes na última hora. Aguarde um pouco.',
+})
+
+export const limiteCopiaPorDia = criarLimite({
+  minutos: 24 * 60,
+  maximo: 20,
+  porUsuario: true,
+  sempre: true,
+  mensagem: 'Você já pediu a cópia de recuperação 20 vezes hoje. Tente de novo amanhã.',
+})

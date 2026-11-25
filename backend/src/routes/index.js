@@ -9,6 +9,7 @@ import { authRoutes } from './authRoutes.js'
 import { categoriaRoutes } from './categoriaRoutes.js'
 import { comparacaoRoutes } from './comparacaoRoutes.js'
 import { conversaRoutes } from './conversaRoutes.js'
+import { criptoRoutes } from './criptoRoutes.js'
 import { favoritoRoutes } from './favoritoRoutes.js'
 import { listaDeComprasRoutes } from './listaDeComprasRoutes.js'
 import { localRoutes } from './localRoutes.js'
@@ -33,6 +34,7 @@ rotas.use('/anuncios', anuncioRoutes)
 rotas.use('/meus-anuncios', meusAnunciosRoutes)
 rotas.use('/favoritos', favoritoRoutes)
 rotas.use('/conversas', conversaRoutes)
+rotas.use('/cripto', criptoRoutes)
 rotas.use('/avaliacoes', avaliacaoRoutes)
 rotas.use('/notificacoes', notificacaoRoutes)
 rotas.use('/procuras', procuraRoutes)
