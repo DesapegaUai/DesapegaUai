@@ -1,0 +1,95 @@
+/* Barra de baixo do celular (components/BarraDeBaixo.jsx), escolhida na prévia de 28/11 ("1+2"): um dock branco
+   flutuante, solto das bordas, com a bolha verde-limão que desliza até o botão da página; o Anunciar no meio é a
+   bola escura com o "+" verde-limão; de vez em quando um brilho verde-limão passa por cima. Igual no Android e no
+   iPhone: fica sempre acima da faixa do próprio aparelho (no iPhone, a linha de voltar para a tela de início). */
+.barra-de-baixo { display: none; }
+
+@media (max-width: 600px) {
+  .barra-de-baixo {
+    --i: 0;
+    position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
+    height: 68px; display: flex; align-items: stretch;
+    border-radius: 26px; background: #fff;
+    box-shadow: 0 14px 30px rgba(20, 51, 31, .16), 0 0 0 1px rgba(20, 51, 31, .05);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    transition: transform .25s ease, opacity .25s ease;
+  }
+  /* enquanto a pessoa digita, a barra desce (senão ela sobe junto com o teclado e cobre o campo) */
+  .barra-de-baixo.escondida { transform: translateY(140%); opacity: 0; pointer-events: none; }
+
+  .bb-aba {
+    position: relative; z-index: 2; flex: 1; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    color: #6F776F; text-decoration: none; -webkit-tap-highlight-color: transparent;
+    transition: color .25s ease;
+  }
+  .bb-aba:hover, .bb-aba:focus { color: #6F776F; }
+  .bb-aba.on, .bb-aba.on:hover { color: #16281C; }
+  .bb-aba:focus-visible { outline: 2px solid #3E8B22; outline-offset: -4px; border-radius: 18px; }
+  .bb-aba svg, .bb-foto { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+  .bb-aba.on svg, .bb-aba.on .bb-foto { transform: translateY(-1px) scale(1.08); }
+  .bb-rotulo { font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
+  .bb-aba.on .bb-rotulo { font-weight: 800; }
+  .bb-foto { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; }
+  .bb-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bb-aba.on .bb-foto { box-shadow: 0 0 0 2px #16281C; }
+
+  /* o Anunciar: a bola escura com o "+" verde-limão, saltando para fora do dock */
+  .bb-anunciar { gap: 5px; color: #16281C; }
+  .bb-anunciar .bb-rotulo { font-weight: 800; }
+  .bb-anunciar-bola {
+    width: 54px; height: 54px; margin-top: -34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #16281C; color: #C6FE32;
+    box-shadow: 0 0 0 5px #fff, 0 10px 20px rgba(22, 40, 28, .3);
+    transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .bb-anunciar-bola svg { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+  .bb-anunciar:active .bb-anunciar-bola { transform: scale(.9); }
+  .bb-anunciar:active .bb-anunciar-bola svg, .bb-anunciar.on .bb-anunciar-bola svg { transform: rotate(90deg); }
+
+  /* a bolha verde-limão: desliza até o botão da página (--i) e estica no caminho (BarraDeBaixo.jsx) */
+  .bb-indicador {
+    position: absolute; z-index: 1; top: 0; left: 0; width: 20%; height: 100%;
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+    pointer-events: none;
+  }
+  .bb-bolha {
+    position: absolute; left: 50%; top: 8px; width: 66px; height: 52px; margin-left: -33px;
+    border-radius: 18px; background: #C6FE32; box-shadow: 0 6px 16px rgba(150, 200, 20, .45);
+  }
+  .barra-de-baixo[data-aba="-1"] .bb-indicador, .barra-de-baixo[data-aba="2"] .bb-indicador { opacity: 0; }
+
+  /* de vez em quando, um brilho verde-limão passa por cima da barra */
+  .bb-brilho { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .bb-brilho::after {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(198, 254, 50, .35), transparent);
+    transform: skewX(-20deg);
+    animation: bb-passar 5s ease-in-out 1s infinite;
+  }
+  @keyframes bb-passar {
+    0% { opacity: 0; transform: skewX(-20deg) translateX(0); }
+    8% { opacity: 1; }
+    40% { opacity: 1; transform: skewX(-20deg) translateX(520%); }
+    41%, 100% { opacity: 0; transform: skewX(-20deg) translateX(520%); }
+  }
+
+  /* o número de conversas novas, em cima do ícone de Mensagens */
+  .barra-de-baixo .selo-msg { top: 8px; right: auto; left: 50%; margin-left: 4px; background: #16281C; color: #C6FE32; box-shadow: 0 0 0 2px #fff; }
+
+  /* as páginas ganham espaço embaixo para nada ficar atrás da barra, e o "+ Anunciar" flutuante sai: o
+     Anunciar agora fica no meio da barra */
+  html.com-barra-de-baixo body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  html.com-barra-de-baixo .fab { display: none; }
+  html.com-barra-de-baixo .aviso-flutuante { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  /* a lista de conversas ocupa a tela inteira: ela termina em cima da barra */
+  html.com-barra-de-baixo .shell:has(.pag-conversas) { height: calc(100vh - 92px); height: calc(100dvh - 92px - env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .bb-indicador, .bb-aba svg, .bb-foto, .bb-anunciar-bola, .bb-anunciar-bola svg { transition: none; }
+  .bb-brilho::after { animation: none; }
+}
+html.sem-animacao .bb-brilho::after { animation: none; }

@@ -34,6 +34,7 @@ import { registrarServiceWorker } from './services/push.js'
 import { carregarSessao } from './services/sessao.js'
 import { conectarTempoReal } from './services/tempoReal.js'
 import PortaDoApp from './components/PortaDoApp.jsx'
+import BarraDeBaixo from './components/BarraDeBaixo.jsx'
 import { esconderTelaDeCarregamento } from './services/telaDeCarregamento.js'
 
 // Rotas (páginas) do site. Cada página nova entra aqui com um <Route>.
@@ -86,6 +87,8 @@ export default function App() {
 
         <Route path="*" element={<NaoEncontrada />} />
       </Routes>
+      {/* fora das páginas: fica montada de uma página para a outra, e a bolha dela desliza (só no celular) */}
+      <BarraDeBaixo />
       <Acessibilidade />
       <PortaDoApp />
     </NotificacoesAnunciosProvider>
