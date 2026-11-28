@@ -1,5 +1,7 @@
-// Celular e tablet (opção B com a caixa A): o sininho e as mensagens ficam no alto, com o número de novos
-// em tempo real; favoritos, conta, cidade, categorias e Anunciar descem do ☰. No computador nada muda.
+// Celular e tablet no navegador: no alto ficam o Início, os Avisos e as Mensagens (com o número de novos em tempo
+// real) em bolinhas, o ☰ escuro e a busca com a cidade junto (prévia de 28/11, opção A). No app instalado, o
+// Início e as Mensagens ficam só na barra de baixo (e2e/barra-de-baixo.spec.js).
+// Favoritos, conta, categorias e Anunciar descem do ☰. No computador nada muda.
 import { expect, test } from '@playwright/test'
 import { entrarComo, semMapaDaInternet } from './ajuda.js'
 
@@ -11,9 +13,13 @@ test('no celular, o ☰ abre o menu que desce: cartão da pessoa, atalhos, cidad
   for (const caminho of ['/', '/busca', '/perfil']) {
     await page.goto(caminho)
     // no alto: Início, o sininho, as mensagens e o ☰ (favoritos, conta e Anunciar ficam no menu)
-    await expect(page.getByRole('banner').getByRole('button', { name: /^Notificações/ })).toBeVisible()
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Mensagens' }).or(page.getByRole('banner').getByRole('button', { name: 'Mensagens' }))).toBeVisible()
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Favoritos' })).toBeHidden()
+    const topo = page.getByRole('banner')
+    await expect(topo.getByRole('button', { name: /^Notificações/ })).toBeVisible()
+    await expect(topo.getByRole('link', { name: /^Mensagens/ }).or(topo.getByRole('button', { name: /^Mensagens/ }))).toBeVisible()
+    await expect(topo.getByRole('link', { name: 'Início' }).or(topo.getByRole('button', { name: 'Início' }))).toBeVisible()
+    await expect(topo.getByRole('link', { name: 'Favoritos' })).toBeHidden()
+    // a busca com a cidade junto: tocar na cidade abre a caixa da cidade
+    await expect(topo.getByRole('button', { name: /Localização:/ }).or(topo.locator('.topo-cidade'))).toBeVisible()
     const menu = page.getByRole('button', { name: 'Abrir menu', exact: true })
     await menu.click()
     const caixa = page.locator('#menu-que-desce')

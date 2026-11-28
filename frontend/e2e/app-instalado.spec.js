@@ -1,8 +1,8 @@
 // O site aberto como app instalado (tela de início do celular) e o que continua igual no navegador.
 // O app de verdade é simulado com o Chrome em janela de app (--app), que responde display-mode: standalone
 // como o app instalado.
-import { chromium, expect, test } from '@playwright/test'
-import { entrarComo, semMapaDaInternet } from './ajuda.js'
+import { expect, test } from '@playwright/test'
+import { abrirApp, entrarComo, semMapaDaInternet } from './ajuda.js'
 
 const TELA_DO_CELULAR = { width: 412, height: 915 }
 
@@ -34,21 +34,6 @@ const pesoForaDoMeio = (pagina, url, { claro = false } = {}) => pagina.evaluate(
 }, [url, claro])
 
 const CELULAR_ANDROID = 'Mozilla/5.0 (Linux; Android 14; moto g84 5G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
-
-// Abre o Chrome como app no endereço pedido (a janela já nasce nele)
-async function abrirApp(base, caminho, opcoes = {}) {
-  const contexto = await chromium.launchPersistentContext('', {
-    channel: 'chrome',
-    baseURL: base,
-    viewport: TELA_DO_CELULAR,
-    hasTouch: true,
-    args: [`--app=${base}${caminho}`],
-    ...opcoes,
-  })
-  await contexto.route(/tile\.openstreetmap\.org/, (rota) => rota.fulfill({ status: 204, body: '' }))
-  const pagina = contexto.pages()[0] ?? await contexto.waitForEvent('page')
-  return { contexto, pagina }
-}
 
 test('no app, quem não está logado abre na tela de entrar e pode continuar sem entrar', async ({ baseURL }) => {
   const { contexto, pagina } = await abrirApp(baseURL, '/')
@@ -318,15 +303,30 @@ test('no navegador: sem ir para a tela de entrar; a acessibilidade fica na setin
   expect(await temaDaPagina(page)).toBe('#3E8B22')
 })
 
-test('no celular, o "+ Anunciar" flutuante dá lugar ao Anunciar no meio da barra de baixo', async ({ page }) => {
+test('no app, o "+ Anunciar" flutuante dá lugar ao Anunciar no meio da barra de baixo', async ({ baseURL }) => {
+  const { contexto, pagina } = await abrirApp(baseURL, '/api/saude')
+  try {
+    await contexto.request.post('/api/auth/teste', { data: { usuario_id: 2 } })
+    for (const caminho of ['/busca', '/categoria/casa', '/anuncios', '/favoritos', '/comparar', '/mapa', '/conversas']) {
+      await pagina.goto(caminho)
+      await expect(pagina.locator('main')).toBeVisible()
+      await expect(pagina.locator('a.fab'), caminho).toBeHidden()
+      await expect(pagina.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Anunciar' }), caminho).toBeVisible()
+    }
+  } finally {
+    await contexto.close()
+  }
+})
+
+test('no navegador do celular não tem a barra de baixo: o "+ Anunciar" flutuante continua onde faz sentido', async ({ page }) => {
   await semMapaDaInternet(page)
   await page.setViewportSize(TELA_DO_CELULAR)
   await entrarComo(page, 2)
-  for (const caminho of ['/busca', '/categoria/casa', '/anuncios', '/favoritos', '/comparar', '/mapa', '/conversas']) {
+  for (const caminho of ['/busca', '/categoria/casa', '/anuncios']) {
     await page.goto(caminho)
     await expect(page.locator('main')).toBeVisible()
-    await expect(page.locator('a.fab'), caminho).toBeHidden()
-    await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Anunciar' }), caminho).toBeVisible()
+    await expect(page.locator('a.fab'), caminho).toBeVisible()
+    await expect(page.locator('.barra-de-baixo'), caminho).toHaveCount(0)
   }
 })
 

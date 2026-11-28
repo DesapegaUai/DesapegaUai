@@ -63,14 +63,14 @@ export default function CabecalhoMarketplace() {
       <header className={`cab${buscaAberta ? ' buscando' : ''}`}>
         <button
           type="button"
-          className="cab-burger"
+          className="cab-burger topo-menu"
           ref={burgerRef}
           aria-label={topoDoMenu !== null ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={topoDoMenu !== null}
           aria-controls="menu-que-desce"
           onClick={alternarMenu}
         >
-          <Icone nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="#3E8B22" />
+          <Icone nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="currentColor" />
         </button>
 
         <Link to="/" className="cab-logo-link" aria-label="DesapegaUai — página inicial">
@@ -127,12 +127,12 @@ export default function CabecalhoMarketplace() {
             com o nome embaixo e a bolha verde-limão no da página (styles/topo-do-site.css) */}
         <nav className="cab-icones topo-dock" aria-label="Atalhos" style={{ '--i': atalhoAtivo }} data-atalho={atalhoAtivo}>
           <span className="topo-bolha" aria-hidden="true" />
-          <Link className={`cab-icone topo-atalho${atalhoAtivo === 0 ? ' on' : ''}`} to="/" aria-label="Início" title="Início">
+          <Link className={`cab-icone topo-atalho topo-tem-embaixo${atalhoAtivo === 0 ? ' on' : ''}`} to="/" aria-label="Início" title="Início">
             <Icone nome="inicio" tamanho={25} cor="currentColor" />
             <span className="topo-nome" aria-hidden="true">Início</span>
           </Link>
           <CaixaNotificacoes />
-          <Link className={`cab-icone tem-selo topo-atalho${atalhoAtivo === 2 ? ' on' : ''}`} to="/conversas" aria-label="Mensagens" title="Mensagens">
+          <Link className={`cab-icone tem-selo topo-atalho topo-tem-embaixo${atalhoAtivo === 2 ? ' on' : ''}`} to="/conversas" aria-label="Mensagens" title="Mensagens">
             <Icone nome="mensagens" tamanho={25} cor="currentColor" />
             <SeloMensagens />
             <span className="topo-nome" aria-hidden="true">Mensagens</span>

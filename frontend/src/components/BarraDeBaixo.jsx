@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import Icone from './IconeMarketplace.jsx';
 import SeloMensagens from './SeloMensagens.jsx';
 import ContextoNotificacoes from './NotificacoesAnunciosContext.js';
+import { emModoApp } from '../services/modoApp.js';
 import { carregarPerfil, usePerfil } from '../services/perfil.js';
 import './BarraDeBaixo.css';
 
@@ -36,6 +37,8 @@ const ehCampo = (el) => el instanceof HTMLElement
  * A barra de baixo do celular (só aparece até 600 px): branca, encaixada na borda de baixo, com a bolha
  * verde-limão que desliza até o botão da página. Fica montada uma vez só (no App), então a bolha anda de um botão
  * para o outro quando a página muda. Some enquanto a pessoa digita, para não subir junto com o teclado.
+ * Só existe no app instalado (pedido dela em 28/11): no navegador do celular ficaria estranho embaixo da barra do
+ * próprio navegador. Lá, o topo mostra o Início e as Mensagens e o "+ Anunciar" flutuante volta.
  */
 export default function BarraDeBaixo() {
   const { pathname } = useLocation();
@@ -45,7 +48,7 @@ export default function BarraDeBaixo() {
   const bolhaRef = useRef(null);
   const anterior = useRef(null);
   const indice = abaDaPagina(pathname);
-  const visivel = !semBarra(pathname);
+  const visivel = emModoApp() && !semBarra(pathname);
 
   // a foto no botão do Perfil
   useEffect(() => {

@@ -92,12 +92,12 @@ export default function Cabecalho({ busca, onBusca }) {
               num dock com o nome embaixo e a bolha verde-limão no da página (styles/topo-do-site.css) */}
           <nav className="topo-dock" aria-label="Atalhos" style={{ '--i': atalhoAtivo }} data-atalho={atalhoAtivo}>
           <span className="topo-bolha" aria-hidden="true" />
-          <button type="button" className={`cabecalho__icone topo-atalho${atalhoAtivo === 0 ? ' on' : ''}`} aria-label="Início" title="Início" onClick={() => navegar('/')}>
+          <button type="button" className={`cabecalho__icone topo-atalho topo-tem-embaixo${atalhoAtivo === 0 ? ' on' : ''}`} aria-label="Início" title="Início" onClick={() => navegar('/')}>
             <IconeAtalho nome="inicio" tamanho={25} cor="currentColor" />
             <span className="topo-nome" aria-hidden="true">Início</span>
           </button>
           <CaixaNotificacoes />
-          <button type="button" className={`cabecalho__icone tem-selo topo-atalho${atalhoAtivo === 2 ? ' on' : ''}`} aria-label="Mensagens" title="Mensagens" onClick={() => navegar('/conversas')}>
+          <button type="button" className={`cabecalho__icone tem-selo topo-atalho topo-tem-embaixo${atalhoAtivo === 2 ? ' on' : ''}`} aria-label="Mensagens" title="Mensagens" onClick={() => navegar('/conversas')}>
             <IconeAtalho nome="mensagens" tamanho={25} cor="currentColor" />
             <SeloMensagens />
             <span className="topo-nome" aria-hidden="true">Mensagens</span>
@@ -119,14 +119,14 @@ export default function Cabecalho({ busca, onBusca }) {
           </button>
           <button
             type="button"
-            className="cabecalho__icone cabecalho__menu"
+            className="cabecalho__icone cabecalho__menu topo-menu"
             ref={burgerRef}
             aria-label={topoDoMenu !== null ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={topoDoMenu !== null}
             aria-controls="menu-que-desce"
             onClick={alternarMenu}
           >
-            <IconeAtalho nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="#3E8B22" />
+            <IconeAtalho nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="currentColor" />
           </button>
         </div>
       </div>
