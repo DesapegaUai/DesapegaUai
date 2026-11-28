@@ -1,63 +1,71 @@
 /* Menu do celular e do tablet: desce logo abaixo do cabeçalho (botão ☰).
-   Com a cara do DesapegaUai: o verde e o verde-limão do logo, o brilho do "Uai" e os ícones em selos */
+   No visual novo (prévia de 28/11, igual ao Perfil e às Mensagens): o crachá verde-limão da pessoa com as ruas ao
+   fundo, a foto no balão e os brilhos do "Uai"; a página aberta em verde-limão com o ícone no quadradinho escuro; a
+   cidade com o pino verde-limão e o "Trocar" escuro; o Anunciar escuro com o "+" verde-limão. As cores dos ícones
+   vêm daqui (currentColor no MenuQueDesce.jsx). */
 .mqd-fundo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(16, 32, 18, .38); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
-.mqd { position: fixed; left: 0; right: 0; z-index: 61; max-width: 640px; margin: 0 auto; max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; border-radius: 0 0 28px 28px; background: linear-gradient(180deg, #F7FBF4 0, #FFFFFF 120px); box-shadow: 0 22px 40px rgba(16, 48, 22, .22); animation: mqd-desce .22s cubic-bezier(.2, .8, .2, 1); }
+.mqd { position: fixed; left: 0; right: 0; z-index: 61; max-width: 640px; margin: 0 auto; max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; border-radius: 0 0 28px 28px; background: #fff; box-shadow: 0 22px 40px rgba(16, 48, 22, .22); animation: mqd-desce .22s cubic-bezier(.2, .8, .2, 1); }
 
-/* cartão da pessoa: verde do logo, brilho do "Uai" e foto com aro verde-limão */
-.mqd-pessoa { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 14px; border-radius: 22px; background: linear-gradient(135deg, #2B6418 0%, #3E8B22 55%, #5DB236 100%); box-shadow: 0 10px 22px rgba(47, 107, 25, .28); color: #fff; text-decoration: none; }
-.mqd-brilho { position: absolute; top: -6px; right: 44px; width: 54px; height: 54px; fill: none; stroke: #B6E36B; stroke-width: 3.2; stroke-linecap: round; opacity: .55; }
-.mqd-avatar { position: relative; flex: none; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .16); box-shadow: 0 0 0 3px #B6E36B; color: #fff; font-weight: 800; font-size: 17px; }
+/* o crachá da pessoa: verde-limão com as ruas, a foto no balão (como no Perfil) e a seta escura */
+.mqd-pessoa {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 300px 300px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 55%, #C6FE32 100%);
+  box-shadow: 0 10px 24px rgba(120, 170, 10, .25); color: #16281C; text-decoration: none;
+}
+.mqd-pessoa:hover, .mqd-pessoa:focus-visible { color: #16281C; }
+.mqd-brilho { position: absolute; top: 9px; right: 58px; width: 13px; height: 17px; color: #16281C; opacity: .45; }
+.mqd-avatar { position: relative; flex: none; width: 52px; height: 52px; border-radius: 19px 19px 19px 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; background: #F4FBE6; box-shadow: 0 6px 14px rgba(46, 106, 25, .22); color: #16281C; font-weight: 800; font-size: 16px; }
 .mqd-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .mqd-pessoa-txt { position: relative; flex: 1; min-width: 0; }
 .mqd-pessoa-txt b { display: block; overflow: hidden; font-size: 16.5px; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
-.mqd-pessoa-txt small { display: block; margin-top: 2px; color: #D9F2C4; font-weight: 600; font-size: 13px; }
-.mqd-pessoa-seta { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .16); }
+.mqd-pessoa-txt small { display: block; margin-top: 2px; color: #4E6A22; font-weight: 700; font-size: 13px; }
+.mqd-pessoa-seta { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #16281C; color: #C6FE32; box-shadow: 0 4px 10px rgba(22, 40, 28, .25); }
 
-/* atalhos: ícone em selo com degradê; o da página atual fica verde cheio */
-.mqd-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-.mqd-atalho { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 6px 12px; border: 1px solid #E2EBDC; border-radius: 20px; background: #fff; box-shadow: 0 4px 12px rgba(20, 51, 31, .05); color: var(--tinta, #16281C); font-weight: 700; font-size: 13.5px; line-height: 1.2; text-align: center; text-decoration: none; transition: transform .12s ease, border-color .15s ease; }
-.mqd-atalho-ic { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #EEF8E6, #D5ECC4); }
-.mqd-atalho.ativo { border-color: #9CCD7E; background: #F6FBF2; }
-.mqd-atalho.ativo .mqd-atalho-ic { background: linear-gradient(145deg, #5DB236, #2F6B19); box-shadow: 0 6px 14px rgba(47, 107, 25, .3); }
+/* atalhos: o ícone num quadradinho branco; o da página aberta fica verde-limão, com o quadradinho escuro */
+.mqd-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.mqd-atalho { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 13px 6px 12px; border-radius: 20px; background: #F4F6F1; color: #16281C; font-weight: 700; font-size: 13.5px; line-height: 1.2; text-align: center; text-decoration: none; transition: transform .12s ease, background-color .15s ease; }
+.mqd-atalho-ic { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #fff; color: #3E8B22; box-shadow: 0 2px 8px rgba(20, 51, 31, .06); transition: background-color .2s ease, color .2s ease; }
+.mqd-atalho.ativo { background: #C6FE32; }
+.mqd-atalho.ativo .mqd-atalho-ic { background: #16281C; color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
 .mqd-atalho:active, .mqd-link:active, .mqd-chip:active { transform: scale(.97); }
 
-/* Favoritos e Procura-se: cartõezinhos com ícone em bolha e seta */
+/* Favoritos e Procura-se: cartõezinhos com o ícone no quadradinho branco e a setinha */
 .mqd-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.mqd-link { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 0 10px 0 8px; border-radius: 16px; background: #F2F7EE; color: var(--tinta, #16281C); font-weight: 700; font-size: 14px; text-decoration: none; transition: transform .12s ease, background-color .15s ease; }
-.mqd-link-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; box-shadow: 0 2px 8px rgba(20, 51, 31, .08); }
-.mqd-link-txt { flex: 1; min-width: 0; }
-.mqd-link.ativo { background: #E3F1D9; }
+.mqd-link { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 0 10px 0 7px; border-radius: 16px; background: #F4F6F1; color: #16281C; font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; transition: transform .12s ease, background-color .15s ease; }
+.mqd-link-ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #fff; color: #3E8B22; box-shadow: 0 2px 8px rgba(20, 51, 31, .06); }
+.mqd-link-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mqd-link.ativo { background: #C6FE32; }
+.mqd-link.ativo .mqd-link-ic { background: #16281C; color: #C6FE32; }
 
-/* cidade */
-.mqd-cidade { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 10px 10px 10px; border: 1px solid #E2EBDC; border-radius: 18px; background: #fff; }
-.mqd-cidade-ic { flex: none; width: 40px; height: 40px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #EEF8E6, #D5ECC4); }
+/* cidade: o pino no círculo verde-limão e o "Trocar" escuro */
+.mqd-cidade { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border: 1.5px solid #E5ECDF; border-radius: 18px; background: #fff; }
+.mqd-cidade-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; }
 .mqd-cidade-txt { flex: 1; min-width: 0; }
 .mqd-cidade-txt b { display: block; font-size: 15px; }
 .mqd-cidade-txt small { display: block; font-size: 12.5px; color: var(--texto-2, #6B726C); }
-.mqd-trocar { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1.5px solid #9CCD7E; border-radius: 999px; background: #F6FBF2; color: var(--marca, #3E8B22); font: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+.mqd-trocar { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #16281C; color: #C6FE32; font: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; box-shadow: 0 6px 14px rgba(22, 40, 28, .2); }
 
 /* categorias: etiquetas que deslizam para o lado (a borda direita esmaece para mostrar que tem mais) */
-.mqd-rotulo { display: flex; align-items: center; gap: 8px; margin: 16px 2px 9px; font-size: 11.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #7E8B7F; }
-.mqd-rotulo::before { content: ''; width: 14px; height: 3px; border-radius: 2px; background: #82C03A; }
+.mqd-rotulo { display: flex; align-items: center; gap: 8px; margin: 16px 2px 9px; font-size: 11.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #6E7B66; }
+.mqd-rotulo::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: #C6FE32; }
 .mqd-chips { display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px 4px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
 .mqd-chips::-webkit-scrollbar { display: none; }
 .mqd-chips li { flex: none; scroll-snap-align: start; }
 .mqd-chips li:last-child { padding-right: 32px; }
-.mqd-chip { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px 0 6px; border: 1px solid #E2EBDC; border-radius: 999px; background: #fff; color: var(--tinta, #16281C); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; transition: transform .12s ease; }
-.mqd-chip-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #EEF6E8; }
+.mqd-chip { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px 0 6px; border-radius: 999px; background: #F1F4EC; color: #16281C; font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; transition: transform .12s ease, background-color .15s ease; }
+.mqd-chip-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: #3E8B22; }
 
-/* Anunciar com brilho e o sair discreto */
-.mqd-anunciar { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; margin-top: 16px; border-radius: 999px; background: linear-gradient(90deg, #4CA02B, #2F6B19); box-shadow: 0 10px 22px rgba(62, 139, 34, .36); color: #fff; font-weight: 800; font-size: 16px; text-decoration: none; }
-.mqd-anunciar::after { content: ''; position: absolute; inset: 0 0 50% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); pointer-events: none; }
-.mqd-anunciar-ic { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; }
+/* o Anunciar escuro com o "+" verde-limão (gira ao tocar) e o sair em vermelho, como no menu da conta */
+.mqd-anunciar { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; margin-top: 16px; border-radius: 999px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .28); color: #fff; font-weight: 800; font-size: 16px; text-decoration: none; }
+.mqd-anunciar-ic { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.mqd-anunciar:active .mqd-anunciar-ic { transform: rotate(90deg); }
 .mqd-anunciar:hover, .mqd-anunciar:focus-visible { color: #fff; }
-.mqd-sair { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 42px; margin-top: 6px; border: 0; background: none; color: #8C968D; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.mqd-sair { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: none; color: #B42318; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
 
 .mqd a:focus-visible, .mqd button:focus-visible { outline: 2px solid var(--marca, #3E8B22); outline-offset: 2px; }
 @media (hover: hover) {
-  .mqd-atalho:hover { border-color: #9CCD7E; }
-  .mqd-link:hover { background: #E8F3E0; }
-  .mqd-chip:hover { border-color: #9CCD7E; }
+  .mqd-atalho:not(.ativo):hover, .mqd-link:not(.ativo):hover, .mqd-chip:hover { background: #EAF0E4; }
+  .mqd-pessoa:hover { box-shadow: 0 12px 28px rgba(120, 170, 10, .32); }
 }
 
 /* tablet: a caixa fica presa à direita, logo abaixo do ☰ */
@@ -70,5 +78,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .mqd { animation: none; }
-  .mqd-atalho, .mqd-link, .mqd-chip { transition: none; }
+  .mqd-atalho, .mqd-link, .mqd-chip, .mqd-atalho-ic, .mqd-anunciar-ic { transition: none; }
 }
