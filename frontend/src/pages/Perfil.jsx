@@ -20,6 +20,8 @@ import {
 import '../styles/marketplace-acoes.css';
 import '../styles/marketplace-avaliacao.css';
 import PreferenciasAvisos from '../components/PreferenciasAvisos.jsx';
+import { CarinhaUai } from '../components/CarinhaUai.jsx';
+import { motivoSemPush } from '../services/push.js';
 
 /**
  * Meu perfil (protótipo 11-perfil, layout "painel"):
@@ -59,6 +61,29 @@ export default function Perfil() {
     Favoritos: perfil.total_favoritos,
     Conversas: totalConversas,
     'Avaliação': notas.qtd ? textoDaMedia(notas.media) : null,
+  };
+
+  // perfil completo: foto, bio e o primeiro anúncio. O selo acadêmico aparece como bônus e não entra na conta
+  // (nem todo mundo é da UFV ou da Univiçosa)
+  const avisoDoSelo = perfil.vinculo_academico
+    ? { tipo: 'sucesso', titulo: 'Vínculo acadêmico verificado', texto: 'Você entrou com o e-mail da UFV ou da Univiçosa. O selo aparece no seu perfil e nos seus anúncios.' }
+    : { tipo: 'info', titulo: 'Como ganhar o selo', texto: 'Entre no DesapegaUai com o seu e-mail @ufv.br ou @univicosa.com.br. O selo aparece sozinho, sem enviar documento.' };
+  const passosDoPerfil = [
+    { id: 'foto', rotulo: 'Foto', feito: Boolean(perfil.foto_url) },
+    { id: 'bio', rotulo: 'Bio', feito: Boolean(perfil.bio), para: '/perfil/editar' },
+    { id: 'anuncio', rotulo: '1º anúncio', feito: (anuncios ?? []).length > 0, para: '/anunciar' },
+    { id: 'selo', rotulo: 'Selo UFV', feito: Boolean(perfil.vinculo_academico), opcional: true },
+  ];
+  const obrigatorios = passosDoPerfil.filter((p) => !p.opcional);
+  const porcentoCompleto = Math.round((obrigatorios.filter((p) => p.feito).length / obrigatorios.length) * 100);
+  // o estado de cada item da conta, ao lado dele
+  const estadoDosAvisos = !motivoSemPush() && typeof Notification !== 'undefined'
+    ? (Notification.permission === 'granted' ? { texto: 'Ligadas', cor: 'verde' } : { texto: Notification.permission === 'denied' ? 'Bloqueadas' : 'Desligadas', cor: 'cinza' })
+    : null;
+  const estadoDoItem = {
+    Notificações: estadoDosAvisos,
+    'Verificação de conta': perfil.vinculo_academico ? { texto: 'Verificado', cor: 'verde' } : { texto: 'Ganhar selo', cor: 'limao' },
+    Endereços: { texto: 'Em breve', cor: 'cinza' },
   };
 
   useEffect(() => { document.title = 'DesapegaUai — Meu perfil'; }, []);
@@ -211,7 +236,7 @@ export default function Perfil() {
   }
 
   return (
-    <LayoutPainel foto={perfil.foto_url}>
+    <LayoutPainel foto={perfil.foto_url} classeMain="meu-perfil">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
       {preferenciasAbertas && <PreferenciasAvisos onFechar={fecharPreferencias} />}
       {privacidadeAberta && createPortal(
@@ -237,39 +262,72 @@ export default function Perfil() {
       )}
       {/* ---------- Coluna esquerda ---------- */}
       <div className="colL">
-        <section className="hero" aria-label="Seu perfil">
-          <span className="ring" /><span className="ring2" />
-          <div className="avwrap">
-            <button
-              type="button"
-              className="av av-trigger"
-              aria-label="Opções da foto do perfil"
-              aria-haspopup="dialog"
-              aria-expanded={fotoMenuAberto}
-              disabled={enviandoFoto || removendoFoto}
-              onClick={() => setFotoMenuAberto((aberto) => !aberto)}
-            >
-              {perfil.foto_url ? <img src={perfil.foto_url} alt="" /> : perfil.iniciais}
-            </button>
-            <button type="button" className="avbtn" aria-label="Opções da foto do perfil" disabled={enviandoFoto || removendoFoto} onClick={abrirOpcoesFoto}>
-              <Icone nome="camera" tamanho={21} cor="#fff" espessura={1.8} />
-            </button>
-            <input ref={fotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="oculto" tabIndex={-1} aria-hidden="true" disabled={enviandoFoto} onChange={escolherFoto} />
-          </div>
-          <div className="hero-txt">
-            <h1 className="hname">{perfil.nome}</h1>
-            <div className="huser">{perfil.usuario}</div>
-            <div className="hmeta cel">
-              <span>Membro desde {perfil.membroDesde}</span>
-              <span className="selo-rep">{selo}</span>
+        {/* o crachá (escolhido na prévia "Crachá do vizinho"): a foto num balão de conversa, os selos e os botões */}
+        <section className="hero cracha" aria-label="Seu perfil">
+          <div className="cracha-l1">
+            <div className="avwrap">
+              <button
+                type="button"
+                className="av av-trigger"
+                aria-label="Opções da foto do perfil"
+                aria-haspopup="dialog"
+                aria-expanded={fotoMenuAberto}
+                disabled={enviandoFoto || removendoFoto}
+                onClick={() => setFotoMenuAberto((aberto) => !aberto)}
+              >
+                {perfil.foto_url ? <img src={perfil.foto_url} alt="" /> : perfil.iniciais}
+              </button>
+              <button type="button" className="avbtn" aria-label="Opções da foto do perfil" disabled={enviandoFoto || removendoFoto} onClick={abrirOpcoesFoto}>
+                <Icone nome="camera" tamanho={17} cor="currentColor" espessura={1.9} />
+              </button>
+              <input ref={fotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="oculto" tabIndex={-1} aria-hidden="true" disabled={enviandoFoto} onChange={escolherFoto} />
             </div>
-            <p className={`hbio${perfil.bio ? '' : ' vazia'}`}>
-              {perfil.bio || 'Adicione uma bio (opcional) — conte um pouco sobre você.'}
-            </p>
-                <Link className="edit" to="/perfil/editar">
-              <Icone nome="lapis" tamanho={19} cor="#fff" espessura={1.8} />
+            <div className="hero-txt">
+              <h1 className="hname">{perfil.nome}</h1>
+              <div className="huser">{perfil.usuario}</div>
+              <div className="cracha-selos">
+                {perfil.membroDesde && <span className="selo-data"><Icone nome="calendario" tamanho={14} cor="currentColor" espessura={2} />desde {perfil.membroDesde}</span>}
+                <span className="selo-rep">{selo}</span>
+                {perfil.vinculo_academico && <span className="selo-vinculo"><Icone nome="verificado" tamanho={14} cor="currentColor" espessura={2} />Vínculo acadêmico</span>}
+              </div>
+            </div>
+          </div>
+          {perfil.bio
+            ? <p className="hbio">{perfil.bio}</p>
+            : <Link className="hbio-vazia" to="/perfil/editar"><Icone nome="lapis" tamanho={16} cor="currentColor" espessura={1.9} />Conte um pouco sobre você</Link>}
+          <div className="cracha-acoes">
+            <Link className="edit" to="/perfil/editar">
+              <Icone nome="lapis" tamanho={18} cor="currentColor" espessura={1.9} />
               Editar perfil
             </Link>
+            {perfil.id && (
+              <Link className="ver-perfil" to={`/usuario/${perfil.id}`}>
+                <Icone nome="olho" tamanho={18} cor="currentColor" espessura={1.9} />
+                Ver meu perfil
+              </Link>
+            )}
+          </div>
+        </section>
+
+        {/* perfil completo: o anel com a carinha viva e o que falta (o selo UFV é opcional: nem todo mundo é
+            da UFV ou da Univiçosa, então não entra na conta) */}
+        <section className="bloco completo" aria-label="Perfil completo">
+          <div className="anel" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle className="anel-trilho" cx="60" cy="60" r="52" /><circle className="anel-cheio" cx="60" cy="60" r="52" style={{ '--pct': porcentoCompleto }} /></svg>
+            <span className="anel-carinha"><CarinhaUai viva /></span>
+          </div>
+          <div className="completo-txt">
+            <b>{porcentoCompleto === 100 ? 'Uai, que capricho!' : 'Uai, falta pouco!'}</b>
+            <span>{porcentoCompleto === 100 ? 'Seu perfil está completo' : <>Seu perfil está <strong>{porcentoCompleto}%</strong> completo</>}</span>
+            <div className="passos">
+              {passosDoPerfil.map((passo) => {
+                const conteudo = <><Icone nome={passo.feito ? 'check' : passo.opcional ? 'estrela' : 'mais'} tamanho={13} cor="currentColor" espessura={2.2} />{passo.rotulo}</>;
+                if (passo.feito) return <span key={passo.id} className="feito">{conteudo}<span className="oculto"> (feito)</span></span>;
+                return passo.para
+                  ? <Link key={passo.id} to={passo.para}>{conteudo}</Link>
+                  : <button key={passo.id} type="button" onClick={() => (passo.id === 'foto' ? abrirOpcoesFoto() : avisar(avisoDoSelo))}>{conteudo}</button>;
+              })}
+            </div>
           </div>
         </section>
         {fotoMenuAberto && (
@@ -319,7 +377,7 @@ export default function Perfil() {
         <section className="bloco kpis" aria-label="Seus números">
           {NUMEROS.map((n) => (
             <Link className="kpi" key={n.rotulo} to={n.para}>
-              <Icone nome={n.icone} tamanho={26} cor="#4CA02B" espessura={1.75} />
+              <span className="kpi-ic"><Icone nome={n.icone} tamanho={20} cor="currentColor" espessura={1.9} /></span>
               <b>{numeros[n.rotulo] ?? '–'}</b>
               <i>{n.rotulo === 'Avaliação' && notas.qtd ? `Avaliação (${notas.qtd})` : n.rotulo}</i>
             </Link>
@@ -329,11 +387,14 @@ export default function Perfil() {
         <h2 className="grp cel">Conta</h2>
         <nav className="bloco links" aria-label="Conta">
           {LINKS_CONTA.map((l) => {
+            const estado = estadoDoItem[l.titulo];
             const conteudo = (
               <>
                 <span className="ib"><Icone nome={l.icone} tamanho={22} cor="#3E8B22" espessura={1.7} /></span>
                 <span className="tx"><b>{l.titulo}</b><i>{l.descricao}</i></span>
-                <Icone nome="seta-direita" tamanho={18} cor="#9AA39B" espessura={1.8} />
+                {estado
+                  ? <span className={`estado ${estado.cor}`}>{estado.texto}</span>
+                  : <span className="seta-redonda"><Icone nome="seta-direita" tamanho={16} cor="currentColor" espessura={2} /></span>}
               </>
             );
             if (l.titulo === 'Notificações') {
@@ -351,11 +412,8 @@ export default function Perfil() {
               );
             }
             if (l.titulo === 'Verificação de conta') {
-              const aviso = perfil.vinculo_academico
-                ? { tipo: 'sucesso', titulo: 'Vínculo acadêmico verificado', texto: 'Você entrou com o e-mail da UFV ou da Univiçosa. O selo aparece no seu perfil e nos seus anúncios.' }
-                : { tipo: 'info', titulo: 'Como ganhar o selo', texto: 'Entre no DesapegaUai com o seu e-mail @ufv.br ou @univicosa.com.br. O selo aparece sozinho, sem enviar documento.' };
               return (
-                <button type="button" className="lk" key={l.titulo} onClick={() => avisar(aviso)}>
+                <button type="button" className="lk" key={l.titulo} onClick={() => avisar(avisoDoSelo)}>
                   {conteudo}
                 </button>
               );
@@ -374,24 +432,31 @@ export default function Perfil() {
         <nav className="bloco links ajuda cel" aria-label="Ajuda">
           <Link className="lk" to="/ajuda/perguntas-frequentes">
             <span className="ib"><Icone nome="ajuda" tamanho={22} cor="#3E8B22" espessura={1.7} /></span>
-            <span className="tx"><b>Ajuda e suporte</b></span>
+            <span className="tx"><b>Ajuda e suporte</b><i>Perguntas frequentes</i></span>
+            <span className="seta-redonda"><Icone nome="seta-direita" tamanho={16} cor="currentColor" espessura={2} /></span>
           </Link>
           <Link className="lk" to="/ajuda/dicas-de-seguranca">
             <span className="ib"><Icone nome="verificado" tamanho={22} cor="#3E8B22" espessura={1.7} /></span>
-            <span className="tx"><b>Dicas de segurança</b></span>
+            <span className="tx"><b>Dicas de segurança</b><i>Negocie sem dor de cabeça</i></span>
+            <span className="seta-redonda"><Icone nome="seta-direita" tamanho={16} cor="currentColor" espessura={2} /></span>
           </Link>
-          <button type="button" className="lk sair" onClick={sair}>
-            <span className="ib"><Icone nome="sair" tamanho={22} cor="#C0392B" espessura={1.7} /></span>
-            <span className="tx"><b>Sair</b></span>
-          </button>
         </nav>
+        <button type="button" className="sair-conta cel" onClick={sair}>
+          <Icone nome="sair" tamanho={19} cor="currentColor" espessura={1.9} />
+          Sair da conta
+        </button>
 
         <section className="bloco sec" id="avaliacoes" aria-labelledby="titulo-avaliacoes">
-          <div className="sech"><h2 id="titulo-avaliacoes">Avaliações recebidas</h2></div>
+          <div className="sech">
+            <h2 id="titulo-avaliacoes">Avaliações recebidas</h2>
+            {notas.qtd > 0
+              ? <span className="aval-media"><b>{textoDaMedia(notas.media)}</b><Estrelas nota={notas.media} tamanho={16} /></span>
+              : <span className="estrelas-vazias" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <Icone key={n} nome="estrela" tamanho={18} cor="currentColor" espessura={1.8} />)}</span>}
+          </div>
           <ul className="lista-aval">
             {carregandoAvaliacoes && <li className="lista-aval-vazia">Carregando avaliações…</li>}
             {!carregandoAvaliacoes && notas.qtd === 0 && (
-              <li className="lista-aval-vazia">Você ainda não recebeu avaliações.</li>
+              <li className="lista-aval-vazia">Você ainda não recebeu avaliações. Quando alguém comprar de você, as estrelas aparecem aqui.</li>
             )}
             {notas.lista.slice(0, 3).map((a) => (
               <li key={a.id}>
