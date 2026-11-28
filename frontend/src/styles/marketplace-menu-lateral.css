@@ -8,15 +8,22 @@
 .painel-nav { flex: none; width: 260px; background: #fff; border-right: 1px solid var(--linha); padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; }
 .nv { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; padding: 0 14px; background: none; font-family: inherit; font-weight: 500; font-size: 16.5px; line-height: 1.2; color: var(--tinta); text-align: left; white-space: nowrap; transition: background-color .15s ease; }
 .nv:hover { color: var(--tinta); }
-.nv.on { background: var(--marca-suave); font-weight: 700; color: var(--marca); }
-.nv .cnt { margin-left: auto; min-width: 26px; height: 26px; border-radius: 13px; background: var(--marca); color: #fff; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
+/* visual novo (prévia de 28/11, opção A): o ícone num quadradinho verde-clarinho; a página aberta verde-limão, com o
+   quadradinho escuro e o ícone verde-limão (o mesmo jeito do menu ☰ do celular) */
+.nv { gap: 12px; min-height: 54px; padding: 0 10px 0 8px; border-radius: 16px; font-weight: 600; transition: background-color .15s ease, box-shadow .15s ease; }
+.nv > svg:first-child { flex: none; box-sizing: content-box; padding: 8px; border-radius: 12px; background: #F2F5EE; color: #3E8B22 !important; transition: background-color .15s ease, color .15s ease; }
+.nv.on { background: #C6FE32; font-weight: 800; color: #16281C; box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
+/* o !important vence a cor que o componente do ícone escreve direto no elemento (style="color: currentColor") */
+.nv.on > svg:first-child { background: #16281C; color: #C6FE32 !important; }
+.nv .cnt { margin-left: auto; min-width: 26px; height: 26px; border-radius: 13px; background: #16281C; color: #C6FE32; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
 .nv-grupo-categoria { position: relative; }
 .nv-categorias { cursor: pointer; }
 .nv-categorias > svg:last-child { margin-left: auto; transition: transform .15s ease; }
 .nv-categorias[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
 .nv-submenu { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 4px 35px; }
 .nv-sub { display: flex; align-items: center; min-height: 40px; border-radius: 10px; padding: 0 12px; color: var(--texto-2); font-size: 15px; }
-.nv-sub:hover, .nv-sub.on { color: var(--marca); background: var(--marca-suave); }
+.nv-sub:hover { color: var(--tinta); background: #F4F8EF; }
+.nv-sub.on { color: #16281C; background: #EFFDC4; }
 .nv-sub.on { font-weight: 700; }
 .nv-div { height: 1px; background: var(--linha); margin: 14px 8px; }
 .promo { margin-top: auto; border-radius: 18px; background: linear-gradient(160deg, #EFF6EB, #E3F0DA); padding: 22px 20px; position: relative; overflow: hidden; }
@@ -24,7 +31,7 @@
 .promo p { font-size: 14.5px; line-height: 1.5; color: var(--texto-2); margin-top: 10px; }
 
 @media (hover: hover) {
-  .nv:not(.on):hover { background: var(--sup-3); }
+  .nv:not(.on):hover { background: #F4F8EF; }
 }
 
 /* ---------- Modo fixo (coluna do painel) ---------- */
@@ -51,7 +58,7 @@
 .painel-nav.gaveta.aberto { transform: none; visibility: visible; transition: transform .22s ease, visibility 0s linear 0s; }
 .painel-nav.gaveta .nv-submenu { padding-bottom: 8px; }
 .gaveta-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px 14px 6px; }
-.gaveta-topo img { height: 34px; width: auto; display: block; }
+.gaveta-topo .logo-desapega { height: 34px; width: auto; display: block; }
 .gaveta-fecha { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--linha); border-radius: 999px; background: #fff; display: flex; align-items: center; justify-content: center; }
 .menu-fundo { position: fixed; inset: 0; z-index: 49; background: rgba(22, 40, 28, .32); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
 .menu-fundo.visivel { opacity: 1; pointer-events: auto; }

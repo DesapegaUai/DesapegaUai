@@ -25,7 +25,7 @@
   display: block;
 }
 
-.cabecalho__logo img {
+.cabecalho__logo .logo-desapega {
   width: auto;
   height: 44px;
 }
@@ -157,7 +157,7 @@
 
 /* Computador comum (referência 1440) */
 @media (max-width: 1560px) {
-  .cabecalho__logo img {
+  .cabecalho__logo .logo-desapega {
     height: 40px;
   }
 
@@ -229,7 +229,7 @@
     grid-area: logo;
   }
 
-  .cabecalho__logo img {
+  .cabecalho__logo .logo-desapega {
     height: 34px;
   }
 
@@ -346,7 +346,7 @@
 
 /* Celular */
 @media (max-width: 560px) {
-  .cabecalho__logo img {
+  .cabecalho__logo .logo-desapega {
     height: 27.7px;
   }
 
@@ -365,7 +365,7 @@
     column-gap: 8px;
   }
 
-  .cabecalho__logo img {
+  .cabecalho__logo .logo-desapega {
     height: 24px;
   }
 

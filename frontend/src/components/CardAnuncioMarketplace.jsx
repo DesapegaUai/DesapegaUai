@@ -3,6 +3,7 @@ import Icone from './IconeMarketplace.jsx';
 import SemFoto from './SemFoto.jsx';
 import { formatarPreco } from '../services/formatar.js';
 import { textoDaFaixa } from '../services/comparador.js';
+import '../styles/etiqueta-preco.css';
 
 const formatoKm = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
@@ -47,12 +48,13 @@ export default function CardAnuncioMarketplace({ anuncio, favorito = false, onFa
           <Link className="card-link" to={`/anuncio/${id}`}>{titulo}</Link>
         </h3>
         <div className="card-preco">
-          {formatarPreco(preco, unidade)}
+          <span className="preco-tag">{formatarPreco(preco, unidade)}</span>
           {faixa && <span className={`card-faixa ${faixa.tipo}`}>{textoDaFaixa(faixa)}</span>}
         </div>
         <div className="card-local">
-          <Icone nome="local" tamanho={17} cor="#4CA02B" />
-          <span>{local}{distancia && <> · <b className="card-distancia">{distancia}</b></>}</span>
+          <Icone nome="local" tamanho={16} cor="#3E8B22" />
+          <span className="card-local-nome">{local}</span>
+          {distancia && <b className="card-distancia card-distancia-pilula">{distancia}</b>}
         </div>
       </div>
     </article>

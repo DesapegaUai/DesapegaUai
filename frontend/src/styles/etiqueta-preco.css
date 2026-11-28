@@ -1,0 +1,19 @@
+/* A etiqueta de preço verde-limão com o furinho (a mesma das Mensagens e do Perfil), nos cartões de anúncio da
+   página inicial (CardAnuncio) e das outras páginas (CardAnuncioMarketplace). Prévia de 28/11. */
+.preco-tag {
+  position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 12px 0 20px;
+  background: #C6FE32; color: #16281C; font-weight: 800; font-size: 16.5px; line-height: 1; white-space: nowrap;
+  clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%);
+}
+.preco-tag::before { content: ""; position: absolute; left: 9px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #fff; }
+@media (max-width: 600px) {
+  .preco-tag { height: 26px; padding: 0 10px 0 17px; font-size: 14.5px; clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%); }
+  .preco-tag::before { left: 7px; width: 5px; height: 5px; margin-top: -2.5px; }
+}
+
+/* o "Reservado" e o selo da vizinha em cima da foto: pílulas escura e verde-limão */
+.card-foto .card-etiqueta, .card-anuncio__foto .card-etiqueta { min-height: 26px; padding: 0 11px; border-radius: 999px; background: #16281C; color: #C6FE32; font-weight: 800; font-size: 12.5px; }
+.card-foto .card-etiqueta.vizinha { background: #C6FE32; color: #16281C; }
+
+/* a distância numa pílula clara */
+.card-distancia-pilula { flex: none; display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: #EEF5E6; color: #16281C; font-weight: 800; font-size: 12.5px; white-space: nowrap; }

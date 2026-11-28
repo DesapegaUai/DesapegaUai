@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import SemFoto from './SemFoto.jsx'
 import './CardAnuncio.css'
+import '../styles/etiqueta-preco.css'
 
 // Preço no formato do site: "R$ 1.250", sem centavos.
 const formatarPreco = (valor) =>
@@ -43,8 +44,11 @@ export default function CardAnuncio({ anuncio, link, onFavoritar }) {
         <h3 title={anuncio.titulo}>
           {link ? <Link className="card-anuncio__link" to={link}>{anuncio.titulo}</Link> : anuncio.titulo}
         </h3>
-        <p className="card-anuncio__preco">{formatarPreco(anuncio.preco)}</p>
-        <p className="card-anuncio__local">{anuncio.local}{distancia && ` · ${distancia}`}</p>
+        <p className="card-anuncio__preco"><span className="preco-tag">{formatarPreco(anuncio.preco)}</span></p>
+        <p className="card-anuncio__local">
+          <span className="card-anuncio__bairro">{anuncio.local}</span>
+          {distancia && <b className="card-distancia-pilula">{distancia}</b>}
+        </p>
       </div>
     </article>
   )

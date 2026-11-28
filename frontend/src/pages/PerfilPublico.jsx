@@ -111,17 +111,17 @@ export default function PerfilPublico() {
           </div>
           <dl className="pub-numeros">
             <div>
-              <span className="pub-num-ic" aria-hidden="true"><Icone nome="etiqueta" tamanho={20} cor="#3E8B22" espessura={1.8} /></span>
+              <span className="pub-num-ic" aria-hidden="true"><Icone nome="etiqueta" tamanho={20} cor="#16281C" espessura={1.9} /></span>
               <dd>{pessoa.total_anuncios_ativos}</dd>
               <dt>{pessoa.total_anuncios_ativos === 1 ? 'Anúncio ativo' : 'Anúncios ativos'}</dt>
             </div>
             <div>
-              <span className="pub-num-ic" aria-hidden="true"><Icone nome="sacola" tamanho={20} cor="#3E8B22" espessura={1.8} /></span>
+              <span className="pub-num-ic" aria-hidden="true"><Icone nome="sacola" tamanho={20} cor="#16281C" espessura={1.9} /></span>
               <dd>{pessoa.total_vendidos}</dd>
               <dt>{pessoa.total_vendidos === 1 ? 'Vendido' : 'Vendidos'}</dt>
             </div>
             <div>
-              <span className="pub-num-ic" aria-hidden="true"><Icone nome="estrela" tamanho={20} cor="#3E8B22" espessura={1.8} /></span>
+              <span className="pub-num-ic" aria-hidden="true"><Icone nome="estrela" tamanho={20} cor="#16281C" espessura={1.9} /></span>
               <dd>{carregandoNotas ? '…' : notas.qtd}</dd>
               <dt>{notas.qtd === 1 ? 'Avaliação' : 'Avaliações'}</dt>
             </div>
@@ -129,7 +129,7 @@ export default function PerfilPublico() {
         </section>
 
         <p className="pub-privado">
-          <Icone nome="cadeado" tamanho={18} cor="#3E8B22" />
+          <Icone nome="cadeado" tamanho={17} cor="#16281C" espessura={1.9} />
           O telefone e o e-mail de {primeiroNome} não aparecem aqui. O contato é feito somente pelo chat, a partir de um anúncio.
         </p>
 

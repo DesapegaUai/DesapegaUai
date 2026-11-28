@@ -19,9 +19,9 @@ export default function Categorias() {
     <section className="secao">
       <div className="secao__topo">
         <h2>Explore por categoria</h2>
-        <Link to="/categoria/casa" className="secao__link categorias__ver-todas">
+        <Link to="/categoria/casa" className="secao__link secao__link--escuro">
           Ver todas
-          <span className="categorias__seta" aria-hidden="true"><Icone nome="home-seta-direita" tamanho={16} /></span>
+          <span className="secao__seta" aria-hidden="true"><Icone nome="home-seta-direita" tamanho={16} /></span>
         </Link>
       </div>
 

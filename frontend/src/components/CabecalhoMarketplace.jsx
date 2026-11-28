@@ -1,6 +1,7 @@
 import { useCallback, useContext, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import Icone from './IconeMarketplace.jsx';
+import LogoDesapega from './LogoDesapega.jsx';
 import MenuQueDesce from './MenuQueDesce.jsx';
 import MenuCidade from './MenuCidade.jsx';
 import CaixaNotificacoes from './CaixaNotificacoes.jsx';
@@ -12,7 +13,6 @@ import { nomeDaReferencia, useLocalizacao } from '../services/localizacao.js';
 import { usePerfil } from '../services/perfil.js';
 import '../styles/topo-do-site.css';
 
-const logoPrincipal = '/img/logo-principal.svg';
 
 /**
  * Cabeçalho do marketplace.
@@ -74,7 +74,7 @@ export default function CabecalhoMarketplace() {
         </button>
 
         <Link to="/" className="cab-logo-link" aria-label="DesapegaUai — página inicial">
-          <img className="cab-logo" src={logoPrincipal} alt="DesapegaUai" width="215" height="46" />
+          <LogoDesapega className="cab-logo" />
         </Link>
 
         {/* computador: a busca, a cidade e o Buscar numa cápsula só (no celular a cápsula não existe) */}

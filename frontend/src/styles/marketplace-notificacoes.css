@@ -28,8 +28,8 @@
 .notif-raio { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; font-size: 13px; font-weight: 700; color: var(--texto-2, #6B726C); }
 .notif-escolha { position: relative; }
 .notif-escolha-botao { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1.5px solid #DCE8D2; border-radius: 12px; background: #fff; color: var(--tinta, #16281C); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
-.notif-escolha-botao > svg:first-child { color: #3E8B22; }
-.notif-escolha-botao > svg:last-child { color: #6F776F; transition: transform .25s ease; }
+.notif-escolha-botao > svg:first-child { color: #3E8B22 !important; }
+.notif-escolha-botao > svg:last-child { color: #6F776F !important; transition: transform .25s ease; }
 .notif-escolha-botao:hover { border-color: #A8D86A; }
 .notif-escolha.aberta .notif-escolha-botao { border-color: #A8D86A; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
 .notif-escolha.aberta .notif-escolha-botao > svg:last-child { transform: rotate(180deg); }

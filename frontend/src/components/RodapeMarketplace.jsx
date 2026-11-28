@@ -58,7 +58,7 @@ export default function RodapeMarketplace() {
             <img className="mkt-rodape-logo" src={logoNegativo} alt="DesapegaUai" width="206" height="44" loading="lazy" />
             <p className="mkt-rodape-desc">Compre e venda com gente do seu bairro, em Viçosa e região.</p>
             <Link className="mkt-rodape-cta" to="/anunciar">
-              <Icone nome="mais" tamanho={18} cor="#15290D" espessura={2.2} />
+              <Icone nome="mais" tamanho={18} cor="#16281C" espessura={2.4} />
               Anunciar grátis
             </Link>
           </div>
@@ -78,7 +78,7 @@ export default function RodapeMarketplace() {
                       onClick={() => alternar(col.id)}
                     >
                       {col.titulo}
-                      <Icone nome="seta-baixo" tamanho={20} cor="#C0C7BD" espessura={1.8} />
+                      <Icone nome="seta-baixo" tamanho={20} cor="#C6FE32" espessura={2} />
                     </button>
                   ) : (
                     col.titulo
@@ -94,7 +94,7 @@ export default function RodapeMarketplace() {
 
         <div className="mkt-rodape-seg">
           <span className="mkt-rodape-seg-ic">
-            <Icone nome="escudo" tamanho={22} cor="#82C03A" espessura={1.7} />
+            <Icone nome="escudo" tamanho={22} cor="#16281C" espessura={1.9} />
           </span>
           <div className="mkt-rodape-seg-txt">
             <p>

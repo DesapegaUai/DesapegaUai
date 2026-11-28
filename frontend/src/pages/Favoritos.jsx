@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import LayoutMarketplace from '../components/LayoutMarketplace.jsx';
+import { CarinhaUai } from '../components/CarinhaUai.jsx';
 import CardAnuncio from '../components/CardAnuncioMarketplace.jsx';
 import ListaDeCompras from '../components/ListaDeCompras.jsx';
 import Paginacao from '../components/Paginacao.jsx';
@@ -98,12 +99,12 @@ export default function Favoritos() {
 
       <div className="fav-abas" role="group" aria-label="O que mostrar">
         <button type="button" className={`chip${aba === 'salvos' ? ' on' : ''}`} aria-pressed={aba === 'salvos'} onClick={() => trocarAba('salvos')}>
-          <Icone nome="favorito" tamanho={17} cor="#3E8B22" />
+          <Icone nome="favorito" tamanho={17} cor="currentColor" />
           <span>Anúncios salvos</span>
           {dados && <span className="lc-contagem">{dados.total.toLocaleString('pt-BR')}</span>}
         </button>
         <button type="button" className={`chip${aba === 'lista' ? ' on' : ''}`} aria-pressed={aba === 'lista'} onClick={() => trocarAba('lista')}>
-          <Icone nome="sacola" tamanho={17} cor="#3E8B22" />
+          <Icone nome="sacola" tamanho={17} cor="currentColor" />
           <span>Lista de compras</span>
           {totalLista !== null && <span className="lc-contagem">{totalLista}</span>}
         </button>
@@ -134,10 +135,13 @@ export default function Favoritos() {
           </div>
         ) : (
           <div className="vazio">
-            <Icone nome="favorito" tamanho={36} cor="#4CA02B" />
+            <span className="vazio-balao" aria-hidden="true"><CarinhaUai /></span>
             <b>{categoria === 'todas' ? 'Você ainda não salvou nenhum anúncio' : 'Nenhum favorito nesta categoria'}</b>
             <p>Toque no coração de um anúncio para guardar aqui.</p>
-            <Link to="/busca">Ver anúncios perto de você</Link>
+            <Link className="botao-escuro" to="/busca">
+              <span className="botao-escuro-bola" aria-hidden="true"><Icone nome="local" tamanho={16} cor="currentColor" espessura={2} /></span>
+              Ver anúncios perto de você
+            </Link>
           </div>
         ))}
         {dados && dados.total_paginas > 1 && <Paginacao pagina={pagina} totalPaginas={dados.total_paginas} onMudar={setPagina} />}

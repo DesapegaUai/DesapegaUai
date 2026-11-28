@@ -12,7 +12,7 @@
 /* ---------- Barra do topo ---------- */
 .painel-topo { background: #fff; border-bottom: 1px solid var(--linha); display: flex; align-items: center; gap: 20px; padding: 14px 28px; position: sticky; top: 0; z-index: 10; }
 .painel .brand { flex: none; width: 232px; display: flex; align-items: center; }
-.painel .brand img { height: 40px; width: auto; display: block; }
+.painel .brand .logo-desapega { height: 40px; width: auto; display: block; }
 .painel .burger { display: none; flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--linha); background: #fff; align-items: center; justify-content: center; padding: 0; }
 .painel .lupa { display: none; }
 .painel .search { flex: 1; min-width: 0; max-width: 700px; min-height: 48px; border-radius: 14px; border: 1px solid var(--linha); background: #fff; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
@@ -220,7 +220,7 @@
   .painel-topo.buscando .search { display: flex; order: 10; flex-basis: 100%; }
   .painel-topo.buscando .lupa { background: var(--marca-suave); border-color: var(--marca-clara); }
   .painel .burger { border-radius: 999px; }
-  .painel .brand img { height: 36px; }
+  .painel .brand .logo-desapega { height: 36px; }
 
   .painel-main { padding: 16px 16px 24px; gap: 18px; }
   .painel .colL { gap: 14px; }
@@ -282,7 +282,7 @@
    Favoritos, conta, cidade, categorias e Anunciar descem do ☰ */
 @media (max-width: 900px) {
   .painel-topo { flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
-  .painel .brand img { height: 32px; }
+  .painel .brand .logo-desapega { height: 32px; }
   .painel .lupa { display: none; }
   .painel .tacts { display: flex; order: 2; margin-left: auto; gap: 2px; }
   .painel .tacts > :not(.notif):not([href="/conversas"]):not([href="/"]):not(.topo-dock) { display: none; }
@@ -295,12 +295,12 @@
   .painel .search { display: flex; order: 10; flex: 1 0 100%; max-width: none; min-height: 46px; margin: 4px 0 0; }
 }
 @media (max-width: 420px) {
-  .painel .brand img { height: 28px; }
+  .painel .brand .logo-desapega { height: 28px; }
   .painel .tacts .cab-icone, .painel .tacts .ic-topo, .painel .burger { width: 40px; height: 40px; }
 }
 @media (max-width: 374px) {
   .painel-topo { gap: 6px; padding: 12px; }
-  .painel .brand img { height: 23px; }
+  .painel .brand .logo-desapega { height: 23px; }
   .painel .tacts .cab-icone, .painel .tacts .ic-topo, .painel .burger { width: 37px; height: 37px; }
 }
 

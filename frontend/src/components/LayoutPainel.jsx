@@ -4,6 +4,7 @@ import MenuLateral from './MenuLateral.jsx';
 import MenuQueDesce from './MenuQueDesce.jsx';
 import Rodape from './RodapeMarketplace.jsx';
 import Icone from './IconeMarketplace.jsx';
+import LogoDesapega from './LogoDesapega.jsx';
 import CaixaNotificacoes from './CaixaNotificacoes.jsx';
 import MenuCidade from './MenuCidade.jsx';
 import { carregarPerfil, usePerfil } from '../services/perfil.js';
@@ -15,7 +16,6 @@ import SeloMensagens from './SeloMensagens.jsx';
 import '../styles/marketplace-perfil.css';
 import '../styles/topo-do-site.css';
 
-const logoPrincipal = '/img/logo-principal.svg';
 
 /**
  * Moldura das telas da conta (Perfil, Meus anúncios, Cadastrar anúncio e Editar perfil):
@@ -99,7 +99,7 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
           <Icone nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="currentColor" espessura={1.9} />
         </button>
         <Link to="/" className="brand" aria-label="DesapegaUai — página inicial">
-          <img src={logoPrincipal} alt="DesapegaUai" width="187" height="40" />
+          <LogoDesapega />
         </Link>
         <button
           type="button"

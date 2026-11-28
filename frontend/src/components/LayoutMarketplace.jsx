@@ -18,7 +18,7 @@ export default function LayoutMarketplace({ comAbas = true, comFab = true, class
       <Rodape />
       {comFab && (
         <Link className="fab" to="/anunciar">
-          <Icone nome="mais" tamanho={20} cor="#fff" />
+          <span className="fab-mais" aria-hidden="true"><Icone nome="mais" tamanho={18} cor="#16281C" espessura={2.6} /></span>
           Anunciar
         </Link>
       )}

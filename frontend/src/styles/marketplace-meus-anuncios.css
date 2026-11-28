@@ -8,12 +8,14 @@
 .ma-novo { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 22px; border-radius: 14px; background: var(--marca); box-shadow: 0 6px 16px rgba(62, 139, 34, .22); color: #fff; font-weight: 700; font-size: 16px; white-space: nowrap; }
 .ma-novo:hover { background: var(--marca-escura); color: #fff; }
 
-.ma-abas { display: flex; gap: 10px; margin-top: 24px; padding-bottom: 4px; overflow-x: auto; scrollbar-width: none; }
+/* os filtros num trilho só, com o escolhido escuro e o número na bolinha verde-limão (igual às Mensagens) */
+.ma-abas { display: flex; gap: 2px; width: fit-content; max-width: 100%; margin-top: 24px; padding: 4px; border-radius: 16px; background: #EAEFE4; overflow-x: auto; scrollbar-width: none; }
 .ma-abas::-webkit-scrollbar { display: none; }
-.ma-abas button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--linha); border-radius: 999px; background: var(--sup); color: var(--tinta); font-family: inherit; font-weight: 600; font-size: 15px; }
-.ma-abas button span { min-width: 24px; padding: 2px 7px; border-radius: 12px; background: var(--sup-3); font-weight: 700; font-size: 13px; text-align: center; }
-.ma-abas button.on { border-color: var(--marca-clara); background: var(--marca-suave); color: var(--marca); }
-.ma-abas button.on span { background: var(--marca); color: #fff; }
+.ma-abas button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--texto-2); font-family: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.ma-abas button:hover { color: var(--tinta); }
+.ma-abas button span { min-width: 22px; padding: 2px 7px; border-radius: 11px; background: #fff; color: var(--tinta); font-weight: 800; font-size: 12.5px; text-align: center; }
+.ma-abas button.on { background: #16281C; color: #fff; box-shadow: 0 4px 10px rgba(22, 40, 28, .22); }
+.ma-abas button.on span { background: #C6FE32; color: #16281C; }
 
 .ma-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 20px 0 0; padding: 0; list-style: none; }
 .ma-item { display: flex; gap: 16px; min-width: 0; padding: 14px; border: 1px solid var(--linha); border-radius: 16px; background: var(--sup); box-shadow: var(--elev-2); }
@@ -35,10 +37,11 @@
 .ma-continuar { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 16px; border-radius: 12px; background: var(--marca); color: #fff; font-weight: 700; font-size: 15px; }
 .ma-continuar:hover { background: var(--marca-escura); color: #fff; }
 
-.ma-vazio { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; padding: 56px 20px; border: 1px dashed var(--linha-forte); border-radius: 18px; background: var(--sup); text-align: center; }
-.ma-vazio h2 { margin: 0; font-weight: 700; font-size: 21px; color: var(--tinta); }
-.ma-vazio p { color: var(--texto-2); }
-.ma-vazio a { margin-top: 8px; font-weight: 700; }
+/* sem anúncio: a carinha no balão e o botão escuro (visual novo, 28/11) */
+.ma-vazio { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; padding: 44px 20px; border: 0; border-radius: 22px; background: var(--sup); box-shadow: 0 8px 22px rgba(20, 51, 31, .07), 0 0 0 1px rgba(20, 51, 31, .05); text-align: center; }
+.ma-vazio h2 { margin: 0; font-weight: 800; font-size: 21px; color: var(--tinta); }
+.ma-vazio p { margin: 0; color: var(--texto-2); }
+.ma-vazio a { margin-top: 10px; font-weight: 800; }
 
 @media (max-width: 1180px) {
   .painel-main.ma-main { padding: 24px 20px 36px; }

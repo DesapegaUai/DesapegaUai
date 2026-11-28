@@ -1,5 +1,6 @@
 import { useCallback, useContext, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import LogoDesapega from './LogoDesapega.jsx'
 import { useRolagem } from '../hooks/useRolagem.js'
 import useAtalhoAtivo from '../hooks/useAtalhoAtivo.js'
 import CaixaNotificacoes from './CaixaNotificacoes.jsx'
@@ -52,7 +53,7 @@ export default function Cabecalho({ busca, onBusca }) {
     <header className={encolhido ? 'cabecalho cabecalho--encolhido' : 'cabecalho'}>
       <div className="cabecalho__barra">
         <Link className="cabecalho__logo" to="/" aria-label="DesapegaUai, página inicial">
-          <img src="/img/logo-principal.svg" alt="" width="1221" height="261" />
+          <LogoDesapega decorativo />
         </Link>
 
         {/* computador: a busca, a cidade e o Buscar numa cápsula só (no celular a cápsula não existe) */}

@@ -52,31 +52,51 @@
   cursor: pointer;
 }
 
+/* os dois botões no visual novo (prévia de 28/11, opção A): o "Anunciar agora" escuro com a setinha na bolinha
+   verde-limão (igual ao "Ver todas") e o "Como funciona?" branco com a borda clara, como os cartões das categorias */
 .destaque__botoes .btn-verde {
-  padding: 0 28px;
+  padding: 0 8px 0 26px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   border: 0;
-  background: var(--degrade-destaque);
-  box-shadow: 0 8px 20px rgba(53, 110, 10, 0.25);
-  color: var(--cor-texto-sobre-escuro);
+  background: #16281c;
+  box-shadow: 0 10px 22px rgba(22, 40, 28, 0.25);
+  color: #fff;
+  font-weight: 800;
+  transition: box-shadow 0.2s;
+}
+
+.destaque__botoes .btn-verde .icone {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 8px;
+  border-radius: 50%;
+  background: #c6fe32;
+  color: #16281c;
 }
 
 .destaque__botoes .btn-verde:hover {
-  filter: brightness(1.08);
+  box-shadow: 0 12px 26px rgba(22, 40, 28, 0.32);
 }
 
 .destaque__botoes .btn-contorno {
   padding: 0 32px;
-  border: 1.6px solid var(--cor-texto);
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  font-weight: 600;
+  border: 1.5px solid #dce8d2;
+  background: #fff;
+  color: #16281c;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(20, 51, 31, 0.07);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .destaque__botoes .btn-contorno:hover {
-  background: var(--cor-fundo-hover);
+  border-color: #a8d86a;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(198, 254, 50, 0.35);
 }
 
 .destaque__imagem {
@@ -123,8 +143,8 @@
   }
 
   .destaque__botoes .btn-verde {
-    padding: 0 32px;
-    gap: 16px;
+    padding: 0 9px 0 30px;
+    gap: 14px;
   }
 
   .destaque__botoes .btn-contorno {
@@ -180,6 +200,7 @@
 
   .destaque__botoes .btn-verde {
     gap: 12px;
+    box-shadow: 0 10px 22px rgba(22, 40, 28, 0.22);
   }
 
   .destaque__imagem {

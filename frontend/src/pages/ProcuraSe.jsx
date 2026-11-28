@@ -123,14 +123,20 @@ export default function ProcuraSe() {
   return (
     <LayoutMarketplace comFab={false} classeConteudo="pag-procura">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
-      <div className="titulo-pagina">
-        <h1 className="t-titulo-1">Procura-se</h1>
-        {pedidos && pedidos.length > 0 && <span className="titulo-selo">{pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}</span>}
-      </div>
-      <p className="pro-intro">
-        Não achou o que queria? Diga o que você precisa e até quanto paga. Quando alguém publicar um anúncio
-        parecido na sua cidade, o DesapegaUai avisa você e avisa quem está vendendo.
-      </p>
+      {/* o crachá verde-limão com a lupa (visual novo, 28/11), como o crachá do Perfil */}
+      <section className="pro-cracha" aria-labelledby="pro-titulo-pagina">
+        <span className="pro-cracha-ic" aria-hidden="true"><Icone nome="busca" tamanho={22} cor="currentColor" espessura={2} /></span>
+        <div className="pro-cracha-txt">
+          <div className="titulo-pagina">
+            <h1 className="t-titulo-1" id="pro-titulo-pagina">Procura-se</h1>
+            {pedidos && pedidos.length > 0 && <span className="titulo-selo">{pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}</span>}
+          </div>
+          <p className="pro-intro">
+            Não achou o que queria? Diga o que você precisa e até quanto paga. Quando alguém publicar um anúncio
+            parecido na sua cidade, o DesapegaUai avisa você e avisa quem está vendendo.
+          </p>
+        </div>
+      </section>
 
       <div className="pro-corpo">
         <form className="cad-card cad-sec pro-form" onSubmit={publicar} noValidate aria-labelledby="pro-form-titulo">

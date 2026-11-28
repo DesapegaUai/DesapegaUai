@@ -185,3 +185,16 @@
   .cad-sugestao-usar { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .cad-sugestao { animation: none; } }
+
+/* =========================================================
+   Visual novo (28/11), no Anunciar e no Procura-se: os campos no verde-clarinho, arredondados, que ganham a
+   borda verde-limão ao preencher; o botão principal escuro (como os outros botões de ação do site).
+   ========================================================= */
+.cad-input, .cad-select, .cad-preco, .cad-area { border: 1.5px solid transparent; border-radius: 14px; background: #F4F6F1; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.cad-input:focus, .cad-select:focus-within, .cad-preco:focus-within, .cad-area:focus-within { outline: none; border-color: #A8D86A; background: #fff; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
+.cad-input[aria-invalid='true'], .cad-select.invalido, .cad-preco.invalido { border-color: var(--erro); }
+.cad-select select { border-radius: 14px; }
+.cad-preco span { border-right: 0; background: #EAEFE4; color: var(--tinta); font-weight: 700; }
+.cad-btn.solido { background: #16281C; color: #fff; font-weight: 800; box-shadow: 0 10px 22px rgba(22, 40, 28, .25); transition: box-shadow .2s ease; }
+.cad-btn.solido:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); }
+.cad-btn.solido:disabled { opacity: .6; box-shadow: none; }
