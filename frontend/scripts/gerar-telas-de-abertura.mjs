@@ -5,15 +5,17 @@
 // parte escura (o "Uai", o sorriso e os brilhos) fica no meio do ícone. Centralizar pela caixa em volta deixa
 // a carinha torta para o olho: os brilhos e o pingo do "i" pesam do lado direito.
 //
-// - public/icone-app-android-1024.png: o ícone do app no Android (o celular recorta em círculo ou gota) e a
-//   primeira tela do app, que o próprio Android desenha: o ícone no meio, em cima do background_color do
-//   site.webmanifest (o mesmo #C6FE32). Como o fundo do ícone é o mesmo verde-limão, fica só a carinha, e a
-//   tela de carregamento (src/styles/carregamento.css) continua com ela no mesmo lugar e tamanho.
+// - public/icone-app-android-grafite-1024.png: o ícone do app no Android (o celular recorta em círculo ou gota)
+//   e a primeira tela do app, que o próprio Android desenha: o ícone no meio, em cima do background_color do
+//   site.webmanifest. Os dois são GRAFITE (#2E3335) com a carinha verde-limão: o Android escurece a beira do
+//   recorte do ícone, e no fundo verde-limão isso aparecia como uma linha em volta da carinha; no grafite não
+//   aparece. Como o fundo do ícone é o mesmo da abertura, fica só a carinha, e a tela de carregamento
+//   (src/styles/carregamento.css, html.carinha-pronta) continua com ela no mesmo lugar, tamanho e cores.
+//   No iPhone o ícone e a abertura continuam verdes (apple-touch-icon e public/abertura/*.jpg).
 //   A carinha ocupa 74% do ícone e fica dentro do círculo de 80% que o Android nunca corta.
 //   TOTALMENTE OPACO, sem canal de transparência: na abertura, o Android põe PRETO atrás de qualquer ponto
-//   transparente (a beirada transparente da versão anterior virou uma faixa escura em volta da carinha).
-//   Em 1024 px porque a abertura mostra o ícone bem grande (no celular da Rhayane, quase 900 pontos) e a
-//   versão de 512 era ampliada e ficava menos nítida.
+//   transparente. Em 1024 px porque a abertura mostra o ícone bem grande (no celular da Rhayane, quase 900
+//   pontos) e a versão de 512 era ampliada e ficava menos nítida.
 // - public/apple-touch-icon.png: o ícone do app no iPhone.
 // - public/icone-app-192.png e icone-app-512.png: os ícones "any" do manifest (instalar no computador).
 // - public/icon-192.png e icon-512.png: a logo da notificação (sw.js) e a que o Google mostra (seo.js), com o
@@ -65,6 +67,7 @@ function pngSemTransparencia(lado, rgba) {
 const PUBLICO = path.join(import.meta.dirname, '..', 'public')
 const INDEX = path.join(import.meta.dirname, '..', 'index.html')
 const LIMAO = '#C6FE32'
+const GRAFITE = '#2E3335' // a cor da carinha na logo e o fundo da abertura do Android
 const DEGRADE = 'linear-gradient(160deg, #E9FDB0 0%, #D4FE6E 35%, #C6FE32 55%, #98FD49 85%, #83FC55 100%)'
 // posição da carinha na tela de carregamento (o <g> do #carregamento no index.html), antes do ajuste do peso
 const CARINHA_DA_TELA = { x: -41.85, y: -63.7 }
@@ -92,11 +95,12 @@ if (!fundoDaLogo) throw new Error('não achei o fundo do favicon.svg (o <rect> c
 const semFundo = favicon.replace(FUNDO_DA_LOGO, '')
 const carinha = semFundo.slice(semFundo.indexOf('>', semFundo.indexOf('<svg')) + 1, semFundo.lastIndexOf('</svg>'))
 
-// ícone de 512: fundo + a carinha em "tamanho" (1 = o da logo), centralizada e com o ajuste do peso (dx, dy)
-function icone({ fundo, tamanho, dx = 0, dy = 0 }) {
+// ícone de 512: fundo + a carinha em "tamanho" (1 = o da logo), centralizada e com o ajuste do peso (dx, dy),
+// na cor da logo (grafite) ou em outra
+function icone({ fundo, tamanho, dx = 0, dy = 0, cor = GRAFITE }) {
   const ex = 256 * (1 - tamanho) + dx * tamanho
   const ey = 256 * (1 - tamanho) + dy * tamanho
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${fundo}<g transform="translate(${ex.toFixed(2)} ${ey.toFixed(2)}) scale(${tamanho})">${carinha}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${fundo}<g transform="translate(${ex.toFixed(2)} ${ey.toFixed(2)}) scale(${tamanho})">${carinha.replaceAll(GRAFITE, cor)}</g></svg>`
 }
 
 const navegador = await chromium.launch({ channel: 'chrome' }) // o mesmo Chrome dos testes (npm run e2e)
@@ -142,8 +146,10 @@ try {
     await pagina.screenshot({ path: path.join(PUBLICO, arquivo), omitBackground: true })
   }
   const quadradoLimao = `<rect width="512" height="512" fill="${LIMAO}"/>`
+  const quadradoGrafite = `<rect width="512" height="512" fill="${GRAFITE}"/>`
   const arredondadoLimao = `<rect width="512" height="512" rx="120" fill="${LIMAO}"/>`
-  // Android: desenha no navegador (fundo verde-limão do quadrado inteiro) e grava sem canal de transparência
+  // Android: desenha no navegador (fundo grafite no quadrado inteiro, carinha verde-limão) e grava sem canal
+  // de transparência
   const pontosDoAndroid = await pagina.evaluate(async (svg) => {
     const imagem = new Image()
     imagem.src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`
@@ -152,15 +158,15 @@ try {
     const desenho = tela.getContext('2d')
     desenho.drawImage(imagem, 0, 0, 1024, 1024)
     return Array.from(desenho.getImageData(0, 0, 1024, 1024).data)
-  }, icone({ fundo: quadradoLimao, tamanho: 0.74, dx, dy }))
-  await fs.writeFile(path.join(PUBLICO, 'icone-app-android-1024.png'), pngSemTransparencia(1024, Uint8Array.from(pontosDoAndroid)))
+  }, icone({ fundo: quadradoGrafite, tamanho: 0.74, dx, dy, cor: LIMAO }))
+  await fs.writeFile(path.join(PUBLICO, 'icone-app-android-grafite-1024.png'), pngSemTransparencia(1024, Uint8Array.from(pontosDoAndroid)))
   await salvar('apple-touch-icon.png', icone({ fundo: quadradoLimao, tamanho: 0.905, dx, dy }), 180)
   for (const lado of [192, 512]) {
     await salvar(`icone-app-${lado}.png`, icone({ fundo: arredondadoLimao, tamanho: 1, dx, dy }), lado)
     await salvar(`icon-${lado}.png`, icone({ fundo: fundoDaLogo, tamanho: 0.931, dx, dy }), lado)
   }
   // a carinha ocupa quase toda a largura (o Android desenha esse ícone bem pequeno)
-  await salvar('icone-notificacao-96.png', icone({ fundo: '', tamanho: 1.08, dx, dy }).replaceAll('#2E3335', '#FFFFFF'), 96)
+  await salvar('icone-notificacao-96.png', icone({ fundo: '', tamanho: 1.08, dx, dy, cor: '#FFFFFF' }), 96)
 
   await fs.mkdir(path.join(PUBLICO, 'abertura'), { recursive: true })
   const linhas = []

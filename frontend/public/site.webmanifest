@@ -7,7 +7,7 @@
   "scope": "/",
   "display": "standalone",
   "theme_color": "#FFFFFF",
-  "background_color": "#C6FE32",
+  "background_color": "#2E3335",
   "icons": [
     {
       "src": "/icone-app-192.png",
@@ -20,7 +20,7 @@
       "type": "image/png"
     },
     {
-      "src": "/icone-app-android-1024.png",
+      "src": "/icone-app-android-grafite-1024.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"

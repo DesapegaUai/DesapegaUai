@@ -348,13 +348,16 @@
    "rabinho" só na última mensagem de cada sequência; horário e tiques pequenos no canto. Foto e vídeo
    sem legenda aparecem sem moldura, só a imagem com cantos redondos. */
 /* fundo da conversa: pontinhos verdes bem leves, como o papel de parede do WhatsApp, mas discreto */
-.msgs { background: radial-gradient(circle at 1px 1px, rgba(62, 139, 34, .07) 1px, transparent 0) 0 0 / 18px 18px, #FBFDF9; }
+/* "Prosa de vizinho": as ruas bem suaves do bairro atrás da conversa, o dia numa etiqueta verde-limão e os balões
+   da outra pessoa brancos */
+.msgs { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%233E8B22' stroke-opacity='.08' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(170deg, #FAFDF3, #EEF7E3); }
 .dia { display: flex; justify-content: center; padding: 10px 0 6px; }
-.dia span { font-family: inherit; font-weight: 600; font-size: 12px; line-height: 1; color: #8E8E93; }
+.dia span { padding: 5px 12px; border-radius: var(--r-pill); background: var(--limao); font-family: inherit; font-weight: 800; font-size: 11.5px; line-height: 1; color: var(--tinta); }
 .linha-msg { display: flex; justify-content: flex-start; padding-top: 2px; }
 .linha-msg.primeira { padding-top: 10px; }
 .linha-msg.eu { justify-content: flex-end; }
-.bolha { position: relative; max-width: 72%; min-width: 0; background: #E9E9EB; border-radius: 18px; padding: 7px 12px 8px; }
+.bolha { position: relative; max-width: 72%; min-width: 0; background: #FFFFFF; border-radius: 18px; padding: 7px 12px 8px; }
+.linha-msg:not(.eu) .bolha:not(.so-midia):not(.apagada) { box-shadow: 0 1px 2px rgba(20, 51, 31, .10); }
 .linha-msg.eu .bolha { background: var(--marca); }
 .bolha p { font-family: inherit; font-weight: 400; font-size: 15.5px; line-height: 1.34; color: #000; white-space: pre-wrap; overflow-wrap: anywhere; }
 .linha-msg.eu .bolha p { color: #fff; }
@@ -362,7 +365,7 @@
    fundo por cima). Ela sai só 6 px para fora do balão: cabe na margem da conversa em qualquer tela (16 px no
    celular, 26 px no computador), então nunca aparece barra de rolagem para o lado, e fica certa em qualquer
    fundo, até no desfoque do "segurar". A curva é um quarto de elipse de 12 x 16 px tirado do canto de cima. */
-.linha-msg.ultima .bolha:not(.so-midia):not(.apagada)::before { content: ""; position: absolute; bottom: 0; left: -6px; width: 16px; height: 18px; background: #E9E9EB; -webkit-mask: radial-gradient(12px 16px at 0 0, transparent 98%, #000 100%); mask: radial-gradient(12px 16px at 0 0, transparent 98%, #000 100%); }
+.linha-msg.ultima .bolha:not(.so-midia):not(.apagada)::before { content: ""; position: absolute; bottom: 0; left: -6px; width: 16px; height: 18px; background: #FFFFFF; -webkit-mask: radial-gradient(12px 16px at 0 0, transparent 98%, #000 100%); mask: radial-gradient(12px 16px at 0 0, transparent 98%, #000 100%); }
 .linha-msg.eu.ultima .bolha:not(.so-midia):not(.apagada)::before { left: auto; right: -6px; background: var(--marca); -webkit-mask: radial-gradient(12px 16px at 100% 0, transparent 98%, #000 100%); mask: radial-gradient(12px 16px at 100% 0, transparent 98%, #000 100%); }
 /* espaço guardado no fim do texto para o horário (e os tiques) caberem na mesma linha */
 .bolha p::after { content: ""; display: inline-block; width: 40px; }
@@ -472,7 +475,7 @@
 .linha-msg.eu .audio-foto { background: rgba(255, 255, 255, .25); color: #fff; }
 .audio-foto img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 /* o microfone no canto da foto, como no WhatsApp */
-.audio-foto-mic { position: absolute; left: -3px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%; background: var(--marca); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #E9E9EB; }
+.audio-foto-mic { position: absolute; left: -3px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%; background: var(--marca); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF; }
 .linha-msg.eu .audio-foto-mic { background: #fff; color: var(--marca); box-shadow: 0 0 0 2px var(--marca); }
 .audio-velocidade { flex: none; min-width: 36px; height: 22px; padding: 0 6px; border: 0; border-radius: 11px; background: rgba(0, 0, 0, .08); color: #3A3A3C; font: inherit; font-weight: 700; font-size: 12px; line-height: 22px; cursor: pointer; }
 .linha-msg.eu .audio-velocidade { background: rgba(255, 255, 255, .22); color: #fff; }
@@ -583,17 +586,54 @@ html.sem-animacao .prosa-balao, html.sem-animacao .prosa-cartao { animation: non
   .prosa-saudacao-txt h2 { font-size: 25px; }
 }
 
-/* Celular: no lugar do painel, uma faixa verde-limão no alto da lista ("Uai! 2 pessoas te esperando"); o
-   botão Ver mostra só as conversas com mensagem nova */
-.faixa-uai { display: none; }
+/* Celular: o cabeçalho vivo (escolhido na prévia do celular). Em cima, verde-limão com ruas bem suaves, o título,
+   a carinha viva ("Uai, Rhayane!" com quem está esperando ou "Tudo respondido por aqui") e a dica do dia; a
+   busca, os filtros e a lista sobem por cima, numa folha branca arredondada. A lista inteira rola: o cabeçalho
+   sai de cena e a busca com os filtros ficam presos no alto. O botão Ver mostra só as conversas novas. */
+.heroi-prosa { display: none; }
 @media (max-width: 600px) {
-  .faixa-uai { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 10px 10px 12px; border-radius: 18px; background: var(--limao); }
-  .faixa-uai-carinha { flex: none; width: 40px; height: 40px; border-radius: 13px 13px 13px 4px; background: #fff; display: flex; align-items: center; justify-content: center; color: #2E3335; }
-  .faixa-uai-carinha .carinha-uai { width: 34px; height: 34px; }
-  .faixa-uai-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; color: var(--tinta); }
-  .faixa-uai-txt b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .faixa-uai-txt span { font-size: 13px; }
-  .faixa-uai button { flex: none; min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--tinta); color: var(--limao); font-family: inherit; font-weight: 800; font-size: 13.5px; }
-  .lista-topo { padding: 12px 12px 8px; }
+  .heroi-prosa { display: block; flex: none; padding: 14px 14px 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 45%, #C6FE32 100%); }
+  .heroi-titulo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 12px; }
+  .heroi-titulo span { font-weight: 800; font-size: 23px; line-height: 1.2; letter-spacing: -.01em; color: var(--tinta); }
+  .heroi-titulo small { font-weight: 600; font-size: 13px; color: #4E6A22; }
+  .heroi-saudacao { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--sup); box-shadow: 0 6px 18px rgba(110, 150, 10, .22); }
+  .heroi-balao { flex: none; width: 48px; height: 44px; border-radius: 15px 15px 15px 5px; background: var(--limao); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
+  .heroi-balao .carinha-uai { width: 42px; height: 42px; }
+  .heroi-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .heroi-txt b { font-size: 16px; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .heroi-txt > span { font-size: 13.5px; color: var(--texto-2); }
+  .heroi-txt strong { color: var(--tinta); }
+  .heroi-saudacao button { flex: none; min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--tinta); color: var(--limao); font-family: inherit; font-weight: 800; font-size: 13.5px; }
+  .heroi-dica { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .62); font-size: 12.5px; line-height: 1.4; color: #34452A; }
+  .heroi-dica svg { color: var(--marca); }
+  .heroi-dica b { color: var(--tinta); }
+  /* a folha branca: a busca e os filtros ficam presos no alto quando a lista rola */
+  .pag-conversas .lista-conv { overflow-y: auto; overscroll-behavior: contain; }
+  .pag-conversas .itens-conv { flex: none; overflow: visible; }
+  .lista-titulo { display: none; }
+  .lista-topo { position: sticky; top: 0; z-index: 2; margin-top: -16px; padding: 14px 12px 8px; border-radius: 22px 22px 0 0; background: var(--sup); box-shadow: 0 -6px 16px rgba(20, 51, 31, .06); }
   .itens-conv { padding: 2px 6px 12px; }
 }
+@media (prefers-reduced-motion: reduce) { .heroi-balao { animation: none; } }
+html.sem-animacao .heroi-balao { animation: none; }
+
+/* Conversa nova (components/ProsaNova.jsx): a carinha viva convida, as ideias de primeira mensagem (tocar manda)
+   e a dica do dia */
+.prosa-nova { min-height: 100%; max-width: 420px; margin: 0 auto; padding: 8px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.prosa-nova-balao { width: 84px; height: 76px; margin-bottom: 6px; border-radius: 26px 26px 26px 8px; background: var(--limao); box-shadow: 0 10px 24px rgba(150, 200, 20, .45); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
+.prosa-nova-balao .carinha-uai { width: 72px; height: 72px; }
+.prosa-nova > b { font-weight: 800; font-size: 18px; line-height: 1.3; color: var(--tinta); }
+.prosa-nova > small { font-size: 13.5px; color: var(--texto-2); }
+.prosa-nova-ideias { align-self: stretch; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.prosa-nova-ideias button { padding: 10px 14px; border: 1.5px solid #CFE8B5; border-radius: 18px 18px 6px 18px; background: var(--sup); box-shadow: 0 2px 6px rgba(20, 51, 31, .06); font-family: inherit; font-weight: 600; font-size: 14.5px; line-height: 1.35; color: var(--tinta); text-align: right; transition: border-color .15s ease, box-shadow .15s ease; }
+.prosa-nova-ideias button:disabled { opacity: .6; cursor: wait; }
+.prosa-nova-dica { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .78); font-size: 12.5px; line-height: 1.4; color: var(--texto-2); text-align: left; }
+.prosa-nova-dica svg { color: var(--marca); }
+.prosa-nova-dica b { color: var(--tinta); }
+@media (hover: hover) { .prosa-nova-ideias button:not(:disabled):hover { border-color: var(--marca-clara); box-shadow: 0 4px 12px rgba(20, 51, 31, .10); } }
+@media (prefers-reduced-motion: reduce) { .prosa-nova-balao { animation: none; } }
+html.sem-animacao .prosa-nova-balao { animation: none; }
+
+/* o preço do anúncio no topo da conversa também é a etiqueta verde-limão */
+.conv-anuncio .etiqueta-preco { height: 24px; font-size: 13px; }
+.conv-anuncio .etiqueta-preco::before { background: #F7F9F5; }

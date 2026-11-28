@@ -3,17 +3,7 @@ import Icone from './IconeMarketplace.jsx';
 import AvatarDaConversa from './AvatarDaConversa.jsx';
 import { Brilhos, CarinhaUai } from './CarinhaUai.jsx';
 import { formatarPreco } from '../services/formatar.js';
-
-// uma por dia, sempre sobre negociar com segurança
-const DICAS = [
-  'combine a entrega em lugar público e de dia.',
-  'confira o produto antes de pagar.',
-  'vendendo? Confira no app do banco se o Pix caiu antes de entregar.',
-  'não pague nada adiantado para "segurar" um produto.',
-  'desconfie de preço bom demais e de pressa para fechar.',
-  'indo buscar algo de valor, leve alguém junto.',
-];
-const dicaDaVez = () => DICAS[Math.floor(Date.now() / 86_400_000) % DICAS.length];
+import { dicaDaVez } from '../services/dicaDaVez.js';
 
 function haQuanto(data) {
   const minutos = Math.max(0, Math.round((Date.now() - new Date(data).getTime()) / 60_000));
