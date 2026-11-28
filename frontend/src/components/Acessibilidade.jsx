@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import useMediaQuery, { TABLET } from '../hooks/useMediaQuery.js'
 import './Acessibilidade.css'
 
 // Botões de acessibilidade no canto direito de todas as telas.
@@ -184,8 +185,11 @@ export default function Acessibilidade() {
   const [abrindoLibras, setAbrindoLibras] = useState(false)
   const [erroLibras, setErroLibras] = useState('')
   const [maximo, setMaximo] = useState(nivelMaximo)
-  // Só no app instalado (html.modo-app): a aba começa recolhida numa alça na borda e abre ao tocar.
-  // No navegador o CSS mostra os dois botões sempre, como antes.
+  // No app instalado (html.modo-app) e no navegador do celular e do tablet, a aba começa recolhida numa alça
+  // com uma setinha na borda e abre ao tocar (os botões inteiros cobriam o que fica na beira da tela).
+  // No computador os dois botões ficam sempre à mostra.
+  const telaPequena = useMediaQuery(TABLET)
+  const comAlca = telaPequena || document.documentElement.classList.contains('modo-app')
   const [expandida, setExpandida] = useState(false)
   const aba = useRef(null)
   const painel = useRef(null)
@@ -263,8 +267,8 @@ export default function Acessibilidade() {
 
   return createPortal(
     <>
-      <div ref={aba} className={`acs-aba${expandida ? ' acs-aba-aberta' : ''}`}>
-        {/* alça: só aparece no app instalado (CSS); no navegador fica escondida */}
+      <div ref={aba} className={`acs-aba${comAlca ? ' acs-com-alca' : ''}${expandida ? ' acs-aba-aberta' : ''}`}>
+        {/* alça com a setinha: no app e no celular ou tablet (CSS); no computador fica escondida */}
         <button
           type="button"
           className="acs-alca"
@@ -305,7 +309,7 @@ export default function Acessibilidade() {
       </div>
 
       {aberto && (
-        <div ref={painel} id="acs-painel" className="acs-painel" role="dialog" aria-labelledby="acs-titulo">
+        <div ref={painel} id="acs-painel" className={`acs-painel${comAlca ? ' acs-com-alca' : ''}`} role="dialog" aria-labelledby="acs-titulo">
           <div className="acs-topo">
             <h2 id="acs-titulo">Acessibilidade</h2>
             <button type="button" className="acs-fechar" aria-label="Fechar" onClick={() => fechar()}>

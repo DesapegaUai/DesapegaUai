@@ -15,7 +15,9 @@ import FixarMensagem from '../components/FixarMensagem.jsx';
 import MensagensFixadas from '../components/MensagensFixadas.jsx';
 import AvatarDaConversa from '../components/AvatarDaConversa.jsx';
 import PainelDaProsa from '../components/PainelDaProsa.jsx';
+import ProsaNova from '../components/ProsaNova.jsx';
 import { Brilhos, CarinhaUai } from '../components/CarinhaUai.jsx';
+import { dicaDaVez } from '../services/dicaDaVez.js';
 import { quandoSai } from '../services/programadas.js';
 import { lerArquivadas, salvarArquivadas, posicaoDoMenu } from '../services/conversas.js';
 import { carregarMinhasAvaliacoes, daConversa, useAvaliacoes } from '../services/avaliacoes.js';
@@ -57,10 +59,29 @@ function textoDaListaVazia(filtro, termo, total) {
   return 'Todas as suas conversas estão arquivadas.';
 }
 
+// na lista, a data curta ("25 nov"), para sobrar espaço para o nome
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 function quando(conversa) {
   const ultima = conversa.mensagens.at(-1);
   if (!ultima) return '';
-  return ultima.dia === 'Hoje' ? ultima.hora : ultima.dia;
+  if (ultima.dia === 'Hoje') return ultima.hora;
+  if (ultima.dia === 'Ontem' || !ultima.enviada_em) return ultima.dia;
+  const data = new Date(ultima.enviada_em);
+  return `${data.getDate()} ${MESES[data.getMonth()]}`;
+}
+
+// conversa nova: ideias de primeira mensagem (quem compra pode já mandar uma oferta uns 10% abaixo, num valor redondo)
+function valorDaOferta(preco) {
+  if (!(preco > 0)) return null;
+  const passo = preco < 100 ? 5 : preco < 1000 ? 10 : 50;
+  const valor = Math.floor((preco * 0.9) / passo) * passo;
+  return valor > 0 && valor < preco ? valor : null;
+}
+function ideiasParaComecar(conversa) {
+  if (conversa.anuncio.vendido) return [];
+  if (conversa.vendendo) return ['Oi! Ainda está disponível, sim 😊', 'Quer ver mais fotos?', 'Onde fica bom para você buscar?'];
+  const oferta = valorDaOferta(Number(conversa.anuncio.preco));
+  return ['Oi! Ainda está disponível?', 'Posso buscar hoje?', ...(oferta ? [`Faz por ${formatarPreco(oferta)}?`] : [])];
 }
 
 const CHAVE_BARRA_DO_ANUNCIO = 'desapegauai:barra-do-anuncio';
@@ -516,6 +537,10 @@ export default function Conversas() {
     arquivadas: conversas.length - ativas.length,
   };
   const primeiroNome = usuario?.nome?.trim().split(/\s+/)[0] ?? '';
+  let statusDaProsa = 'Suas prosas aparecem aqui';
+  if (carregando) statusDaProsa = 'Carregando suas conversas…';
+  else if (pessoasEsperando > 0) statusDaProsa = <><strong>{pessoasEsperando} {pessoasEsperando === 1 ? 'pessoa' : 'pessoas'}</strong> te esperando</>;
+  else if (conversas.length > 0) statusDaProsa = 'Tudo respondido por aqui ✓';
 
   function mostrarAnuncio(aberto) {
     setAnuncioAberto(aberto);
@@ -706,18 +731,24 @@ export default function Conversas() {
 
       <div className={`conv-corpo${id ? ' aberta' : ''}`}>
         <section className="lista-conv" aria-label="Lista de conversas">
-          <div className="lista-topo">
-            {/* celular: no lugar do painel da direita, a faixa com quem está esperando resposta */}
-            {esperando.length > 0 && filtro !== 'nao-lidas' && (
-              <div className="faixa-uai">
-                <span className="faixa-uai-carinha" aria-hidden="true"><CarinhaUai /></span>
-                <span className="faixa-uai-txt">
-                  <b>{primeiroNome ? `Uai, ${primeiroNome}!` : 'Uai!'}</b>
-                  <span>{pessoasEsperando} {pessoasEsperando === 1 ? 'pessoa te esperando' : 'pessoas te esperando'}</span>
-                </span>
+          {/* celular: o cabeçalho vivo, verde-limão, com a carinha (no computador o painel da direita faz esse papel) */}
+          <div className="heroi-prosa">
+            <div className="heroi-titulo" aria-hidden="true"><span>Mensagens</span><small>suas prosas com a vizinhança</small></div>
+            <div className="heroi-saudacao">
+              <span className="heroi-balao" aria-hidden="true"><CarinhaUai viva /></span>
+              <span className="heroi-txt">
+                <b>{primeiroNome ? `Uai, ${primeiroNome}!` : 'Uai!'}</b>
+                <span>{statusDaProsa}</span>
+              </span>
+              {esperando.length > 0 && filtro !== 'nao-lidas' && (
                 <button type="button" aria-label="Ver as conversas com mensagem nova" onClick={() => setFiltro('nao-lidas')}>Ver</button>
-              </div>
+              )}
+            </div>
+            {!carregando && esperando.length === 0 && (
+              <p className="heroi-dica"><Icone nome="escudo" tamanho={17} cor="currentColor" /><span><b>Dica da vez:</b> {dicaDaVez()}</span></p>
             )}
+          </div>
+          <div className="lista-topo">
             <div className="lista-titulo" aria-hidden="true">
               <span>Mensagens</span>
               <small>suas prosas com a vizinhança</small>
@@ -832,7 +863,7 @@ export default function Conversas() {
                   <span className="mini">{selecionada.anuncio.foto ? <img src={selecionada.anuncio.foto} alt="" /> : <Icone nome="etiqueta" tamanho={18} cor="#4CA02B" />}</span>
                   <span className="t">{selecionada.anuncio.titulo}</span>
                   <span className="p">
-                    {formatarPreco(selecionada.anuncio.preco)}
+                    <span className="etiqueta-preco">{formatarPreco(selecionada.anuncio.preco)}</span>
                     {selecionada.anuncio.vendido && <span className="tag-vendido">Vendido</span>}
                     {selecionada.anuncio.status === 'reservado' && <span className="tag-vendido reservado">Reservado</span>}
                   </span>
@@ -845,7 +876,7 @@ export default function Conversas() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="t">{selecionada.anuncio.titulo}</div>
                 <div className="p">
-                  {formatarPreco(selecionada.anuncio.preco)}
+                  <span className="etiqueta-preco">{formatarPreco(selecionada.anuncio.preco)}</span>
                   {selecionada.anuncio.vendido && <span className="tag-vendido">Vendido</span>}
                   {selecionada.anuncio.status === 'reservado' && <span className="tag-vendido reservado">Reservado</span>}
                 </div>
@@ -870,7 +901,14 @@ export default function Conversas() {
 
             <MensagensFixadas key={selecionada.id} fixadas={fixadasDaAberta} onIr={irParaMensagem} />
             <div className="msgs" ref={msgsRef} role="log" aria-live="polite" aria-label="Mensagens" tabIndex={0}>
-              {selecionada.mensagens.length === 0 && <p className="lista-vazia">Mande a primeira mensagem para {selecionada.nome.split(' ')[0]}.</p>}
+              {selecionada.mensagens.length === 0 && (
+                <ProsaNova
+                  key={selecionada.id}
+                  nome={selecionada.nome.split(' ')[0]}
+                  ideias={ideiasParaComecar(selecionada)}
+                  onEscolher={(texto) => enviar({ texto, anexos: [] })}
+                />
+              )}
               {selecionada.mensagens.map((m, i) => {
                 const anterior = selecionada.mensagens[i - 1];
                 const proxima = selecionada.mensagens[i + 1];

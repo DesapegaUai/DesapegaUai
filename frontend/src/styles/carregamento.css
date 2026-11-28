@@ -65,11 +65,15 @@
 .cg-b3 { animation-delay: 1.84s, 2.5s; } /* o último brilho é a última peça: o telaDeCarregamento.js espera ele */
 
 /* Android, app acabou de abrir (html.carinha-pronta, marcado pelo public/assets/abertura-3.js): o próprio
-   Android já mostrou a carinha no verde-limão liso. A nossa tela continua com ela pronta, no mesmo lugar e
-   no mesmo fundo, e a carinha só ganha vida. --carinha-sobe: quanto a do Android fica mais alta (ver o .js) */
+   Android já mostrou a carinha verde-limão no grafite (o ícone e o background_color do site.webmanifest; no
+   verde-limão o Android deixava uma linha em volta da carinha). A nossa tela continua com ela pronta, no mesmo
+   lugar, no mesmo fundo e nas mesmas cores, e a carinha só ganha vida. No iPhone continua tudo verde.
+   --carinha-sobe: quanto a do Android fica mais alta (ver o .js) */
 @media (display-mode: standalone) {
-  .carinha-pronta #carregamento { background: #C6FE32; }
+  .carinha-pronta #carregamento { background: #2E3335; }
 }
+.carinha-pronta .cg-carinha > g { fill: #C6FE32; }
+.carinha-pronta .cg-carinha [stroke] { stroke: #C6FE32; }
 .carinha-pronta .cg-carinha { transform: translateY(calc(-1 * var(--carinha-sobe, 0px))); }
 .carinha-pronta .cg-u, .carinha-pronta .cg-haste, .carinha-pronta .cg-sorriso { stroke-dashoffset: 0; }
 .carinha-pronta .cg-a, .carinha-pronta .cg-pingo, .carinha-pronta .cg-brilho { opacity: 1; }

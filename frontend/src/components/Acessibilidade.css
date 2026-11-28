@@ -41,13 +41,14 @@
   flex-direction: column;
 }
 
-/* No navegador a alça não existe: os dois botões ficam sempre à mostra */
+/* No computador a alça não existe: os dois botões ficam sempre à mostra */
 .acs-alca {
   display: none;
 }
 
-/* ---------- App instalado (html.modo-app): a aba fica recolhida numa alça na borda ---------- */
-html.modo-app .acs-aba {
+/* ---------- App instalado e celular ou tablet (.acs-com-alca): a aba fica recolhida numa alça com
+   uma setinha na borda; tocar nela mostra os botões ---------- */
+.acs-aba.acs-com-alca {
   top: 62%;
   flex-direction: row;
   align-items: center;
@@ -58,7 +59,7 @@ html.modo-app .acs-aba {
   box-shadow: none;
 }
 
-html.modo-app .acs-alca {
+.acs-com-alca .acs-alca {
   position: relative;
   display: flex;
   align-items: center;
@@ -75,26 +76,26 @@ html.modo-app .acs-alca {
 }
 
 /* área de toque de 26 x 56 px (a WCAG pede pelo menos 24 x 24), sem a alça ficar mais larga */
-html.modo-app .acs-alca::before {
+.acs-com-alca .acs-alca::before {
   content: '';
   position: absolute;
   inset: 0 0 0 -10px;
 }
 
-html.modo-app .acs-alca:focus-visible {
+.acs-com-alca .acs-alca:focus-visible {
   outline: 3px solid #ffcc00;
   outline-offset: 0;
 }
 
-html.modo-app .acs-aba-aberta .acs-alca svg {
+.acs-com-alca.acs-aba-aberta .acs-alca svg {
   transform: rotate(180deg);
 }
 
-html.modo-app .acs-aba:not(.acs-aba-aberta) .acs-botoes {
+.acs-com-alca:not(.acs-aba-aberta) .acs-botoes {
   display: none;
 }
 
-html.modo-app .acs-botoes {
+.acs-com-alca .acs-botoes {
   overflow: hidden;
   border-radius: 10px 0 0 10px;
   background: var(--acs-azul);
@@ -102,7 +103,7 @@ html.modo-app .acs-botoes {
 }
 
 /* o painel abre ao lado da aba aberta (alça + botões), sem ficar por cima dela */
-html.modo-app .acs-painel {
+.acs-painel.acs-com-alca {
   right: 80px;
 }
 
@@ -367,7 +368,7 @@ html.modo-app .acs-painel {
     min-width: 40px;
   }
 
-  html.modo-app .acs-painel {
+  .acs-painel.acs-com-alca {
     right: 70px;
     width: calc(100vw - 82px);
   }

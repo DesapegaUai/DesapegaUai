@@ -9,8 +9,9 @@ const TELA_DO_CELULAR = { width: 412, height: 915 }
 // a cor das barras do celular que vale agora
 const temaDaPagina = (pagina) => pagina.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].find((m) => !m.media || matchMedia(m.media).matches)?.content)
 
-// centro de peso da parte escura (a carinha) numa imagem, em % da largura/altura a partir do meio
-const pesoForaDoMeio = (pagina, url) => pagina.evaluate(async (url) => {
+// centro de peso da carinha numa imagem, em % da largura/altura a partir do meio. A carinha é a parte escura;
+// com claro, é a parte clara (a carinha verde-limão no fundo grafite do Android)
+const pesoForaDoMeio = (pagina, url, { claro = false } = {}) => pagina.evaluate(async ([url, claro]) => {
   const imagem = new Image()
   imagem.src = url
   await imagem.decode()
@@ -22,14 +23,15 @@ const pesoForaDoMeio = (pagina, url) => pagina.evaluate(async (url) => {
   for (let y = 0; y < tela.height; y++) {
     for (let x = 0; x < tela.width; x++) {
       const k = (y * tela.width + x) * 4
-      const peso = (pontos[k + 3] / 255) * Math.max(0, Math.min(1, (120 - (pontos[k] + pontos[k + 1] + pontos[k + 2]) / 3) / 70))
+      const brilho = (pontos[k] + pontos[k + 1] + pontos[k + 2]) / 3
+      const peso = (pontos[k + 3] / 255) * Math.max(0, Math.min(1, (claro ? brilho - 120 : 120 - brilho) / 70))
       somaX += peso * (x + 0.5)
       somaY += peso * (y + 0.5)
       soma += peso
     }
   }
   return { x: (somaX / soma / tela.width - 0.5) * 100, y: (somaY / soma / tela.height - 0.5) * 100 }
-}, url)
+}, [url, claro])
 
 const CELULAR_ANDROID = 'Mozilla/5.0 (Linux; Android 14; moto g84 5G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 
@@ -144,20 +146,23 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
     const tela = pagina.locator('#carregamento')
     await expect(pagina.locator('html')).toHaveClass(/carinha-pronta/)
     await expect(tela).toBeVisible()
-    // verde-limão liso (o mesmo fundo da abertura do Android) e a carinha inteira: nenhuma peça se desenhando
+    // grafite liso (o mesmo fundo da abertura do Android) e a carinha inteira: nenhuma peça se desenhando
     expect(await tela.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.animationName)
       .filter((nome) => ['cg-desenhar', 'cg-surgir', 'cg-cair'].includes(nome)))).toEqual([])
     // parada no começo da animação "viva", para fotografar
     await pagina.evaluate(() => document.getAnimations().forEach((animacao) => { animacao.pause(); animacao.currentTime = 0 }))
     expect(await tela.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none')
-    expect(await tela.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(198, 254, 50)')
+    expect(await tela.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(46, 51, 53)')
+    // a carinha verde-limão, como no ícone do Android
+    expect(await tela.locator('.cg-sorriso').evaluate((el) => getComputedStyle(el).stroke)).toBe('rgb(198, 254, 50)')
+    expect(await tela.locator('.cg-pingo').evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(198, 254, 50)')
     for (const peca of ['.cg-u', '.cg-haste', '.cg-sorriso']) expect(await tela.locator(peca).evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset))).toBe(0)
     for (const peca of ['.cg-a', '.cg-pingo', '.cg-b1', '.cg-b3']) expect(await tela.locator(peca).evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
     // a carinha não fica torta: o peso dela está no meio na largura; na altura, sobe 13 px para ficar onde o
     // Android desenha a dele (no meio da tela inteira, contando as barras)
     expect(await pagina.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--carinha-sobe').trim())).toBe('13.0px')
     const foto = await pagina.screenshot()
-    const fora = await pesoForaDoMeio(pagina, `data:image/png;base64,${foto.toString('base64')}`)
+    const fora = await pesoForaDoMeio(pagina, `data:image/png;base64,${foto.toString('base64')}`, { claro: true })
     expect(Math.abs(fora.x)).toBeLessThan(1)
     expect(Math.abs((fora.y / 100) * TELA_DO_CELULAR.height + 13)).toBeLessThan(2)
     await pagina.evaluate(() => document.getAnimations().forEach((animacao) => animacao.play()))
@@ -184,7 +189,8 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
 test('os ícones do app existem e a carinha deles está no meio (não fica torta)', async ({ page }) => {
   await page.goto('/api/saude')
   const manifest = await (await page.request.get('/site.webmanifest')).json()
-  expect(manifest.background_color).toBe('#C6FE32')
+  // a abertura do Android é grafite: no verde-limão o Android deixava uma linha em volta da carinha
+  expect(manifest.background_color).toBe('#2E3335')
   // a barra de baixo do Android pega o theme_color: verde ali vira uma faixa durante todo o uso do app
   expect(manifest.theme_color).toBe('#FFFFFF')
   for (const icone of manifest.icons) {
@@ -208,14 +214,24 @@ test('os ícones do app existem e a carinha deles está no meio (não fica torta
     desenho.drawImage(imagem, 0, 0)
     const d = desenho.getImageData(0, 0, 1024, 1024).data
     const cor = (x, y) => Array.from(d.slice((y * 1024 + x) * 4, (y * 1024 + x) * 4 + 4)).join(',')
-    // a beirada inteira (a última fileira de pontos dos quatro lados) é o verde-limão do fundo da abertura
+    // a beirada inteira (a última fileira de pontos dos quatro lados) é o grafite do fundo da abertura
     const cores = new Set()
     for (let i = 0; i < 1024; i++) [cor(i, 0), cor(i, 1023), cor(0, i), cor(1023, i)].forEach((c) => cores.add(c))
     return [...cores]
   }, maskable)
-  expect(beira).toEqual(['198,254,50,255'])
+  expect(beira).toEqual(['46,51,53,255'])
+  // no iPhone o ícone continua verde-limão com a carinha grafite
+  const iphone = await page.evaluate(async () => {
+    const imagem = new Image()
+    imagem.src = '/apple-touch-icon.png'
+    await imagem.decode()
+    const tela = Object.assign(document.createElement('canvas'), { width: imagem.width, height: imagem.height })
+    tela.getContext('2d').drawImage(imagem, 0, 0)
+    return Array.from(tela.getContext('2d').getImageData(2, 2, 1, 1).data).join(',')
+  })
+  expect(iphone).toBe('198,254,50,255')
   for (const icone of [maskable, '/apple-touch-icon.png', '/icone-app-512.png', '/icon-512.png']) {
-    const fora = await pesoForaDoMeio(page, icone)
+    const fora = await pesoForaDoMeio(page, icone, { claro: icone === maskable })
     expect(Math.abs(fora.x), `${icone}: peso fora do meio na horizontal`).toBeLessThan(1)
     expect(Math.abs(fora.y), `${icone}: peso fora do meio na vertical`).toBeLessThan(1)
   }
@@ -276,7 +292,7 @@ test('no app, a aba de acessibilidade começa recolhida na borda e abre ao tocar
   }
 })
 
-test('no navegador continua como antes: botões inteiros, sem alça e sem ir para a tela de entrar', async ({ page }) => {
+test('no navegador: sem ir para a tela de entrar; a acessibilidade fica na setinha no celular e inteira no computador', async ({ page }) => {
   await semMapaDaInternet(page)
   await page.setViewportSize(TELA_DO_CELULAR)
   await page.goto('/')
@@ -284,8 +300,19 @@ test('no navegador continua como antes: botões inteiros, sem alça e sem ir par
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('html')).not.toHaveClass(/modo-app/)
-  await expect(page.getByRole('button', { name: 'Acessibilidade', exact: true })).toBeVisible()
+  // celular: como no app, os botões ficam recolhidos na alça com a setinha e o toque nela mostra os dois
+  const menu = page.getByRole('button', { name: 'Acessibilidade', exact: true })
+  const alca = page.getByRole('button', { name: 'Mostrar os botões de acessibilidade e Libras' })
+  await expect(alca).toBeVisible()
+  await expect(menu).toBeHidden()
+  await alca.click()
+  await expect(menu).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Traduzir para Libras com o VLibras' })).toBeVisible()
+  // computador: os dois botões inteiros, sem a alça
+  await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.locator('.acs-alca')).toBeHidden()
+  await expect(menu).toBeVisible()
+  await page.setViewportSize(TELA_DO_CELULAR)
   await page.goto('/entrar')
   await expect(page.getByRole('button', { name: 'Continuar sem entrar' })).toHaveCount(0)
   expect(await temaDaPagina(page)).toBe('#3E8B22')
