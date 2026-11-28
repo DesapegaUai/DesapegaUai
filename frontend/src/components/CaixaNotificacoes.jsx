@@ -1,5 +1,6 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { CarinhaUai } from './CarinhaUai.jsx';
 import Icone from './IconeMarketplace.jsx';
 import ContextoNotificacoes from './NotificacoesAnunciosContext.js';
 import { urlDaApi } from '../services/api.js';
@@ -32,12 +33,30 @@ export default function CaixaNotificacoes() {
   const n = useContext(ContextoNotificacoes);
   const [aberta, setAberta] = useState(false);
   const [topo, setTopo] = useState(null); // no celular a caixa abre na largura da tela, logo abaixo do sininho
+  const [raioAberto, setRaioAberto] = useState(false); // a lista do "De onde"
   const caixaRef = useRef(null);
   const botaoRef = useRef(null);
+  const raioBotaoRef = useRef(null);
+  const id = useId();
 
   function alternar() {
     if (!aberta) setTopo(Math.round(botaoRef.current?.getBoundingClientRect().bottom ?? 64) + 8);
+    setRaioAberto(false);
     setAberta((a) => !a);
+  }
+
+  function escolherRaio(valor) {
+    n.mudarRaio(valor ? Number(valor) : null);
+    setRaioAberto(false);
+    raioBotaoRef.current?.focus();
+  }
+
+  // o Esc fecha primeiro a lista do "De onde" (e não a caixa toda)
+  function teclaNoRaio(e) {
+    if (e.key !== 'Escape' || !raioAberto) return;
+    e.stopPropagation();
+    setRaioAberto(false);
+    raioBotaoRef.current?.focus();
   }
 
   useEffect(() => {
@@ -60,6 +79,8 @@ export default function CaixaNotificacoes() {
   // a caixinha só mostra os avisos que a pessoa ainda não abriu: entrou num aviso, ele some daqui
   const pendentes = n.itens.filter((aviso) => !aviso.lida);
   const rotulo = n.naoLidas ? `Notificações: ${n.naoLidas} não lidas` : 'Notificações';
+  const raioAtual = String(n.raioKm ?? '');
+  const rotuloDoRaio = (RAIOS_DOS_AVISOS.find((r) => r.valor === raioAtual) ?? RAIOS_DOS_AVISOS[0]).rotulo;
 
   return (
     <div className="notif">
@@ -76,7 +97,10 @@ export default function CaixaNotificacoes() {
       {aberta && (
         <div className="notif-caixa" role="dialog" aria-label="Notificações" ref={caixaRef} style={topo ? { '--notif-topo': `${topo}px` } : undefined}>
           <div className="notif-topo">
-            <strong>Notificações</strong>
+            <span className="notif-titulo">
+              <span className="notif-titulo-ic" aria-hidden="true"><Icone nome="sino" tamanho={19} cor="currentColor" espessura={1.9} /></span>
+              <strong>Notificações</strong>
+            </span>
             {n.naoLidas > 0 && <button type="button" className="notif-link" onClick={n.marcarLidas}>Limpar tudo</button>}
           </div>
 
@@ -97,12 +121,30 @@ export default function CaixaNotificacoes() {
                 <p className="notif-dica">Só anúncios de {n.bairro ? `${n.bairro.nome}, ` : ''}{n.cidade.nome}. Para mudar, abra Notificações no seu perfil.</p>
               )}
               {n.ativadas && !n.cidade && (
-                <label className="notif-raio">
-                  <span>De onde</span>
-                  <select value={n.raioKm ?? ''} onChange={(e) => n.mudarRaio(e.target.value ? Number(e.target.value) : null)}>
-                    {RAIOS_DOS_AVISOS.map((r) => <option key={r.valor} value={r.valor}>{r.rotulo}</option>)}
-                  </select>
-                </label>
+                <div className="notif-raio">
+                  <span id={`${id}-de-onde`}>De onde</span>
+                  {/* a nossa lista (a mesma ideia da caixa da cidade), no lugar da lista cinza do sistema */}
+                  <div className={`notif-escolha${raioAberto ? ' aberta' : ''}`} onKeyDown={teclaNoRaio}>
+                    <button type="button" ref={raioBotaoRef} className="notif-escolha-botao" aria-haspopup="listbox" aria-expanded={raioAberto} aria-labelledby={`${id}-de-onde ${id}-valor`} onClick={() => setRaioAberto((a) => !a)}>
+                      <Icone nome="local" tamanho={15} cor="currentColor" espessura={2} />
+                      <span id={`${id}-valor`}>{rotuloDoRaio}</span>
+                      <Icone nome="seta-baixo" tamanho={15} cor="currentColor" espessura={2} />
+                    </button>
+                    {raioAberto && (
+                      <div className="notif-escolha-lista" role="listbox" aria-label="De onde vêm os avisos de anúncios">
+                        {RAIOS_DOS_AVISOS.map((r) => {
+                          const on = r.valor === raioAtual;
+                          return (
+                            <button key={r.valor} type="button" role="option" aria-selected={on} className={on ? 'on' : undefined} onClick={() => escolherRaio(r.valor)}>
+                              <span>{r.rotulo}</span>
+                              {on && <span className="notif-marcado" aria-hidden="true"><Icone nome="check" tamanho={12} cor="currentColor" espessura={3} /></span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
               <div className="notif-ativar-linha notif-ativar-outra">
                 <span>
@@ -120,7 +162,13 @@ export default function CaixaNotificacoes() {
 
           {n.logado && (
             <ul className="notif-lista">
-              {pendentes.length === 0 && <li className="notif-vazio">Nenhum aviso por enquanto.</li>}
+              {pendentes.length === 0 && (
+                <li className="notif-vazio">
+                  <span className="notif-vazio-balao" aria-hidden="true"><CarinhaUai /></span>
+                  <b>Nenhum aviso por enquanto.</b>
+                  <small>Quando chegar algo, aparece aqui.</small>
+                </li>
+              )}
               {pendentes.map((aviso) => (
                 <li key={aviso.id} className={aviso.lida ? undefined : 'nova'}>
                   <Link to={aviso.anuncio_id ? `/anuncio/${aviso.anuncio_id}` : aviso.tipo === 'anuncio_removido' ? '/meus-anuncios' : '/perfil'} onClick={() => { n.marcarLida(aviso.id); setAberta(false); }}>

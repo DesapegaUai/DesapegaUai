@@ -3,7 +3,10 @@ import { NavLink, useLocation } from 'react-router';
 import Icone from './IconeMarketplace.jsx';
 import { CATEGORIAS, caminhoCategoria } from '../services/categorias.js';
 
-/** Abas das 8 categorias e do Procura-se. No celular rolam na horizontal; a aba ativa entra na tela sozinha. */
+/**
+ * Abas das 8 categorias e do Procura-se, em etiquetas (a aberta fica verde-limão; estilo em marketplace.css).
+ * No celular rolam na horizontal; a aba ativa entra na tela sozinha.
+ */
 export default function AbasCategorias() {
   const navRef = useRef(null);
   const { pathname } = useLocation();
@@ -27,21 +30,13 @@ export default function AbasCategorias() {
           to={caminhoCategoria(cat.slug)}
           className={({ isActive }) => (isActive ? 'aba on' : 'aba')}
         >
-          {({ isActive }) => (
-            <>
-              <Icone nome={cat.icone} tamanho={21} cor={isActive ? '#3E8B22' : '#4CA02B'} />
-              <span>{cat.nome}</span>
-            </>
-          )}
+          <span className="aba-ic" aria-hidden="true"><Icone nome={cat.icone} tamanho={18} cor="currentColor" espessura={1.8} /></span>
+          <span className="aba-nome">{cat.nome}</span>
         </NavLink>
       ))}
-      <NavLink to="/procura-se" className={({ isActive }) => (isActive ? 'aba on' : 'aba')}>
-        {({ isActive }) => (
-          <>
-            <Icone nome="busca" tamanho={21} cor={isActive ? '#3E8B22' : '#4CA02B'} />
-            <span>Procura-se</span>
-          </>
-        )}
+      <NavLink to="/procura-se" className={({ isActive }) => (isActive ? 'aba procura on' : 'aba procura')}>
+        <span className="aba-ic" aria-hidden="true"><Icone nome="busca" tamanho={18} cor="currentColor" espessura={1.9} /></span>
+        <span className="aba-nome">Procura-se</span>
       </NavLink>
     </nav>
   );

@@ -1,8 +1,9 @@
-// A barra de baixo do celular (a barra branca encaixada embaixo, com a bolha verde-limão): a ordem Início,
-// Categorias, Anunciar, Mensagens e Perfil; a bolha no botão da página, deslizando quando a página muda; some na
-// conversa aberta e enquanto a pessoa digita; nada fica atrás dela; no computador ela não aparece.
+// A barra de baixo do celular (a barra branca encaixada embaixo, com a bolha verde-limão), só no app instalado:
+// a ordem Início, Categorias, Anunciar, Mensagens e Perfil; a bolha no botão da página, deslizando quando a página
+// muda; some na conversa aberta e enquanto a pessoa digita; nada fica atrás dela. No navegador do celular e no
+// computador ela não aparece.
 import { devices, expect, test } from '@playwright/test'
-import { entrarComo, semMapaDaInternet, vigiarErros } from './ajuda.js'
+import { abrirApp, entrarComo, semMapaDaInternet, vigiarErros } from './ajuda.js'
 
 // rola até o fim da página e devolve onde o rodapé e o © terminam e onde a barra começa (em px da tela)
 async function fimDaPagina(page, rodape, copia) {
@@ -24,12 +25,12 @@ async function fimDaPagina(page, rodape, copia) {
 }
 
 test.describe('Barra de baixo do celular', () => {
-  test('encaixada embaixo de ponta a ponta, e no fim das páginas o rodapé termina atrás dela', async ({ browser }) => {
-    const contexto = await browser.newContext({ ...devices['Pixel 7'] })
-    const page = await contexto.newPage()
+  test('no app: encaixada embaixo de ponta a ponta, e no fim das páginas o rodapé termina atrás dela', async ({ baseURL }) => {
+    const { contexto, pagina: page } = await abrirApp(baseURL, '/api/saude')
     const erros = vigiarErros(page)
-    await semMapaDaInternet(page)
+    await contexto.request.post('/api/auth/teste', { data: { usuario_id: 2 } })
     await page.goto('/')
+    await expect(page.locator('#carregamento')).toHaveCount(0) // a carinha da abertura saiu
 
     // colada na borda de baixo e nos dois lados: nada da página aparece em volta dela (não fica "solta")
     const barra = page.getByRole('navigation', { name: 'Navegação principal' })
@@ -51,13 +52,12 @@ test.describe('Barra de baixo do celular', () => {
     await contexto.close()
   })
 
-  test('a ordem, a bolha que desliza até a página escolhida e a barra sumindo na conversa aberta', async ({ browser }) => {
-    const contexto = await browser.newContext({ ...devices['Pixel 7'] })
-    const page = await contexto.newPage()
+  test('no app: a ordem, a bolha que desliza até a página escolhida e a barra sumindo na conversa aberta', async ({ baseURL }) => {
+    const { contexto, pagina: page } = await abrirApp(baseURL, '/api/saude')
     const erros = vigiarErros(page)
-    await semMapaDaInternet(page)
-    await entrarComo(page, 2)
+    await contexto.request.post('/api/auth/teste', { data: { usuario_id: 2 } })
     await page.goto('/busca')
+    await expect(page.locator('#carregamento')).toHaveCount(0)
 
     const barra = page.getByRole('navigation', { name: 'Navegação principal' })
     await expect(barra).toBeVisible()
@@ -92,6 +92,22 @@ test.describe('Barra de baixo do celular', () => {
     await campo.blur()
     await expect(page.locator('.barra-de-baixo')).not.toHaveClass(/escondida/)
     expect(erros).toEqual([])
+    await contexto.close()
+  })
+
+  test('no navegador do celular não tem a barra de baixo: o Início e as Mensagens ficam no alto', async ({ browser }) => {
+    const contexto = await browser.newContext({ ...devices['Pixel 7'] })
+    const page = await contexto.newPage()
+    await semMapaDaInternet(page)
+    await entrarComo(page, 2)
+    for (const caminho of ['/', '/busca', '/perfil']) {
+      await page.goto(caminho)
+      await expect(page.getByRole('banner').getByRole('button', { name: /^Notificações/ })).toBeVisible()
+      await expect(page.locator('.barra-de-baixo'), caminho).toHaveCount(0)
+      const topo = page.getByRole('banner')
+      await expect(topo.getByRole('link', { name: /^Mensagens/ }).or(topo.getByRole('button', { name: /^Mensagens/ })), caminho).toBeVisible()
+      await expect(topo.getByRole('link', { name: 'Início' }).or(topo.getByRole('button', { name: 'Início' })), caminho).toBeVisible()
+    }
     await contexto.close()
   })
 

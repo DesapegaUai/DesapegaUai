@@ -90,13 +90,13 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
       <header className={`painel-topo${buscaAberta ? ' buscando' : ''}`}>
         <button
           type="button"
-          className="burger"
+          className="burger topo-menu"
           ref={burgerRef}
           aria-label={topoDoMenu !== null ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={menuAberto || topoDoMenu !== null}
           onClick={alternarMenu}
         >
-          <Icone nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="#3E8B22" espessura={1.7} />
+          <Icone nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="currentColor" espessura={1.9} />
         </button>
         <Link to="/" className="brand" aria-label="DesapegaUai — página inicial">
           <img src={logoPrincipal} alt="DesapegaUai" width="187" height="40" />
@@ -147,12 +147,12 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
         <div className="tacts">
           <nav className="topo-dock" aria-label="Atalhos" style={{ '--i': atalhoAtivo }} data-atalho={atalhoAtivo}>
           <span className="topo-bolha" aria-hidden="true" />
-          <Link className={`ic-topo topo-atalho${atalhoAtivo === 0 ? ' on' : ''}`} to="/" aria-label="Início" title="Início">
+          <Link className={`ic-topo topo-atalho topo-tem-embaixo${atalhoAtivo === 0 ? ' on' : ''}`} to="/" aria-label="Início" title="Início">
             <Icone nome="inicio" tamanho={24} cor="currentColor" espessura={1.7} />
             <span className="topo-nome" aria-hidden="true">Início</span>
           </Link>
           <CaixaNotificacoes />
-          <Link className={`ic-topo tem-selo topo-atalho${atalhoAtivo === 2 ? ' on' : ''}`} to="/conversas" aria-label="Mensagens" title="Mensagens">
+          <Link className={`ic-topo tem-selo topo-atalho topo-tem-embaixo${atalhoAtivo === 2 ? ' on' : ''}`} to="/conversas" aria-label="Mensagens" title="Mensagens">
             <Icone nome="mensagens" tamanho={24} cor="currentColor" espessura={1.7} />
             <SeloMensagens />
             <span className="topo-nome" aria-hidden="true">Mensagens</span>

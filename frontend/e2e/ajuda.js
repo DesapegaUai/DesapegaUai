@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { expect } from '@playwright/test'
+import { chromium, expect } from '@playwright/test'
 
 // o banco dos testes (o de conferência, recriado pelo playwright.config.js), para preparar o que a API não
 // faz sozinha (ex.: uma conta de teste a mais). O usuário e a senha vêm do backend/.env, lidos sem mostrar.
@@ -44,6 +44,22 @@ export const CENTRO_VICOSA = { latitude: -20.752736, longitude: -42.881906, accu
 export async function entrarComo(page, usuarioId) {
   const resposta = await page.request.post('/api/auth/teste', { data: { usuario_id: usuarioId } })
   expect(resposta.ok()).toBeTruthy()
+}
+
+// Abre o Chrome como app instalado (janela --app, que responde display-mode: standalone como o app da tela de
+// início do celular), já no endereço pedido, com a tela do celular
+export async function abrirApp(base, caminho, opcoes = {}) {
+  const contexto = await chromium.launchPersistentContext('', {
+    channel: 'chrome',
+    baseURL: base,
+    viewport: { width: 412, height: 915 },
+    hasTouch: true,
+    args: [`--app=${base}${caminho}`],
+    ...opcoes,
+  })
+  await contexto.route(/tile\.openstreetmap\.org/, (rota) => rota.fulfill({ status: 204, body: '' }))
+  const pagina = contexto.pages()[0] ?? await contexto.waitForEvent('page')
+  return { contexto, pagina }
 }
 
 // o mapa vem da internet (OpenStreetMap): nos testes não carrega os quadrinhos

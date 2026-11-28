@@ -124,6 +124,55 @@
   .topo-dock .topo-atalho .selo-msg { top: 2px; }
 }
 
+/* =========================================================
+   O topo do celular e do tablet (prévia de 28/11, opção A "Limpo, com a cidade na busca"): os atalhos em
+   bolinhas verde-claras, o ☰ escuro com as linhas verde-limão e a busca numa cápsula branca com a cidade junto
+   (tocar na cidade abre a caixa da cidade). No celular, com a barra de baixo, o Início e as Mensagens saem do
+   alto, porque já estão na barra; ficam os Avisos e o ☰. Vale nos três topos (página inicial, anúncios e conta).
+   ========================================================= */
+@media (max-width: 900px) {
+  .topo-capsula {
+    display: flex; align-items: center; gap: 6px; min-width: 0; height: 48px; padding: 0 4px 0 0;
+    border-radius: 999px; background: #fff; border: 1.5px solid #DCE8D2; box-shadow: 0 4px 12px rgba(20, 51, 31, .05);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .topo-capsula:focus-within { border-color: #A8D86A; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
+  /* o lugar da cápsula em cada topo: a linha de baixo, de ponta a ponta */
+  .cab > .topo-capsula, .painel-topo > .topo-capsula { order: 10; flex: 1 0 100%; margin-top: 4px; }
+  .cabecalho__barra > .topo-capsula { grid-area: busca; margin-top: 12px; }
+  .topo-capsula > .topo-busca.topo-busca {
+    display: flex; align-items: center; flex: 1 1 auto; order: 0; min-width: 0; width: auto; max-width: none; height: 100%; min-height: 0;
+    margin: 0; padding: 0 6px 0 16px; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  .topo-capsula > .topo-busca.topo-busca:focus-within { border: 0; background: none; box-shadow: none; }
+  .topo-capsula > .topo-busca input { font-size: 16px; }
+  /* a cidade, numa etiqueta dentro da cápsula */
+  .topo-capsula > .topo-cidade.topo-cidade {
+    display: inline-flex; align-items: center; gap: 6px; flex: none; width: auto; max-width: 46%; height: 38px;
+    margin: 0; padding: 0 12px 0 4px; border: 0; border-radius: 999px; background: #F2F5EE; color: #16281C;
+    font: 800 13px/1 'Plus Jakarta Sans', system-ui, sans-serif; white-space: nowrap; overflow: hidden;
+    opacity: 1; visibility: visible; cursor: pointer;
+  }
+  .topo-capsula > .topo-cidade > span:not(.topo-pino) { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .topo-capsula .topo-pino { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; }
+  .topo-capsula .topo-pino svg { width: 15px; height: 15px; }
+  .topo-capsula > .topo-cidade .topo-cidade-seta, .topo-capsula > .topo-cidade > svg:last-child { display: none; }
+
+  /* os atalhos do alto em bolinhas verde-claras; o número de avisos escuro com o verde-limão */
+  .cabecalho__barra .cabecalho__acoes, .cab .cab-icones, .painel .tacts { gap: 6px; }
+  /* a classe repetida vale mais que o fundo antigo do sininho da página inicial (.cabecalho__acoes .notif-sino) */
+  .topo-atalho.topo-atalho.topo-atalho { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #F2F5EE; color: #3E8B22; }
+  .notif-qtd { top: -3px; right: -3px; background: #16281C; color: #C6FE32; box-shadow: 0 0 0 2px #fff; }
+
+  /* o ☰ escuro com as linhas verde-limão (aberto, vira o X do mesmo jeito) */
+  .topo-menu.topo-menu.topo-menu { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #16281C; color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .22); }
+  .topo-menu.topo-menu.topo-menu[aria-expanded="true"] { background: #16281C; border: 0; }
+}
+/* no celular, com a barra de baixo: o Início e as Mensagens ficam só nela */
+@media (max-width: 600px) {
+  html.com-barra-de-baixo .topo-tem-embaixo { display: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .topo-bolha, .topo-mais, .topo-dock .topo-atalho svg, .topo-cidade-seta { transition: none; }
+  .topo-bolha, .topo-mais, .topo-dock .topo-atalho svg, .topo-cidade-seta, .topo-capsula { transition: none; }
 }
