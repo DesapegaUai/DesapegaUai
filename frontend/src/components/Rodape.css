@@ -2,22 +2,27 @@
   Rodapé (fundo escuro). As cores ficam declaradas aqui mesmo porque só o rodapé usa essa paleta.
   Computador: acima de 1024. Tablet: 601 a 1024. Celular: até 600.
 */
+/* No visual novo (prévia de 28/11): grafite (o mesmo da abertura do app no Android) com as ruas bem leves em
+   verde-limão, o "Anunciar grátis" verde-limão e o escudo da segurança no quadradinho verde-limão */
 .rodape {
-  --rd-fundo: #1f3b17;
-  --rd-base: #19320f;
-  --rd-caixa: #284321;
-  --rd-borda: #3a5233;
-  --rd-icone: #365724;
-  --rd-linha: rgba(255, 255, 255, 0.12);
-  --rd-texto: #c0c7bd;
-  --rd-link: #b2bbaf;
-  --rd-mudo: #939e8e;
-  --rd-claro: #ccd2ca;
-  --rd-lima: #82c03a;
-  --rd-lima-tinta: #15290d;
-  --rd-lima-hover: #8fcb4a; /* botão "Anunciar grátis" com o mouse em cima */
-  --rd-lima-link-hover: #a3d86a; /* link "Ver dicas de segurança" com o mouse em cima */
-  background: var(--rd-fundo);
+  --rd-fundo: #2e3335;
+  --rd-base: #25292b;
+  --rd-caixa: rgba(255, 255, 255, 0.06);
+  --rd-borda: rgba(198, 254, 50, 0.16);
+  --rd-icone: #c6fe32;
+  --rd-linha: rgba(255, 255, 255, 0.1);
+  --rd-texto: #c9d0c2;
+  --rd-link: #b8c1b0;
+  --rd-mudo: #8e978a;
+  --rd-claro: #d4dace;
+  --rd-lima: #c6fe32;
+  --rd-lima-tinta: #16281c;
+  --rd-lima-hover: #d4fe5c; /* botão "Anunciar grátis" com o mouse em cima */
+  --rd-lima-link-hover: #dcfe80; /* link "Ver dicas de segurança" com o mouse em cima */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%23C6FE32' stroke-opacity='.06' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 420px 420px,
+    linear-gradient(170deg, #353b3d, #2e3335 45%, #25292b);
+  border-radius: 28px 28px 0 0;
   color: var(--rd-texto);
 }
 
@@ -101,7 +106,7 @@
 
 .rodape-tit .icone {
   display: none;
-  color: var(--rd-texto);
+  color: var(--rd-lima);
   transition: transform 0.2s ease;
 }
 
@@ -142,9 +147,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--rd-icone);
-  color: var(--rd-lima);
+  color: var(--rd-lima-tinta);
 }
 
 .rodape-seg-txt {

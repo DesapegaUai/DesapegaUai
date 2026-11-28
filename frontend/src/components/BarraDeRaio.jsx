@@ -25,7 +25,7 @@ export default function BarraDeRaio({ total, carregando, semConexao }) {
   return (
     <section className="raio-barra" aria-label="Distância da busca">
       <div className="raio-ref">
-        <Icone nome="local" tamanho={18} cor="#3E8B22" />
+        <span className="raio-pino" aria-hidden="true"><Icone nome="local" tamanho={18} cor="currentColor" espessura={2} /></span>
         <span>
           <b>{nomeDaReferencia(local)}</b>
           <i>

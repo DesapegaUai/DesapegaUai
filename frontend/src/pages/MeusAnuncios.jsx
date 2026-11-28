@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import AcoesAnuncio from '../components/AcoesAnuncio.jsx';
+import { CarinhaUai } from '../components/CarinhaUai.jsx';
 import useAvisoDaNavegacao from '../hooks/useAvisoDaNavegacao.js';
 import LayoutPainel from '../components/LayoutPainel.jsx';
 import Icone from '../components/IconeMarketplace.jsx';
@@ -120,10 +121,13 @@ export default function MeusAnuncios() {
         </ul>
       ) : (
         <div className="ma-vazio">
-          <Icone nome="etiqueta" tamanho={40} cor="#4CA02B" />
+          <span className="vazio-balao" aria-hidden="true"><CarinhaUai /></span>
           <h2>{vazio.titulo}</h2>
           <p>{vazio.texto}</p>
-          <Link to="/anunciar">Publicar anúncio</Link>
+          <Link className="botao-escuro" to="/anunciar">
+            <span className="botao-escuro-bola" aria-hidden="true"><Icone nome="mais" tamanho={17} cor="currentColor" espessura={2.6} /></span>
+            Publicar anúncio
+          </Link>
         </div>
       ))}
     </LayoutPainel>

@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Icone from './IconeMarketplace.jsx';
+import LogoDesapega from './LogoDesapega.jsx';
 import SeloMensagens from './SeloMensagens.jsx';
 import useGaveta from '../hooks/useGaveta.js';
 import useSair from '../hooks/useSair.js';
 import { CATEGORIAS, caminhoCategoria } from '../services/categorias.js';
 import '../styles/marketplace-menu-lateral.css';
 
-const logoPrincipal = '/img/logo-principal.svg';
 
 // "Editar perfil" não entra aqui: o botão fica no topo do Perfil
 const ITENS = [
@@ -43,7 +43,7 @@ export default function MenuLateral({
     >
       {ehGaveta && (
         <div className="gaveta-topo">
-          <img src={logoPrincipal} alt="DesapegaUai" width="159" height="34" />
+          <LogoDesapega />
           <button type="button" className="gaveta-fecha" aria-label="Fechar menu" onClick={onFechar} ref={fecharRef}>
             <Icone nome="fechar" tamanho={18} cor="#16281C" />
           </button>
@@ -57,7 +57,7 @@ export default function MenuLateral({
         title="Início"
         onClick={ehGaveta ? onFechar : undefined}
       >
-        <Icone nome="inicio" tamanho={21} cor={pathname === '/' ? '#3E8B22' : '#4CA02B'} espessura={1.7} />
+        <Icone nome="inicio" tamanho={20} cor="currentColor" espessura={1.8} />
         <span className="rot">Início</span>
       </Link>
 
@@ -69,7 +69,7 @@ export default function MenuLateral({
           aria-controls="painel-categorias"
           onClick={() => setCategoriasAbertas((abertas) => !abertas)}
         >
-          <Icone nome="grade" tamanho={21} cor={pathname.startsWith('/categoria') ? '#3E8B22' : '#4CA02B'} espessura={1.7} />
+          <Icone nome="grade" tamanho={20} cor="currentColor" espessura={1.8} />
           <span className="rot">Categorias</span>
           <Icone nome="seta-baixo" tamanho={17} cor="#6B726C" espessura={1.8} />
         </button>
@@ -102,7 +102,7 @@ export default function MenuLateral({
           title="Procura-se"
           onClick={onFechar}
         >
-          <Icone nome="busca" tamanho={21} cor={pathname === '/procura-se' ? '#3E8B22' : '#4CA02B'} espessura={1.7} />
+          <Icone nome="busca" tamanho={20} cor="currentColor" espessura={1.8} />
           <span className="rot">Procura-se</span>
         </Link>
       )}
@@ -118,7 +118,7 @@ export default function MenuLateral({
             title={item.rotulo}
             onClick={ehGaveta ? onFechar : undefined}
           >
-            <Icone nome={item.icone} tamanho={21} cor={ativo ? '#3E8B22' : '#4CA02B'} espessura={1.7} />
+            <Icone nome={item.icone} tamanho={20} cor="currentColor" espessura={1.8} />
             <span className="rot">{item.rotulo}</span>
             {item.para === '/conversas' && <SeloMensagens naLinha />}
           </Link>
@@ -131,7 +131,7 @@ export default function MenuLateral({
       </div>
       <div className="nv-div" role="separator" />
       <button type="button" className="nv" title="Sair da conta" onClick={sair}>
-        <Icone nome="sair" tamanho={21} cor="#4CA02B" espessura={1.7} />
+        <Icone nome="sair" tamanho={20} cor="currentColor" espessura={1.8} />
         <span className="rot">Sair da conta</span>
       </button>
     </nav>

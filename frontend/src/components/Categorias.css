@@ -64,35 +64,6 @@
   transform: rotate(-6deg) scale(1.06);
 }
 
-/* o "Ver todas" desta seção: botão escuro com a setinha na bolinha verde-limão */
-.secao__link.categorias__ver-todas {
-  gap: 8px;
-  height: 40px;
-  padding: 0 6px 0 16px;
-  border-radius: 999px;
-  background: #16281c;
-  color: #fff;
-  font-size: 14.5px;
-  font-weight: 800;
-  transition: box-shadow 0.2s;
-}
-
-.secao__link.categorias__ver-todas:hover {
-  color: #fff;
-  box-shadow: 0 6px 14px rgba(22, 40, 28, 0.25);
-}
-
-.categorias__seta {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #c6fe32;
-  color: #16281c;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .categoria,
   .categoria__ic {
@@ -203,16 +174,5 @@
   .categoria:hover .categoria__ic,
   .categoria:focus-visible .categoria__ic {
     transform: none;
-  }
-
-  .secao__link.categorias__ver-todas {
-    height: 36px;
-    padding: 0 5px 0 13px;
-    font-size: 13.5px;
-  }
-
-  .categorias__seta {
-    width: 26px;
-    height: 26px;
   }
 }

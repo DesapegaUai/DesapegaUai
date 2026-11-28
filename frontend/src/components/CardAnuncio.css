@@ -1,22 +1,30 @@
-/* Card de anúncio: foto, botão de favoritar, título, preço e bairro */
+/* Card de anúncio: foto, botão de favoritar, título, preço e bairro.
+   No visual novo (prévia de 28/11): cantos redondos, sombra leve, o preço na etiqueta verde-limão
+   (styles/etiqueta-preco.css) e a distância numa pílula. */
 .card-anuncio {
   position: relative;
   min-width: 0;
   overflow: hidden;
-  border-radius: 16px;
+  padding: 8px;
+  border-radius: 26px;
   background: var(--cor-fundo);
-  box-shadow: var(--sombra-card);
+  box-shadow: 0 8px 22px rgba(20, 51, 31, 0.07), 0 0 0 1px rgba(20, 51, 31, 0.05);
   cursor: pointer;
-  transition: box-shadow 0.15s;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
 }
 
 .card-anuncio:hover {
-  box-shadow: 0 8px 24px rgba(20, 40, 20, 0.13);
+  box-shadow: 0 16px 30px rgba(20, 51, 31, 0.12), 0 0 0 1px rgba(20, 51, 31, 0.05);
+  transform: translateY(-2px);
 }
 
 /* A foto mantém sempre a mesma proporção, em qualquer largura de card */
 .card-anuncio__foto {
   position: relative;
+  overflow: hidden;
+  border-radius: 18px;
   background: var(--cor-fundo-foto);
 }
 
@@ -69,12 +77,12 @@
 }
 
 .card-anuncio__info {
-  padding: 22px 20px 26px;
+  padding: 12px 8px 8px;
 }
 
 /* Título e bairro ficam em uma linha só; se não couber, termina com reticências */
 .card-anuncio__info h3,
-.card-anuncio__local {
+.card-anuncio__bairro {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -87,20 +95,37 @@
 }
 
 .card-anuncio__preco {
+  display: flex;
   margin: 12px 0 0;
-  font: 700 20px var(--fonte);
-  color: var(--cor-principal-clara);
+  font-family: var(--fonte);
 }
 
 .card-anuncio__local {
-  margin: 14px 0 0;
-  font: 400 15px var(--fonte);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 12px 0 0;
+  font: 500 14.5px var(--fonte);
   color: var(--cor-texto-3);
+}
+
+.card-anuncio__bairro {
+  min-width: 0;
+}
+
+.card-anuncio__local .card-distancia-pilula {
+  margin-left: auto;
 }
 
 /* Tablet e celular: card compacto */
 @media (max-width: 900px) {
   .card-anuncio {
+    padding: 6px;
+    border-radius: 20px;
+  }
+
+  .card-anuncio__foto {
     border-radius: 14px;
   }
 
@@ -121,7 +146,7 @@
   }
 
   .card-anuncio__info {
-    padding: 14px 12px 16px;
+    padding: 10px 6px 6px;
   }
 }
 
@@ -143,7 +168,7 @@
 }
 
 .card-anuncio__link:focus-visible::after {
-  border-radius: 16px;
+  border-radius: 26px;
   outline: 2px solid var(--cor-principal);
   outline-offset: -2px;
 }

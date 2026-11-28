@@ -87,25 +87,34 @@
   justify-content: center;
   gap: 0.862cqw;
   border-radius: 999px;
-  background: var(--cor-principal);
-  box-shadow: 0 6px 16px rgba(62, 139, 34, 0.24);
-  color: var(--cor-texto-sobre-escuro);
-  font-weight: 700;
+  /* visual novo (28/11): escuro com a setinha na bolinha verde-limão, como o "Ver todas" */
+  padding-right: 7px;
+  background: #16281c;
+  box-shadow: 0 10px 22px rgba(22, 40, 28, 0.25);
+  color: #fff;
+  font-weight: 800;
   font-size: clamp(15.5px, 1.15cqw, 17px);
   line-height: 1.278;
   white-space: nowrap;
   text-decoration: none;
+  transition: box-shadow 0.2s;
 }
 
 .rg-btn:hover {
-  filter: brightness(1.07);
-  color: var(--cor-texto-sobre-escuro);
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(22, 40, 28, 0.32);
 }
 
 .rg-btn .icone {
+  box-sizing: content-box;
   width: clamp(16px, 1.365cqw, 19.5px);
   height: auto;
   aspect-ratio: 1;
+  margin-left: 6px;
+  padding: 8px;
+  border-radius: 50%;
+  background: #c6fe32;
+  color: #16281c;
 }
 
 .rg-caixa {
@@ -405,7 +414,7 @@
   .rg-sobre i { width: 8px; height: 8px; }
   .rg-tit { margin-top: 16px; font-size: 40px; line-height: 42px; letter-spacing: -0.01em; }
   .rg-apoio { max-width: none; margin-top: 0; font-size: 16.5px; line-height: 26px; }
-  .rg-btn { height: 54px; margin-top: 22px; padding: 0 32px; gap: 12px; font-size: 16.5px; line-height: 21px; }
+  .rg-btn { height: 54px; margin-top: 22px; padding: 0 8px 0 30px; gap: 12px; font-size: 16.5px; line-height: 21px; }
   .rg-btn .icone { width: 18px; height: 18px; }
 
   .rg-caixa { grid-column: 1 / -1; grid-row: 2; aspect-ratio: 802 / 486; margin-top: 36px; border-radius: 24px; --rg-sobe: 0.85cqw; }
@@ -491,4 +500,37 @@
   .rg-bici :is(img, .rg-sf) { width: 25.698cqw; }
   .rg-iphone { left: 1.117cqw; top: 69.274cqw; width: 75.419cqw; height: 26.257cqw; }
   .rg-iphone :is(img, .rg-sf) { width: 25.698cqw; }
+}
+
+/* =========================================================
+   Visual novo (prévia de 28/11, opção A): o "Viçosa e região" num selo escuro, o "sua região" grifado em
+   verde-limão e, nos cartões, o preço na etiqueta verde-limão com o furinho (igual aos cartões dos anúncios).
+   As medidas em cqw acompanham o tamanho da seção, como o resto dela.
+   ========================================================= */
+.rg-sobre { width: fit-content; padding: 0.5cqw 1cqw; border-radius: 999px; background: #16281c; color: #c6fe32; }
+.rg-sobre i { background: #c6fe32; }
+.rg-tit span { color: #16281c; background: linear-gradient(transparent 64%, #c6fe32 64%, #c6fe32 92%, transparent 92%); }
+.rg-card { border-radius: 1.6cqw; }
+.rg-card :is(img, .rg-sf) { border-radius: 1.1cqw; }
+.rg-preco {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.3em 0.65em 0.3em 1.15em;
+  background: #c6fe32;
+  color: #16281c;
+  font-weight: 800;
+  font-size: 1.15cqw;
+  clip-path: polygon(0.62em 0, 100% 0, 100% 100%, 0.62em 100%, 0 50%);
+}
+.rg-preco::before { content: ""; position: absolute; left: 0.48em; top: 50%; width: 0.34em; height: 0.34em; margin-top: -0.17em; border-radius: 50%; background: #fff; }
+.rg-local .icone { color: #3e8b22; }
+
+@media (max-width: 1100px) {
+  .rg-sobre { padding: 6px 12px; }
+  .rg-preco { font-size: 2cqw; }
+}
+@media (max-width: 760px) {
+  .rg-preco { font-size: 4.2cqw; }
 }

@@ -91,7 +91,7 @@
 .cc-bairro { flex: none; margin-top: 14px; }
 .cc-bairro-botao { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 14px; border: 1.5px solid #DCE8D2; border-radius: 14px; background: #fff; color: #16281C; font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
 .cc-bairro-botao:hover { border-color: #A8D86A; }
-.cc-bairro-botao svg { flex: none; color: #6F776F; transition: transform .3s ease; }
+.cc-bairro-botao svg { flex: none; color: #6F776F !important; transition: transform .3s ease; }
 .cc-bairro-valor { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc-bairro.aberto .cc-bairro-botao { border-color: #A8D86A; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
 .cc-bairro.aberto .cc-bairro-botao svg { transform: rotate(180deg); }

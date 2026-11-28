@@ -36,6 +36,54 @@
   color: var(--cor-link-hover);
 }
 
+/* "Ver todas" / "Ver todos" no visual novo (prévia de 28/11): botão escuro com a setinha na bolinha verde-limão */
+.secao__link.secao__link--escuro {
+  flex: none;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 16px;
+  border-radius: 999px;
+  background: #16281c;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  transition: box-shadow 0.2s;
+}
+
+.secao__link.secao__link--escuro:hover {
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(22, 40, 28, 0.25);
+}
+
+.secao__seta {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c6fe32;
+  color: #16281c;
+}
+
+@media (max-width: 900px) {
+  .secao__link.secao__link--escuro {
+    height: 36px;
+    padding: 0 5px 0 13px;
+    font-size: 13.5px;
+  }
+
+  .secao__seta {
+    width: 26px;
+    height: 26px;
+  }
+
+  .secao__link .secao__seta .icone {
+    width: 15px;
+    height: 15px;
+  }
+}
+
 /* Computador estreito (901 a 1280): mantém as medidas maiores, que combinam com o topo empilhado */
 @media (min-width: 901px) and (max-width: 1280px) {
   .secao {
