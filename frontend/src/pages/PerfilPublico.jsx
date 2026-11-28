@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import CardAnuncio from '../components/CardAnuncioMarketplace.jsx';
 import LayoutMarketplace from '../components/LayoutMarketplace.jsx';
 import Icone from '../components/IconeMarketplace.jsx';
@@ -17,6 +17,8 @@ const PRIMEIROS_ANUNCIOS = 8; // o resto aparece no botão "Ver todos"
 /**
  * Perfil público de um vendedor (/usuario/:id): foto, nome, bio, reputação, avaliações e anúncios ativos.
  * Abre pelo nome ou pela foto da pessoa no chat e no anúncio. Telefone e e-mail não aparecem.
+ * A própria pessoa também abre (pelo "Ver meu perfil"): vê do jeito que os visitantes veem, com um aviso no alto e
+ * o caminho de volta para "Meu perfil".
  */
 export default function PerfilPublico() {
   const { id } = useParams();
@@ -26,6 +28,7 @@ export default function PerfilPublico() {
   const [avaliacoesDe, setAvaliacoesDe] = useState(null);
   const [todosDe, setTodosDe] = useState(null); // id do perfil em que a pessoa pediu para ver todos os anúncios
   const usuarioId = Number(id);
+  const souEu = Boolean(eu && valido && Number(eu.id) === usuarioId);
   const notas = resumoDe(useAvaliacoes(), usuarioId);
   // a pessoa deste perfil mudou nome ou foto: lê o perfil de novo, sem precisar recarregar a página
   const [versao, setVersao] = useState(0);
@@ -51,9 +54,6 @@ export default function PerfilPublico() {
     document.title = `DesapegaUai — ${pessoa?.nome ?? (carregando ? 'Carregando' : 'Perfil não encontrado')}`;
   }, [pessoa?.nome, carregando]);
 
-  // o meu próprio perfil tem a tela completa, com os meus dados
-  if (eu && valido && Number(eu.id) === usuarioId) return <Navigate to="/perfil" replace />;
-
   if (!pessoa) {
     return (
       <LayoutMarketplace comFab={false}>
@@ -75,6 +75,13 @@ export default function PerfilPublico() {
   return (
     <LayoutMarketplace comFab={false}>
       <div className="pub">
+        {souEu && (
+          <div className="pub-visitante" role="note">
+            <span className="pub-visitante-ic" aria-hidden="true"><Icone nome="olho" tamanho={20} cor="currentColor" espessura={1.9} /></span>
+            <p><b>É assim que as outras pessoas veem o seu perfil.</b> Só aparece o que é público: o telefone e o e-mail ficam escondidos.</p>
+            <Link className="pub-visitante-voltar" to="/perfil">Voltar para o meu perfil</Link>
+          </div>
+        )}
         <section className="pub-topo" aria-label={`Perfil de ${pessoa.nome}`}>
           {pessoa.foto
             ? <img className="pub-avatar" src={pessoa.foto} alt="" referrerPolicy="no-referrer" />
