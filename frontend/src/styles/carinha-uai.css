@@ -1,0 +1,20 @@
+/* A carinha do "Uai" dentro do site (components/CarinhaUai.jsx). As animações são as da tela de carregamento
+   (styles/carregamento.css), com nomes próprios: aquela tela some quando o app abre. */
+.carinha-uai { display: block; overflow: visible; }
+.carinha-uai .cu-pingo, .carinha-uai .cu-sorriso, .carinha-uai .cu-brilho { transform-box: fill-box; transform-origin: center; }
+.carinha-uai.viva .cu-pingo { animation: cu-pulinho 1.6s ease-in-out infinite; }
+.carinha-uai.viva .cu-sorriso { animation: cu-sorrir 1.6s ease-in-out infinite; }
+.carinha-uai.viva .cu-brilho { animation: cu-piscar 1.6s ease-in-out infinite; }
+.carinha-uai.viva .cu-b2 { animation-delay: .2s; }
+.carinha-uai.viva .cu-b3 { animation-delay: .4s; }
+.brilhos { display: block; flex: none; }
+
+@keyframes cu-sorrir { 0%, 100% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(1.06) scaleY(1.35); } }
+@keyframes cu-pulinho { 0%, 40%, 100% { transform: translateY(0); } 20% { transform: translateY(-55%); } 30% { transform: translateY(0); } 35% { transform: translateY(-18%); } }
+@keyframes cu-piscar { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.75); } }
+
+/* quem pediu menos movimento (no celular ou no botão de acessibilidade) vê a carinha parada */
+@media (prefers-reduced-motion: reduce) {
+  .carinha-uai.viva * { animation: none !important; }
+}
+html.sem-animacao .carinha-uai.viva * { animation: none !important; }

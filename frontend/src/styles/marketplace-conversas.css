@@ -12,59 +12,82 @@
 /* Altura fixa para o chat caber na tela (máx. = altura do protótipo, 1006 px) */
 .conv-corpo { display: flex; gap: var(--e6); margin-top: 26px; align-items: stretch; height: clamp(560px, calc(100vh - 225px), 1006px); }
 
-/* ---------- Lista de conversas ---------- */
-.lista-conv { flex: none; width: 400px; border: 1px solid var(--linha); border-radius: 20px; background: var(--sup); box-shadow: var(--elev-2); display: flex; flex-direction: column; overflow: hidden; }
-/* topo da lista: título com as não lidas, busca e filtros, sobre um degradê verde bem leve */
-.lista-topo { flex: none; padding: var(--e5) var(--e5) var(--e4); border-bottom: 1px solid var(--linha); background: linear-gradient(160deg, #F3F9EE 0%, #FFFFFF 70%); }
-.lista-titulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font-weight: 800; font-size: 22px; color: var(--tinta); }
-.lista-naolidas { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 11px; border-radius: var(--r-pill); background: linear-gradient(135deg, #3f8a22, #6cb338); box-shadow: 0 4px 12px rgba(62, 139, 34, .28); color: #fff; font-weight: 700; font-size: 12.5px; }
-.lista-naolidas i { width: 7px; height: 7px; border-radius: 50%; background: #E4FF8E; }
-.busca-conv { min-height: 46px; border-radius: 16px; background: var(--sup); display: flex; align-items: center; gap: 11px; padding: 0 18px; border: 1px solid var(--linha); }
+/* ---------- Lista de conversas: "Prosa de vizinho" (escolhida na prévia) ----------
+   Cada conversa mostra a foto do produto com a pessoa no cantinho, a etiqueta de preço com furinho, os
+   brilhos da carinha quando tem mensagem nova e, à direita, a sacola (comprando) ou a etiqueta (vendendo).
+   A conversa aberta vira um cartão verde-limão. */
+.pag-conversas { --limao: #C6FE32; --limao-tinta: #3C5320; --sombra-cartao: 0 1px 2px rgba(20, 51, 31, .05), 0 10px 30px rgba(20, 51, 31, .07); }
+.lista-conv { flex: none; width: 400px; border-radius: 22px; background: var(--sup); box-shadow: var(--sombra-cartao); display: flex; flex-direction: column; overflow: hidden; }
+.lista-topo { flex: none; padding: 18px 18px 10px; }
+.lista-titulo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-bottom: 12px; }
+.lista-titulo span { font-weight: 800; font-size: 23px; line-height: 1.2; letter-spacing: -.01em; color: var(--tinta); }
+.lista-titulo small { font-weight: 600; font-size: 13px; color: var(--texto-3); }
+.busca-conv { min-height: 44px; border-radius: 14px; background: #F4F6F1; display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid transparent; transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease; }
 .busca-conv:focus-within { border-color: var(--marca); background: var(--sup); box-shadow: 0 0 0 3px var(--marca-suave); }
-.busca-conv input { flex: 1; min-width: 0; height: 44px; border: 0; padding: 0; background: transparent; font-family: inherit; font-weight: 400; font-size: 16px; color: var(--tinta); outline: none; }
+.busca-conv input { flex: 1; min-width: 0; height: 42px; border: 0; padding: 0; background: transparent; font-family: inherit; font-weight: 500; font-size: 15px; color: var(--tinta); outline: none; }
 .busca-conv input::placeholder { color: var(--texto-3); opacity: 1; }
-.chips-conv { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: 14px; } /* quebra de linha: nenhuma aba fica cortada */
-.chips-conv::-webkit-scrollbar { display: none; }
-.chip-s { white-space: nowrap; flex: none; min-height: 36px; border-radius: var(--r-pill); border: 0; background: #EEF1EC; padding: 0 var(--e4); font-family: inherit; font-weight: 600; font-size: 14px; line-height: 36px; color: var(--texto-2); transition: background-color .15s ease, box-shadow .15s ease; }
-.chip-s.on { background: linear-gradient(135deg, #3f8a22, #6cb338); box-shadow: 0 4px 10px rgba(62, 139, 34, .25); color: #fff; }
-.chips-conv .chip-s:focus-visible { outline-offset: -2px; }
-/* cada conversa é um cartão: a aberta tem borda verde; quem tem mensagem nova ganha um anel verde na foto */
-.itens-conv { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 14px; background: #F6F8F4; }
-.item-conv-caixa + .item-conv-caixa { margin-top: 8px; }
-.item-conv { display: flex; gap: 14px; align-items: flex-start; width: 100%; padding: 14px 14px 14px 12px; border: 0; border-radius: 18px; background: var(--sup); box-shadow: inset 0 0 0 1px var(--linha); font-family: inherit; text-align: left; color: inherit; transition: box-shadow .15s ease; }
-.item-conv:hover { color: inherit; }
-/* três pontinhos ao lado da conversa (o botão fica por cima do link, na linha do nome) */
+/* os filtros num trilho, como um seletor: o escolhido fica escuro. Se não couberem numa linha, quebram em
+   duas (nenhum filtro fica cortado) e cada linha se estica até a borda */
+.chips-conv { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 16px; background: #F1F4EC; }
+.chip-s { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 12px; background: none; font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1; color: var(--texto-2); white-space: nowrap; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease; }
+.chip-s .brilhos { width: 11px; height: 14px; color: #6E9A1A; }
+.chip-s em { font-style: normal; font-weight: 800; font-size: 11px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: rgba(22, 40, 28, .08); color: var(--tinta); display: inline-flex; align-items: center; justify-content: center; }
+.chip-s.on { background: var(--tinta); color: #fff; box-shadow: 0 4px 10px rgba(22, 40, 28, .22); }
+.chip-s.on .brilhos { color: var(--limao); }
+.chip-s.on em { background: var(--limao); color: var(--tinta); }
+.chips-conv .chip-s:focus-visible { outline-offset: 1px; }
+.itens-conv { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 10px 12px; }
 .item-conv-caixa { position: relative; }
-.item-conv-caixa .item-l1 { padding-right: 24px; }
-.item-conv-mais { position: absolute; top: 10px; right: 8px; isolation: isolate; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--r-pill); background: none; padding: 0; }
+.item-conv-caixa + .item-conv-caixa { margin-top: 2px; }
+/* à direita de cada conversa fica uma coluna: os três pontinhos em cima e a sacola ou a etiqueta embaixo */
+.item-conv { position: relative; display: flex; align-items: center; gap: 13px; width: 100%; padding: 11px 46px 11px 10px; border-radius: 18px; font-family: inherit; text-align: left; color: inherit; transition: background-color .15s ease, box-shadow .15s ease; }
+.item-conv:hover { color: inherit; }
+.item-conv.on { background: var(--limao); box-shadow: 0 8px 20px rgba(150, 200, 20, .35); }
+.item-conv:focus-visible { outline-offset: -2px; }
+.item-conv-mais { position: absolute; top: 6px; right: 8px; isolation: isolate; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--r-pill); background: none; padding: 0; }
 .item-conv-mais::before { content: ''; position: absolute; z-index: -1; inset: -6px; border-radius: var(--r-pill); } /* área de toque de 44 px */
 .item-conv-mais[aria-expanded="true"] { background: var(--sup-3); }
-.item-conv.on { background: linear-gradient(#F4FAEF, #F4FAEF) padding-box, linear-gradient(135deg, #3f8a22, #a5d65c) border-box; border: 2px solid transparent; padding: 12px 12px 12px 10px; box-shadow: 0 8px 20px rgba(62, 139, 34, .12); }
-.item-conv.nao-lida .avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #6CB338; }
-.item-conv:focus-visible { outline-offset: -2px; }
-.avatar { flex: none; position: relative; width: 52px; height: 52px; border-radius: 26px; background: linear-gradient(145deg, #DCEFCF, #B5D99B); display: flex; align-items: center; justify-content: center; font-family: inherit; font-weight: 800; font-size: 18px; line-height: 1; color: #2F6B19; }
+.item-conv-caixa:has(.item-conv.on) .item-conv-mais[aria-expanded="true"] { background: rgba(22, 40, 28, .12); }
+.avatar { flex: none; position: relative; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(145deg, #DCEFCF, #B5D99B); display: flex; align-items: center; justify-content: center; font-family: inherit; font-weight: 800; font-size: 18px; line-height: 1; color: #2F6B19; }
 .avatar.g { width: 50px; height: 50px; }
 .avatar .on-dot { position: absolute; right: 1px; bottom: 1px; width: 13px; height: 13px; border-radius: 7px; background: var(--marca-clara); border: 2px solid #fff; display: block; }
-.item-txt { flex: 1; min-width: 0; display: block; }
-.item-l1 { display: flex; align-items: center; gap: 8px; }
-.item-papel { flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: var(--r-pill); background: #EEF1EC; font-weight: 700; font-size: 11px; color: var(--texto-2); }
-.item-papel.vende { background: #E6F4DD; color: var(--marca-escura); }
-.item-nome { flex: 1; min-width: 0; font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-hora { flex: none; font-family: inherit; font-weight: 400; font-size: 13.5px; line-height: 1; color: #9AA39B; }
-/* o produto da conversa: miniatura, título e preço */
-.item-produto { display: flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 8px; padding: 4px 10px 4px 4px; border-radius: 12px; background: #F4F7F1; }
-.item-produto-foto { flex: none; display: grid; place-items: center; width: 28px; height: 28px; overflow: hidden; border-radius: 8px; background: linear-gradient(145deg, #F1F8EC, #E3F0DA); }
+/* a foto do produto, com a pessoa no cantinho */
+.item-fotos { position: relative; flex: none; width: 54px; height: 54px; }
+.item-produto-foto { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; overflow: hidden; border-radius: 16px; background: linear-gradient(145deg, #F1F8EC, #E3F0DA); }
 .item-produto-foto img { width: 100%; height: 100%; object-fit: cover; }
-.item-anuncio { flex: 1; min-width: 0; font-family: inherit; font-weight: 500; font-size: 13px; line-height: 1.2; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-produto b { flex: none; font-size: 13px; color: var(--marca); }
-.item-l3 { display: flex; align-items: center; gap: var(--e2); margin-top: var(--e2); }
-.item-msg { flex: 1; min-width: 0; font-family: inherit; font-weight: 400; font-size: 15px; line-height: 1.35; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-conv.nao-lida .item-msg { font-weight: 600; color: var(--tinta); }
-.item-qtd { flex: none; min-width: 22px; height: 22px; border-radius: 11px; background: linear-gradient(135deg, #3f8a22, #6cb338); box-shadow: 0 4px 10px rgba(62, 139, 34, .3); color: #fff; font-family: inherit; font-weight: 700; font-size: 13px; line-height: 22px; text-align: center; padding: 0 6px; }
+.item-fotos .avatar { position: absolute; right: -7px; bottom: -7px; width: 28px; height: 28px; font-size: 10.5px; box-shadow: 0 0 0 2.5px #fff; }
+.item-fotos .avatar .on-dot { top: -2px; right: -2px; bottom: auto; width: 10px; height: 10px; border-width: 2px; }
+.item-conv.on .item-fotos .avatar { box-shadow: 0 0 0 2.5px var(--limao); }
+.item-conv.on .item-fotos .avatar .on-dot { border-color: var(--limao); }
+.item-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.item-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.item-nome { flex: 1; min-width: 0; font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-hora { flex: none; font-family: inherit; font-weight: 600; font-size: 12px; line-height: 1; color: var(--texto-3); }
+.item-conv.on .item-hora { color: var(--limao-tinta); }
+/* mensagem nova: os brilhos da carinha e o número */
+.item-qtd { flex: none; display: inline-flex; align-items: center; gap: 2px; color: #6E9A1A; }
+.item-qtd .brilhos { width: 12px; height: 15px; }
+.item-qtd em { font-style: normal; font-weight: 800; font-size: 12px; line-height: 1; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--tinta); color: var(--limao); display: inline-flex; align-items: center; justify-content: center; }
+.item-conv.on .item-qtd { color: var(--tinta); }
+.item-msg { font-family: inherit; font-weight: 400; font-size: 13.5px; line-height: 1.35; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-conv.nao-lida .item-msg { font-weight: 700; color: var(--tinta); }
+.item-conv.on .item-msg { color: var(--tinta); }
+.item-produto { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 3px; }
+.item-anuncio { flex: 0 1 auto; min-width: 0; font-family: inherit; font-weight: 500; font-size: 12.5px; line-height: 1.25; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-conv.on .item-anuncio { color: var(--limao-tinta); }
+/* a etiqueta de preço: com o recorte e o furinho, como as de loja */
+.etiqueta-preco { position: relative; flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 9px 0 15px; font-weight: 800; font-size: 12px; line-height: 1; color: var(--tinta); background: var(--limao); clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%); white-space: nowrap; }
+.etiqueta-preco::before { content: ""; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #fff; }
+.item-conv.on .etiqueta-preco { background: var(--tinta); color: var(--limao); }
+.item-conv.on .etiqueta-preco::before { background: var(--limao); }
+/* comprando (sacola) ou vendendo (etiqueta), embaixo dos três pontinhos */
+.item-papel { position: absolute; right: 10px; bottom: 11px; width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #EEF6E8; color: var(--marca); }
+.item-papel.vende { background: #FFF2DA; color: #9A6200; }
+.item-conv.on .item-papel { background: rgba(22, 40, 28, .12); color: var(--tinta); }
 .lista-vazia { padding: 32px 20px; text-align: center; color: var(--texto-2); font-size: 15px; }
 
 /* ---------- Conversa aberta ---------- */
-.conversa { flex: 1; min-width: 0; border: 1px solid var(--linha); border-radius: 20px; background: var(--sup); box-shadow: var(--elev-2); display: flex; flex-direction: column; overflow: hidden; }
+.conversa { flex: 1; min-width: 0; border-radius: 22px; background: var(--sup); box-shadow: var(--sombra-cartao); display: flex; flex-direction: column; overflow: hidden; }
 .conv-topo { flex: none; border-bottom: 1px solid var(--linha); padding: 18px 26px; display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, #F3F9EE, #FFFFFF 60%); }
 .conv-voltar { display: none; flex: none; width: 44px; height: 44px; border-radius: var(--r-pill); border: 1px solid var(--linha); background: var(--sup); align-items: center; justify-content: center; }
 .conv-nome { font-family: inherit; font-weight: 700; font-size: 19px; line-height: 1.2; color: var(--tinta); margin: 0; }
@@ -150,7 +173,9 @@
   .camera-fechar:hover { background: var(--sup-3); }
   .camera-virar:hover, .camera-btn.secundario:hover { border-color: var(--marca-clara); }
   .camera-disparo:not(:disabled):hover, .camera-btn.primario:hover { background: var(--marca-clara); }
-  .item-conv:not(.on):hover { box-shadow: inset 0 0 0 1px #BFD9AE, 0 6px 16px rgba(20, 51, 31, .06); }
+  .item-conv:not(.on):hover { background: #F4F8EF; }
+  .prosa-contas button:hover { box-shadow: 0 0 0 1.5px #BFD9AE, 0 4px 12px rgba(20, 51, 31, .08); }
+  .prosa-responder:hover, .prosa-ver-todas:hover { box-shadow: 0 8px 18px rgba(22, 40, 28, .22); }
   .chip-s:not(.on):hover, .rapida:hover { border-color: var(--linha-forte); }
   .conv-acao:hover, .btn-emoji:hover, .item-conv-mais:hover { background: var(--sup-3); }
   .circ:not(.enviar):hover { border-color: var(--linha-forte); }
@@ -161,7 +186,9 @@
 /* ================= TABLET · 834 ================= */
 @media (max-width: 1024px) {
   .conteudo.pag-conversas { padding-top: 36px; }
-  .lista-conv { width: 320px; }
+  .lista-conv { width: 360px; }
+  .lista-topo { padding-left: 16px; padding-right: 16px; }
+  .chip-s { padding: 0 8px; }
   .conv-corpo { gap: var(--e4); }
   .msgs, .composer, .conv-topo, .conv-anuncio { padding-left: var(--e5); padding-right: var(--e5); }
   .emoji-painel { left: var(--e5); max-width: calc(100% - 40px); }
@@ -266,6 +293,7 @@
    OLX). A lista e a conversa vão até o fim da janela, sem o rodapé e com o título menor; só as mensagens
    rolam, e a conversa nunca fica espremida. */
 @media (min-width: 601px) {
+  .telas-marketplace:has(.pag-conversas), .shell:has(.pag-conversas) { background: #F7F9F4; } /* os cartões brancos ficam sobre um fundo bem leve */
   .shell:has(.pag-conversas) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 620px; }
   .shell:has(.pag-conversas) > .mkt-rodape { display: none; }
   .conteudo.pag-conversas { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 18px; }
@@ -482,7 +510,8 @@
 
 /* ---------------------------------------------------------------- fixar (como no WhatsApp) */
 /* conversa fixada: alfinete do lado das não lidas */
-.item-fixada { flex: none; display: inline-flex; align-items: center; }
+.item-fixada { flex: none; display: inline-flex; align-items: center; color: #6B726C; }
+.item-conv.on .item-fixada { color: var(--limao-tinta); }
 /* faixa das mensagens fixadas, entre o anúncio e as mensagens: tocar leva até ela e passa para a próxima */
 .conv-fixadas { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 18px; border: 0; border-bottom: 1px solid var(--linha); background: linear-gradient(120deg, #F6FBF2, #FFFFFF 70%); color: var(--tinta); font-family: inherit; text-align: left; cursor: pointer; }
 .conv-fixadas:hover { background: linear-gradient(120deg, #EEF7E8, #FFFFFF 70%); }
@@ -498,3 +527,73 @@
 @keyframes fixada-realce { 0%, 30% { box-shadow: 0 0 0 4px rgba(108, 179, 56, .55); } 100% { box-shadow: 0 0 0 0 rgba(108, 179, 56, 0); } }
 .meta .fixada { display: inline-flex; align-items: center; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .linha-msg.realcada .bolha { animation: none; box-shadow: 0 0 0 3px rgba(108, 179, 56, .55); } }
+
+/* ---------------------------------------------------------------- "Prosa de vizinho": o lado direito */
+/* Computador e tablet sem conversa aberta (components/PainelDaProsa.jsx): a carinha viva num balão verde-limão
+   diz quem espera resposta; os cartões "Esperando você" flutuam devagar e levam direto para a conversa; os
+   números filtram a lista; embaixo, a dica do dia. O fundo tem ruas de mapa bem suaves (a negociação é com
+   gente do bairro). */
+.conversa.painel-prosa { padding: 26px 30px; overflow-y: auto; overscroll-behavior: contain; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%233E8B22' stroke-opacity='.09' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 420px 420px, linear-gradient(160deg, #FBFEF3 0%, #F2FAE6 100%); }
+.prosa-saudacao { flex: none; display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.prosa-balao { flex: none; width: 112px; height: 100px; border-radius: 34px 34px 34px 10px; background: var(--limao); box-shadow: 0 12px 28px rgba(150, 200, 20, .45); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
+.prosa-balao .carinha-uai { width: 96px; height: 96px; }
+.prosa-saudacao-txt { min-width: 0; }
+.prosa-saudacao-txt h2 { margin: 0; font-weight: 800; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--tinta); overflow-wrap: anywhere; }
+.prosa-saudacao-txt p { margin-top: 4px; font-size: 16px; line-height: 1.4; color: var(--texto-2); }
+.prosa-saudacao-txt b { color: var(--tinta); }
+.prosa-subtitulo { flex: none; display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-weight: 800; font-size: 14px; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: #4F6B2C; }
+.prosa-subtitulo .brilhos { width: 14px; height: 18px; color: #7FB21E; }
+.prosa-cartoes { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; max-width: 860px; margin: 0 0 16px; padding: 0; list-style: none; }
+.prosa-cartoes.um-cartao { max-width: 420px; }
+.prosa-cartao { min-width: 0; display: flex; flex-direction: column; padding: 16px; border-radius: 20px; background: #fff; box-shadow: 0 2px 4px rgba(20, 51, 31, .05), 0 14px 30px rgba(20, 51, 31, .08); animation: prosa-flutuar 5s ease-in-out var(--atraso, 0s) infinite; }
+.prosa-cartao-topo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.prosa-cartao-topo .avatar { width: 40px; height: 40px; font-size: 13px; }
+.prosa-cartao-topo .avatar .on-dot { top: -1px; right: -1px; bottom: auto; width: 11px; height: 11px; }
+.prosa-cartao-topo > div { min-width: 0; }
+.prosa-cartao-topo b { display: block; font-size: 15px; line-height: 1.3; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prosa-cartao-topo small { display: block; font-weight: 600; font-size: 12.5px; line-height: 1.3; color: var(--texto-3); }
+.prosa-cartao-msg { margin: 14px 0; padding: 12px 14px; border-radius: 16px 16px 16px 6px; background: #F1F4EC; font-weight: 600; font-size: 14.5px; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.prosa-cartao-msg.minha { border-radius: 16px 16px 6px 16px; background: #E9F6DE; } /* a última foi minha: o balão fica do meu lado */
+.prosa-cartao-produto { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: auto; font-size: 13px; color: var(--texto-2); }
+.prosa-produto-foto { flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 12px; background: linear-gradient(145deg, #F1F8EC, #E3F0DA); display: flex; align-items: center; justify-content: center; }
+.prosa-produto-foto img { width: 100%; height: 100%; object-fit: cover; }
+.prosa-produto-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prosa-responder { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--tinta); color: var(--limao); font-weight: 800; font-size: 14.5px; line-height: 1.2; text-align: center; transition: box-shadow .15s ease; }
+.pag-conversas .prosa-responder:hover { color: var(--limao); }
+.prosa-ver-todas { flex: none; align-self: flex-start; min-height: 40px; margin: 0 0 16px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: rgba(255, 255, 255, .85); box-shadow: 0 1px 3px rgba(20, 51, 31, .08); font-family: inherit; font-weight: 700; font-size: 14px; color: var(--marca-escura); transition: box-shadow .15s ease; }
+.prosa-vazia { flex: none; max-width: 460px; margin-bottom: 18px; }
+.prosa-vazia p { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+.prosa-vazia b { color: var(--tinta); }
+.prosa-vazia .prosa-responder { display: inline-flex; padding: 0 22px; }
+.prosa-rodape { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 14px; }
+.prosa-contas { display: flex; flex-wrap: wrap; gap: 8px; }
+.prosa-contas button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: #fff; box-shadow: 0 1px 3px rgba(20, 51, 31, .08); font-family: inherit; font-weight: 600; font-size: 13.5px; color: var(--texto-2); transition: box-shadow .15s ease; }
+.prosa-contas button svg { color: var(--marca); }
+.prosa-contas b { color: var(--tinta); }
+.prosa-dica { display: flex; align-items: center; gap: 9px; max-width: 420px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .8); font-size: 13.5px; line-height: 1.4; color: var(--texto-2); }
+.prosa-dica svg { color: var(--marca); }
+.prosa-dica b { color: var(--tinta); }
+@keyframes prosa-flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .prosa-balao, .prosa-cartao { animation: none; } }
+html.sem-animacao .prosa-balao, html.sem-animacao .prosa-cartao { animation: none; }
+@media (max-width: 1024px) {
+  .conversa.painel-prosa { padding: 22px 20px; }
+  .prosa-balao { width: 92px; height: 82px; border-radius: 28px 28px 28px 9px; }
+  .prosa-balao .carinha-uai { width: 78px; height: 78px; }
+  .prosa-saudacao-txt h2 { font-size: 25px; }
+}
+
+/* Celular: no lugar do painel, uma faixa verde-limão no alto da lista ("Uai! 2 pessoas te esperando"); o
+   botão Ver mostra só as conversas com mensagem nova */
+.faixa-uai { display: none; }
+@media (max-width: 600px) {
+  .faixa-uai { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 10px 10px 12px; border-radius: 18px; background: var(--limao); }
+  .faixa-uai-carinha { flex: none; width: 40px; height: 40px; border-radius: 13px 13px 13px 4px; background: #fff; display: flex; align-items: center; justify-content: center; color: #2E3335; }
+  .faixa-uai-carinha .carinha-uai { width: 34px; height: 34px; }
+  .faixa-uai-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; color: var(--tinta); }
+  .faixa-uai-txt b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .faixa-uai-txt span { font-size: 13px; }
+  .faixa-uai button { flex: none; min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--tinta); color: var(--limao); font-family: inherit; font-weight: 800; font-size: 13.5px; }
+  .lista-topo { padding: 12px 12px 8px; }
+  .itens-conv { padding: 2px 6px 12px; }
+}
