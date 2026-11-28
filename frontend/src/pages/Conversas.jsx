@@ -13,6 +13,9 @@ import MenuConversa from '../components/MenuConversa.jsx';
 import MensagensProgramadas from '../components/MensagensProgramadas.jsx';
 import FixarMensagem from '../components/FixarMensagem.jsx';
 import MensagensFixadas from '../components/MensagensFixadas.jsx';
+import AvatarDaConversa from '../components/AvatarDaConversa.jsx';
+import PainelDaProsa from '../components/PainelDaProsa.jsx';
+import { Brilhos, CarinhaUai } from '../components/CarinhaUai.jsx';
 import { quandoSai } from '../services/programadas.js';
 import { lerArquivadas, salvarArquivadas, posicaoDoMenu } from '../services/conversas.js';
 import { carregarMinhasAvaliacoes, daConversa, useAvaliacoes } from '../services/avaliacoes.js';
@@ -28,11 +31,11 @@ import '../styles/marketplace-conversas.css';
 import '../styles/marketplace-perfil-publico.css';
 
 const FILTROS = [
-  { id: 'todas', rotulo: 'Todas', teste: () => true },
-  { id: 'nao-lidas', rotulo: 'Não lidas', teste: (c) => c.naoLidas > 0 },
-  { id: 'vendendo', rotulo: 'Vendendo', teste: (c) => c.vendendo },
-  { id: 'comprando', rotulo: 'Comprando', teste: (c) => !c.vendendo },
-  { id: 'arquivadas', rotulo: 'Arquivadas', teste: () => true }, // mostra só as arquivadas; os outros filtros escondem
+  { id: 'todas', rotulo: 'Todas', icone: 'lista', teste: () => true },
+  { id: 'nao-lidas', rotulo: 'Novas', teste: (c) => c.naoLidas > 0 }, // com os brilhos da carinha no lugar do ícone
+  { id: 'comprando', rotulo: 'Comprando', icone: 'sacola', teste: (c) => !c.vendendo },
+  { id: 'vendendo', rotulo: 'Vendendo', icone: 'etiqueta', teste: (c) => c.vendendo },
+  { id: 'arquivadas', rotulo: 'Arquivadas', icone: 'arquivo', teste: () => true }, // mostra só as arquivadas; os outros filtros escondem
 ];
 
 function previa(conversa) {
@@ -41,6 +44,17 @@ function previa(conversa) {
   if (ultima.apagada) return ultima.autor === 'eu' ? 'Você apagou esta mensagem' : 'Mensagem apagada';
   const texto = ultima.texto || (ultima.temFoto ? '📷 Foto' : ultima.temVideo ? '🎥 Vídeo' : ultima.audioSegundos ? `🎤 Áudio (${duracaoEmTexto(ultima.audioSegundos)})` : '');
   return ultima.autor === 'eu' ? `Você: ${texto}` : texto;
+}
+
+// a lista ficou vazia: diz o que o filtro (ou a busca) não achou
+function textoDaListaVazia(filtro, termo, total) {
+  if (termo) return `Nenhuma conversa com "${termo}".`;
+  if (filtro === 'arquivadas') return 'Nenhuma conversa arquivada.';
+  if (total === 0) return 'Nenhuma conversa ainda. Abra um anúncio e toque em Conversar.';
+  if (filtro === 'nao-lidas') return 'Nenhuma mensagem nova. Tudo em dia!';
+  if (filtro === 'comprando') return 'Nenhuma conversa em que você está comprando.';
+  if (filtro === 'vendendo') return 'Nenhuma conversa em que você está vendendo.';
+  return 'Todas as suas conversas estão arquivadas.';
 }
 
 function quando(conversa) {
@@ -83,15 +97,6 @@ function VideoDoChat({ url }) {
         </span>
       )}
     </div>
-  );
-}
-
-function Avatar({ conversa, grande }) {
-  return (
-    <span className={`avatar${grande ? ' g' : ''}`} aria-hidden="true">
-      {conversa.foto ? <img src={conversa.foto} alt="" referrerPolicy="no-referrer" /> : conversa.iniciais}
-      {conversa.online && <span className="on-dot" />}
-    </span>
   );
 }
 
@@ -501,6 +506,17 @@ export default function Conversas() {
     return [...filtradas.filter((c) => c.fixada).sort((a, b) => quando(b) - quando(a)), ...filtradas.filter((c) => !c.fixada)];
   }, [conversas, filtro, busca, arquivadas]);
 
+  // fora da lista: quem está esperando resposta (mensagem nova, fora as arquivadas) e quantas há em cada filtro
+  const ativas = useMemo(() => conversas.filter((c) => !arquivadas.has(c.id)), [conversas, arquivadas]);
+  const esperando = useMemo(() => ativas.filter((c) => c.naoLidas > 0), [ativas]);
+  const pessoasEsperando = new Set(esperando.map((c) => c.outro_usuario?.id ?? `conversa ${c.id}`)).size;
+  const contagem = {
+    comprando: ativas.filter((c) => !c.vendendo).length,
+    vendendo: ativas.filter((c) => c.vendendo).length,
+    arquivadas: conversas.length - ativas.length,
+  };
+  const primeiroNome = usuario?.nome?.trim().split(/\s+/)[0] ?? '';
+
   function mostrarAnuncio(aberto) {
     setAnuncioAberto(aberto);
     try { localStorage.setItem(CHAVE_BARRA_DO_ANUNCIO, aberto ? 'aberta' : 'recolhida'); } catch { /* sem localStorage: vale só agora */ }
@@ -691,51 +707,72 @@ export default function Conversas() {
       <div className={`conv-corpo${id ? ' aberta' : ''}`}>
         <section className="lista-conv" aria-label="Lista de conversas">
           <div className="lista-topo">
+            {/* celular: no lugar do painel da direita, a faixa com quem está esperando resposta */}
+            {esperando.length > 0 && filtro !== 'nao-lidas' && (
+              <div className="faixa-uai">
+                <span className="faixa-uai-carinha" aria-hidden="true"><CarinhaUai /></span>
+                <span className="faixa-uai-txt">
+                  <b>{primeiroNome ? `Uai, ${primeiroNome}!` : 'Uai!'}</b>
+                  <span>{pessoasEsperando} {pessoasEsperando === 1 ? 'pessoa te esperando' : 'pessoas te esperando'}</span>
+                </span>
+                <button type="button" aria-label="Ver as conversas com mensagem nova" onClick={() => setFiltro('nao-lidas')}>Ver</button>
+              </div>
+            )}
             <div className="lista-titulo" aria-hidden="true">
               <span>Mensagens</span>
-              {naoLidas > 0 && <span className="lista-naolidas"><i />{naoLidas} {naoLidas === 1 ? 'não lida' : 'não lidas'}</span>}
+              <small>suas prosas com a vizinhança</small>
             </div>
             <div className="busca-conv">
-              <Icone nome="busca" tamanho={19} cor="#4CA02B" espessura={1.7} />
-              <label htmlFor="busca-conversa" className="oculto">Buscar conversa</label>
-              <input id="busca-conversa" type="search" placeholder="Buscar conversa" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" />
+              <Icone nome="busca" tamanho={18} cor="#4CA02B" espessura={1.8} />
+              <label htmlFor="busca-conversa" className="oculto">Buscar por nome ou produto</label>
+              <input id="busca-conversa" type="search" placeholder="Buscar por nome ou produto" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" />
             </div>
             <div className="chips-conv" role="group" aria-label="Filtrar conversas">
               {FILTROS.map((f) => (
-                <button key={f.id} type="button" className={`chip-s${filtro === f.id ? ' on' : ''}`} aria-pressed={filtro === f.id} onClick={() => setFiltro(f.id)}>{f.rotulo}</button>
+                <button key={f.id} type="button" className={`chip-s${filtro === f.id ? ' on' : ''}`} aria-pressed={filtro === f.id} onClick={() => setFiltro(f.id)}>
+                  {f.icone ? <Icone nome={f.icone} tamanho={16} cor="currentColor" espessura={1.9} /> : <Brilhos />}
+                  {f.rotulo}
+                  {f.id === 'nao-lidas' && esperando.length > 0 && <em>{esperando.length}</em>}
+                </button>
               ))}
             </div>
           </div>
 
           <div className="itens-conv">
-            {visiveis.length === 0 && <p className="lista-vazia">{carregando ? 'Carregando conversas…' : filtro === 'arquivadas' ? 'Nenhuma conversa arquivada.' : 'Nenhuma conversa ainda. Abra um anúncio e toque em Conversar.'}</p>}
+            {visiveis.length === 0 && <p className="lista-vazia">{carregando ? 'Carregando conversas…' : textoDaListaVazia(filtro, busca.trim(), conversas.length)}</p>}
             {visiveis.map((c) => {
               const on = c.id === selecionada?.id;
               return (
                 <div key={c.id} className="item-conv-caixa">
                   <Link to={`/conversas/${c.id}`} className={`item-conv${on ? ' on' : ''}${c.naoLidas ? ' nao-lida' : ''}`} aria-current={on ? 'true' : undefined}>
-                    <Avatar conversa={c} />
+                    {/* a foto do produto, com a pessoa no cantinho */}
+                    <span className="item-fotos" aria-hidden="true">
+                      <span className="item-produto-foto">
+                        {c.anuncio.foto ? <img src={c.anuncio.foto} alt="" loading="lazy" /> : <Icone nome="etiqueta" tamanho={24} cor="#4CA02B" />}
+                      </span>
+                      <AvatarDaConversa conversa={c} />
+                    </span>
                     <span className="item-txt">
                       <span className="item-l1">
                         <span className="item-nome">{c.nome}</span>
-                        <span className={`item-papel${c.vendendo ? ' vende' : ''}`}>{c.vendendo ? 'Vendendo' : 'Comprando'}</span>
-                        <span className="item-hora">{quando(c)}</span>
+                        {c.fixada && <span className="item-fixada" title="Conversa fixada"><Icone nome="alfinete" tamanho={14} cor="currentColor" espessura={1.9} /><span className="oculto">Conversa fixada</span></span>}
+                        {c.naoLidas > 0
+                          ? <span className="item-qtd"><Brilhos /><em>{c.naoLidas}</em><span className="oculto">{c.naoLidas === 1 ? ' mensagem nova' : ' mensagens novas'}</span></span>
+                          : <span className="item-hora">{quando(c)}</span>}
                       </span>
+                      <span className="item-msg">{digitando[c.id] ? 'digitando…' : previa(c)}</span>
                       <span className="item-produto">
-                        <span className="item-produto-foto" aria-hidden="true">
-                          {c.anuncio.foto ? <img src={c.anuncio.foto} alt="" loading="lazy" /> : <Icone nome="etiqueta" tamanho={15} cor="#4CA02B" />}
-                        </span>
                         <span className="item-anuncio">{c.anuncio.titulo}</span>
-                        <b>{formatarPreco(c.anuncio.preco)}</b>
-                      </span>
-                      <span className="item-l3">
-                        <span className="item-msg">{digitando[c.id] ? 'digitando…' : previa(c)}</span>
+                        <b className="etiqueta-preco">{formatarPreco(c.anuncio.preco)}</b>
                         {!carregandoAvaliacoes && c.naoLidas === 0 && podeAvaliar(c) && !daConversa(avaliacoes, c.id) && (
                           <span className="item-avaliar"><Icone nome="estrela" tamanho={12} cor="none" preenchimento="#3E8B22" espessura={0} />Avaliar</span>
                         )}
-                        {c.fixada && <span className="item-fixada" title="Conversa fixada"><Icone nome="alfinete" tamanho={15} cor="#6B726C" espessura={1.9} /><span className="oculto">Conversa fixada</span></span>}
-                        {c.naoLidas > 0 && <span className="item-qtd" aria-label={`${c.naoLidas} não lidas`}>{c.naoLidas}</span>}
                       </span>
+                    </span>
+                    {/* comprando (sacola) ou vendendo (etiqueta) */}
+                    <span className={`item-papel${c.vendendo ? ' vende' : ''}`} title={c.vendendo ? 'Você está vendendo' : 'Você está comprando'}>
+                      <Icone nome={c.vendendo ? 'etiqueta' : 'sacola'} tamanho={16} cor="currentColor" espessura={1.9} />
+                      <span className="oculto">{c.vendendo ? 'Vendendo' : 'Comprando'}</span>
                     </span>
                   </Link>
                   <MenuConversa
@@ -757,7 +794,7 @@ export default function Conversas() {
             <div className="conv-topo">
               <Link className="conv-voltar" to="/conversas" aria-label="Voltar para a lista"><Icone nome="seta-esquerda" tamanho={20} cor="#3E8B22" /></Link>
               <Link className="link-perfil" to={`/usuario/${selecionada.outro_usuario.id}`} aria-label={`Ver o perfil de ${selecionada.nome}`}>
-                <Avatar conversa={selecionada} grande />
+                <AvatarDaConversa conversa={selecionada} grande />
               </Link>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h2 className="conv-nome"><Link className="link-perfil" to={`/usuario/${selecionada.outro_usuario.id}`} title="Ver perfil">{selecionada.nome}</Link></h2>
@@ -965,9 +1002,16 @@ export default function Conversas() {
             />
           </section>
         ) : (
-          <section className="conversa" aria-label="Conversa">
-            <p className="lista-vazia">{carregando ? 'Carregando conversas…' : 'Selecione uma conversa para começar.'}</p>
-          </section>
+          <PainelDaProsa
+            nome={primeiroNome}
+            carregando={carregando}
+            pessoas={pessoasEsperando}
+            esperando={esperando}
+            recentes={ativas}
+            contagem={contagem}
+            resumo={previa}
+            onFiltrar={setFiltro}
+          />
         )}
       </div>
     </LayoutMarketplace>
