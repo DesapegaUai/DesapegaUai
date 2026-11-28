@@ -167,7 +167,7 @@ export default function ListaDeCompras({ onTotal, onErro }) {
           <div className="lc-numero"><span><Icone nome="sacola" tamanho={15} cor="#6B726C" />Na lista</span><b>{faltam} {faltam === 1 ? 'item' : 'itens'}</b></div>
           <div className="lc-numero"><span><Icone nome="busca" tamanho={15} cor="#6B726C" />Já encontrados</span><b>{comAnuncios.length} de {faltam}</b></div>
           <div className="lc-numero lc-melhores">
-            <span><BrilhoIA tamanho={15} cor="#fff" />Pelos melhores de cada item</span>
+            <span><BrilhoIA tamanho={15} />Pelos melhores de cada item</span>
             <b>{formatarPreco(dados.total_estimado)}</b>
             {comAnuncios.length > 0 && <small>{comAnuncios.map((item) => `${item.entendi[0].toLowerCase()} ${formatarPreco(item.anuncios[0].preco)}`).join(' + ')}</small>}
           </div>

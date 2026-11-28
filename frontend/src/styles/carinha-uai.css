@@ -9,6 +9,16 @@
 .carinha-uai.viva .cu-b3 { animation-delay: .4s; }
 .brilhos { display: block; flex: none; }
 
+/* a IA do DesapegaUai nos blocos maiores (comparação e sugestão de preço): a carinha Uai no balão verde-limão,
+   escolhida em 28/11. Os seletores repetem a classe do bloco para valer mais que o verde antigo deles. */
+.ia-uai, .ia-bloco.ia-uai, .cad-sugestao-ia.ia-uai {
+  flex: none; display: grid; place-items: center; overflow: hidden;
+  border-radius: 34% 34% 34% 12%;
+  background: #C6FE32; color: #16281C;
+  box-shadow: 0 8px 18px rgba(150, 200, 20, .45);
+}
+.ia-uai .carinha-uai { width: 98%; height: 98%; }
+
 @keyframes cu-sorrir { 0%, 100% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(1.06) scaleY(1.35); } }
 @keyframes cu-pulinho { 0%, 40%, 100% { transform: translateY(0); } 20% { transform: translateY(-55%); } 30% { transform: translateY(0); } 35% { transform: translateY(-18%); } }
 @keyframes cu-piscar { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.75); } }

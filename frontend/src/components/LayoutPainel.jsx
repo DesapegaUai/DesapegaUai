@@ -5,10 +5,15 @@ import MenuQueDesce from './MenuQueDesce.jsx';
 import Rodape from './RodapeMarketplace.jsx';
 import Icone from './IconeMarketplace.jsx';
 import CaixaNotificacoes from './CaixaNotificacoes.jsx';
+import MenuCidade from './MenuCidade.jsx';
 import { carregarPerfil, usePerfil } from '../services/perfil.js';
+import { posicaoDoMenu } from '../services/cidade.js';
+import { nomeDaReferencia, useLocalizacao } from '../services/localizacao.js';
 import useSair from '../hooks/useSair.js';
+import useAtalhoAtivo from '../hooks/useAtalhoAtivo.js';
 import SeloMensagens from './SeloMensagens.jsx';
 import '../styles/marketplace-perfil.css';
+import '../styles/topo-do-site.css';
 
 const logoPrincipal = '/img/logo-principal.svg';
 
@@ -19,6 +24,13 @@ const logoPrincipal = '/img/logo-principal.svg';
 export default function LayoutPainel({ classeMain = '', foto = null, children }) {
   const navegar = useNavigate();
   const perfil = usePerfil();
+  const atalhoAtivo = useAtalhoAtivo();
+  // a cidade da busca, na cápsula do topo (igual à das outras páginas)
+  const local = useLocalizacao();
+  const cidade = `${nomeDaReferencia(local)} · ${local.raioKm} km`;
+  const localRef = useRef(null);
+  const [menuCidade, setMenuCidade] = useState(null);
+  const fecharCidade = useCallback(() => setMenuCidade(null), []);
   const sair = useSair();
   const [menuAberto, setMenuAberto] = useState(false);
   const [buscaAberta, setBuscaAberta] = useState(false);
@@ -98,7 +110,9 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
         >
           <Icone nome={buscaAberta ? 'fechar' : 'busca'} tamanho={22} cor="#3E8B22" espessura={1.7} />
         </button>
-        <form className="search" role="search" onSubmit={buscar}>
+        {/* computador: a busca, a cidade e o Buscar numa cápsula só (no celular a cápsula não existe) */}
+        <div className="topo-capsula">
+        <form className="search topo-busca" id="busca-do-painel" role="search" onSubmit={buscar}>
           <Icone nome="busca" tamanho={20} cor="#8C918B" espessura={1.7} />
           <label htmlFor="busca-painel" className="oculto">Buscar</label>
           <input
@@ -111,29 +125,54 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
             autoComplete="off"
           />
         </form>
-        {/* a mesma ordem em todas as telas: Início, avisos, mensagens, favoritos, conta e Anunciar */}
+        <button
+          type="button"
+          className="topo-cidade"
+          aria-label={`Localização: ${cidade}. Trocar`}
+          aria-haspopup="menu"
+          aria-expanded={Boolean(menuCidade)}
+          title={cidade}
+          ref={localRef}
+          onClick={() => setMenuCidade(menuCidade ? null : posicaoDoMenu(localRef.current))}
+        >
+          <span className="topo-pino"><Icone nome="local" tamanho={24} cor="currentColor" espessura={1.7} /></span>
+          <span className="topo-cidade-nome" aria-hidden="true">{nomeDaReferencia(local)}</span>
+          <Icone nome="seta-baixo" tamanho={16} cor="currentColor" espessura={2} className="topo-cidade-seta" />
+        </button>
+        <button type="submit" form="busca-do-painel" className="topo-buscar">Buscar</button>
+        </div>
+        {menuCidade && <MenuCidade posicao={menuCidade} ancoraRef={localRef} onFechar={fecharCidade} />}
+        {/* a mesma ordem em todas as telas: Início, avisos, mensagens, favoritos, conta e Anunciar; no computador,
+            num dock com o nome embaixo e a bolha verde-limão no da página (styles/topo-do-site.css) */}
         <div className="tacts">
-          <Link className="ic-topo" to="/" aria-label="Início">
-            <Icone nome="inicio" tamanho={24} cor="#3E8B22" espessura={1.7} />
+          <nav className="topo-dock" aria-label="Atalhos" style={{ '--i': atalhoAtivo }} data-atalho={atalhoAtivo}>
+          <span className="topo-bolha" aria-hidden="true" />
+          <Link className={`ic-topo topo-atalho${atalhoAtivo === 0 ? ' on' : ''}`} to="/" aria-label="Início" title="Início">
+            <Icone nome="inicio" tamanho={24} cor="currentColor" espessura={1.7} />
+            <span className="topo-nome" aria-hidden="true">Início</span>
           </Link>
           <CaixaNotificacoes />
-          <Link className="ic-topo tem-selo" to="/conversas" aria-label="Mensagens">
-            <Icone nome="mensagens" tamanho={24} cor="#3E8B22" espessura={1.7} />
+          <Link className={`ic-topo tem-selo topo-atalho${atalhoAtivo === 2 ? ' on' : ''}`} to="/conversas" aria-label="Mensagens" title="Mensagens">
+            <Icone nome="mensagens" tamanho={24} cor="currentColor" espessura={1.7} />
             <SeloMensagens />
+            <span className="topo-nome" aria-hidden="true">Mensagens</span>
           </Link>
-          <Link className="ic-topo" to="/favoritos" aria-label="Favoritos">
-            <Icone nome="favorito" tamanho={24} cor="#3E8B22" espessura={1.7} />
+          <Link className={`ic-topo topo-atalho${atalhoAtivo === 3 ? ' on' : ''}`} to="/favoritos" aria-label="Favoritos" title="Favoritos">
+            <Icone nome="favorito" tamanho={24} cor="currentColor" espessura={1.7} />
+            <span className="topo-nome" aria-hidden="true">Favoritos</span>
           </Link>
           <div className="me-wrap" ref={menuPerfilRef}>
             <button
               type="button"
-              className="me"
+              className={`me topo-atalho${atalhoAtivo === 4 ? ' on' : ''}`}
               aria-label="Abrir menu do perfil"
               aria-expanded={menuPerfilAberto}
               aria-controls="menu-perfil-cabecalho"
+              title="Perfil"
               onClick={() => setMenuPerfilAberto((aberto) => !aberto)}
             >
               <span className="ph">{fotoPerfil ? <img src={fotoPerfil} alt="" /> : perfil.iniciais}</span>
+              <span className="topo-nome" aria-hidden="true">Perfil</span>
               <Icone nome="seta-baixo" tamanho={18} cor="#6B726C" espessura={1.7} />
             </button>
             {menuPerfilAberto && (
@@ -181,8 +220,9 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
               </div>
             )}
           </div>
-          <Link className="pub" to="/anunciar" aria-label="Anunciar">
-            <Icone nome="mais" tamanho={20} cor="#fff" espessura={2} />
+          </nav>
+          <Link className="pub topo-anunciar" to="/anunciar" aria-label="Anunciar">
+            <span className="topo-mais" aria-hidden="true"><Icone nome="mais" tamanho={20} cor="currentColor" espessura={2.6} /></span>
             <span className="rot">Anunciar</span>
           </Link>
         </div>

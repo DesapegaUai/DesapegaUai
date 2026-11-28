@@ -33,9 +33,9 @@ const ehCampo = (el) => el instanceof HTMLElement
   && el.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]), textarea, select, [contenteditable="true"]');
 
 /**
- * A barra de baixo do celular (só aparece até 600 px): um dock branco flutuante com a bolha verde-limão que
- * desliza até o botão da página. Fica montada uma vez só (no App), então a bolha anda de um botão para o outro
- * quando a página muda. Some enquanto a pessoa digita, para não subir junto com o teclado.
+ * A barra de baixo do celular (só aparece até 600 px): branca, encaixada na borda de baixo, com a bolha
+ * verde-limão que desliza até o botão da página. Fica montada uma vez só (no App), então a bolha anda de um botão
+ * para o outro quando a página muda. Some enquanto a pessoa digita, para não subir junto com o teclado.
  */
 export default function BarraDeBaixo() {
   const { pathname } = useLocation();
