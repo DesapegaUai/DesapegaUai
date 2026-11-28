@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import MenuLateral from './MenuLateral.jsx';
 import MenuQueDesce from './MenuQueDesce.jsx';
 import Rodape from './RodapeMarketplace.jsx';
@@ -12,17 +12,9 @@ import '../styles/marketplace-perfil.css';
 
 const logoPrincipal = '/img/logo-principal.svg';
 
-const ABAS_INFERIORES = [
-  { rotulo: 'Início', icone: 'inicio', para: '/', fim: true },
-  { rotulo: 'Categorias', icone: 'grade', para: '/categoria/casa' },
-  { rotulo: 'Favoritos', icone: 'favorito', para: '/favoritos' },
-  { rotulo: 'Mensagens', icone: 'mensagens', para: '/conversas' },
-  { rotulo: 'Perfil', icone: 'perfil', para: '/perfil' },
-];
-
 /**
  * Moldura das telas da conta (Perfil, Meus anúncios, Cadastrar anúncio e Editar perfil):
- * topo · menu lateral · conteúdo · rodapé · menu inferior no celular.
+ * topo · menu lateral · conteúdo · rodapé (a barra de baixo do celular fica no App).
  */
 export default function LayoutPainel({ classeMain = '', foto = null, children }) {
   const navegar = useNavigate();
@@ -213,20 +205,7 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
       </div>
 
       <Rodape />
-
-      <nav className="tabbar" aria-label="Navegação principal">
-        {ABAS_INFERIORES.map((t) => (
-          <NavLink key={t.rotulo} to={t.para} end={t.fim} className={({ isActive }) => `tb${isActive ? ' on' : ''}`}>
-            {({ isActive }) => (
-              <>
-                <Icone nome={t.icone} tamanho={23} cor={isActive ? '#3E8B22' : '#8C918B'} espessura={1.7} />
-                <span>{t.rotulo}</span>
-                {t.para === '/conversas' && <SeloMensagens />}
-              </>
-            )}
-          </NavLink>
-        ))}
-      </nav>
+      {/* a barra de baixo do celular fica no App (components/BarraDeBaixo.jsx), igual em todas as páginas */}
     </div>
   );
 }

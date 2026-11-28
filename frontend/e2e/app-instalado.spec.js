@@ -318,18 +318,15 @@ test('no navegador: sem ir para a tela de entrar; a acessibilidade fica na setin
   expect(await temaDaPagina(page)).toBe('#3E8B22')
 })
 
-test('o "+ Anunciar" flutuante fica só na busca, nas categorias e em todos os anúncios', async ({ page }) => {
+test('no celular, o "+ Anunciar" flutuante dá lugar ao Anunciar no meio da barra de baixo', async ({ page }) => {
   await semMapaDaInternet(page)
   await page.setViewportSize(TELA_DO_CELULAR)
   await entrarComo(page, 2)
-  for (const caminho of ['/busca', '/categoria/casa', '/anuncios']) {
-    await page.goto(caminho)
-    await expect(page.locator('a.fab'), caminho).toBeVisible()
-  }
-  for (const caminho of ['/favoritos', '/comparar', '/mapa', '/conversas']) {
+  for (const caminho of ['/busca', '/categoria/casa', '/anuncios', '/favoritos', '/comparar', '/mapa', '/conversas']) {
     await page.goto(caminho)
     await expect(page.locator('main')).toBeVisible()
-    await expect(page.locator('a.fab'), caminho).toHaveCount(0)
+    await expect(page.locator('a.fab'), caminho).toBeHidden()
+    await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Anunciar' }), caminho).toBeVisible()
   }
 })
 
