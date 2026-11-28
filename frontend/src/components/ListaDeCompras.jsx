@@ -11,6 +11,8 @@ import { formatarPreco } from '../services/formatar.js'
 import { origemDaBusca, useLocalizacao } from '../services/localizacao.js'
 import { adicionarNaLista, listaDeCompras, marcarComoComprado, tirarDaLista } from '../services/mercadoApi.js'
 import '../styles/marketplace-comparador.css'
+import '../styles/etiqueta-preco.css'
+import '../styles/carinha-uai.css'
 
 const TEMPO_DO_DESFAZER_MS = 6000
 const SUGESTOES = ['Celular usado até R$ 800', 'Mesa de escritório', 'Bicicleta aro 29', 'Geladeira frost free']
@@ -126,7 +128,7 @@ export default function ListaDeCompras({ onTotal, onErro }) {
     <div className="col-grade">
       <section className="lc-hero" aria-labelledby="lc-titulo">
         <div className="lc-hero-topo">
-          <span className="ia-bloco"><Icone nome="sacola" tamanho={24} cor="#fff" espessura={1.9} /></span>
+          <span className="ia-bloco"><Icone nome="sacola" tamanho={24} cor="#C6FE32" espessura={1.9} /></span>
           <div>
             <h2 id="lc-titulo">O que você quer encontrar?</h2>
             <p>Escreva do seu jeito. A IA entende, procura perto de você e avisa quando aparecer.</p>
@@ -146,8 +148,8 @@ export default function ListaDeCompras({ onTotal, onErro }) {
               aria-describedby={erroCampo ? 'lc-erro' : 'lc-ajuda'}
             />
           </label>
-          <button type="submit" className="cmp-btn" disabled={salvando}>
-            <Icone nome="mais" tamanho={18} cor="#fff" espessura={2.4} />
+          <button type="submit" className="cmp-btn lc-adicionar" disabled={salvando}>
+            <span className="lc-adicionar-mais" aria-hidden="true"><Icone nome="mais" tamanho={18} cor="#16281C" espessura={2.6} /></span>
             {salvando ? 'Adicionando…' : 'Adicionar'}
           </button>
         </form>
@@ -157,15 +159,15 @@ export default function ListaDeCompras({ onTotal, onErro }) {
           {SUGESTOES.map((sugestao) => <button key={sugestao} type="button" onClick={() => usarSugestao(sugestao)}>{sugestao}</button>)}
         </div>
         <p id="lc-ajuda" className="lc-ajuda">
-          <Icone nome="cadeado" tamanho={15} cor="#6B726C" />
+          <Icone nome="cadeado" tamanho={15} cor="currentColor" />
           Só você vê a sua lista. Quem anuncia não fica sabendo o que você procura.
         </p>
       </section>
 
       {itens.length > 0 && (
         <div className="lc-resumo">
-          <div className="lc-numero"><span><Icone nome="sacola" tamanho={15} cor="#6B726C" />Na lista</span><b>{faltam} {faltam === 1 ? 'item' : 'itens'}</b></div>
-          <div className="lc-numero"><span><Icone nome="busca" tamanho={15} cor="#6B726C" />Já encontrados</span><b>{comAnuncios.length} de {faltam}</b></div>
+          <div className="lc-numero"><span><Icone nome="sacola" tamanho={15} cor="#3E8B22" />Na lista</span><b>{faltam} {faltam === 1 ? 'item' : 'itens'}</b></div>
+          <div className="lc-numero"><span><Icone nome="busca" tamanho={15} cor="#3E8B22" />Já encontrados</span><b>{comAnuncios.length} de {faltam}</b></div>
           <div className="lc-numero lc-melhores">
             <span><BrilhoIA tamanho={15} />Pelos melhores de cada item</span>
             <b>{formatarPreco(dados.total_estimado)}</b>
@@ -178,7 +180,7 @@ export default function ListaDeCompras({ onTotal, onErro }) {
       {!dados && !erro && <p className="lc-ajuda" role="status">Carregando a lista…</p>}
       {dados && itens.length === 0 && (
         <div className="vazio">
-          <Icone nome="sacola" tamanho={36} cor="#4CA02B" />
+          <span className="vazio-balao" aria-hidden="true"><Icone nome="sacola" tamanho={34} cor="#16281C" espessura={1.8} /></span>
           <b>Sua lista de compras está vazia</b>
           <p>Coloque o que você quer comprar. A IA procura nos anúncios perto de você, mostra o melhor custo-benefício e avisa quando aparecer um novo.</p>
         </div>
@@ -221,13 +223,13 @@ export default function ListaDeCompras({ onTotal, onErro }) {
                     {item.anuncios.map((anuncio) => (
                       <li key={anuncio.id}>
                         <Link className={`lc-mini${anuncio.melhor ? ' melhor' : ''}`} to={`/anuncio/${anuncio.id}`}>
-                          {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={13} cor="#fff" espessura={2} />Melhor custo-benefício</span>}
+                          {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={13} cor="#C6FE32" espessura={2} />Melhor custo-benefício</span>}
                           <span className="cmp-miniatura">
                             {anuncio.foto ? <img src={anuncio.foto} alt="" loading="lazy" /> : <SemFoto categoria={anuncio.categoria} tamanho={28} />}
                           </span>
                           <span className="lc-mini-txt">
                             <b>{anuncio.titulo}</b>
-                            <span className="lc-mini-preco">{formatarPreco(anuncio.preco)}</span>
+                            <span className="lc-mini-preco preco-tag">{formatarPreco(anuncio.preco)}</span>
                             <span className="lc-mini-local">{[anuncio.bairro, textoDaDistancia(anuncio.distancia_km) && `a ${textoDaDistancia(anuncio.distancia_km)}`].filter(Boolean).join(' · ')}</span>
                           </span>
                           <AnelDaNota nota={anuncio.nota} tamanho={44} espessura={4} />
@@ -238,19 +240,21 @@ export default function ListaDeCompras({ onTotal, onErro }) {
                   <div className="lc-links">
                     {item.anuncios.length >= 2 && (
                       <Link className="lc-ver" to={`/comparar?ids=${item.anuncios.map((a) => a.id).join(',')}`}>
-                        Comparar estes {item.anuncios.length} <Icone nome="seta-direita" tamanho={16} cor="currentColor" />
+                        Comparar estes {item.anuncios.length}
+                        <span className="lc-ver-seta" aria-hidden="true"><Icone nome="seta-direita" tamanho={16} cor="#16281C" espessura={2.2} /></span>
                       </Link>
                     )}
                     {item.total > item.anuncios.length && (
                       <Link className="lc-ver" to={`/busca?q=${encodeURIComponent(item.entendi[0])}`}>
-                        Ver mais na busca <Icone nome="seta-direita" tamanho={16} cor="currentColor" />
+                        Ver mais na busca
+                        <span className="lc-ver-seta" aria-hidden="true"><Icone nome="seta-direita" tamanho={16} cor="#16281C" espessura={2.2} /></span>
                       </Link>
                     )}
                   </div>
                 </>
               )}
               {!item.comprado && item.total === 0 && (
-                <p className="lc-esperando"><Icone nome="sino" tamanho={18} cor="#B8860B" espessura={1.9} />Nenhum anúncio ainda. A IA avisa você quando aparecer.</p>
+                <p className="lc-esperando"><Icone nome="sino" tamanho={18} cor="#3E8B22" espessura={1.9} />Nenhum anúncio ainda. A IA avisa você quando aparecer.</p>
               )}
             </li>
           ))}
