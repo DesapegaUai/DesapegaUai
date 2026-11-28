@@ -1,16 +1,19 @@
-/* Barra de baixo do celular (components/BarraDeBaixo.jsx), escolhida na prévia de 28/11 ("1+2"): um dock branco
-   flutuante, solto das bordas, com a bolha verde-limão que desliza até o botão da página; o Anunciar no meio é a
-   bola escura com o "+" verde-limão; de vez em quando um brilho verde-limão passa por cima. Igual no Android e no
-   iPhone: fica sempre acima da faixa do próprio aparelho (no iPhone, a linha de voltar para a tela de início). */
+/* Barra de baixo do celular (components/BarraDeBaixo.jsx), escolhida na prévia de 28/11 ("1+2"): a barra branca
+   com a bolha verde-limão que desliza até o botão da página; o Anunciar no meio é a bola escura com o "+"
+   verde-limão; de vez em quando um brilho verde-limão passa por cima.
+   Ela fica encaixada na borda de baixo, de ponta a ponta, com os cantos de cima redondos: flutuando, ela ficava
+   "solta" por cima da página e do rodapé (vídeo de 28/11). Igual no Android e no iPhone: fica sempre acima da
+   faixa do próprio aparelho (no iPhone, a linha de voltar para a tela de início). */
 .barra-de-baixo { display: none; }
 
 @media (max-width: 600px) {
   .barra-de-baixo {
     --i: 0;
-    position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
-    height: 68px; display: flex; align-items: stretch;
-    border-radius: 26px; background: #fff;
-    box-shadow: 0 14px 30px rgba(20, 51, 31, .16), 0 0 0 1px rgba(20, 51, 31, .05);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    height: calc(70px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    display: flex; align-items: stretch;
+    border-radius: 24px 24px 0 0; background: #fff;
+    box-shadow: 0 -8px 24px rgba(20, 51, 31, .10), 0 -1px 0 rgba(20, 51, 31, .05);
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     transition: transform .25s ease, opacity .25s ease;
   }
@@ -81,11 +84,16 @@
 
   /* as páginas ganham espaço embaixo para nada ficar atrás da barra, e o "+ Anunciar" flutuante sai: o
      Anunciar agora fica no meio da barra */
-  html.com-barra-de-baixo body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  html.com-barra-de-baixo body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   html.com-barra-de-baixo .fab { display: none; }
-  html.com-barra-de-baixo .aviso-flutuante { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  html.com-barra-de-baixo .aviso-flutuante { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  /* nas páginas com rodapé, o espaço fica dentro do rodapé: ele vai até o fim da tela, passa atrás dos cantos
+     redondos da barra, e o © termina logo acima dela (o 96 px do rodapé era do "+ Anunciar" flutuante) */
+  html.com-barra-de-baixo body:has(footer.rodape, footer.mkt-rodape) { padding-bottom: 0; }
+  html.com-barra-de-baixo .rodape-base-in,
+  html.com-barra-de-baixo .mkt-rodape-base-in { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   /* a lista de conversas ocupa a tela inteira: ela termina em cima da barra */
-  html.com-barra-de-baixo .shell:has(.pag-conversas) { height: calc(100vh - 92px); height: calc(100dvh - 92px - env(safe-area-inset-bottom)); }
+  html.com-barra-de-baixo .shell:has(.pag-conversas) { height: calc(100vh - 70px); height: calc(100dvh - 70px - env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) {

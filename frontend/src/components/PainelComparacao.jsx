@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import AnelDaNota from './AnelDaNota.jsx'
 import BrilhoIA from './BrilhoIA.jsx'
+import { CarinhaUai } from './CarinhaUai.jsx'
 import Icone from './IconeMarketplace.jsx'
 import SemFoto from './SemFoto.jsx'
 import { formatarPreco } from '../services/formatar.js'
@@ -25,7 +26,7 @@ export default function PainelComparacao({ dados }) {
     <section className="cmp-painel" aria-labelledby="cmp-painel-titulo">
       <header className="cmp-cab">
         <div className="cmp-cab-titulo">
-          <span className="ia-bloco"><BrilhoIA tamanho={24} cor="#fff" /></span>
+          <span className="ia-bloco ia-uai"><CarinhaUai /></span>
           <div>
             <h2 id="cmp-painel-titulo">Comparação inteligente</h2>
             <p>A IA comparou {nomeDoGrupo(tipo, total)} <span className="cmp-aovivo" title="Atualiza sozinha quando um anúncio muda"><i aria-hidden="true" />Ao vivo</span></p>

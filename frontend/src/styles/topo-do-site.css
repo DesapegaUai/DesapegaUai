@@ -1,0 +1,129 @@
+/* =========================================================
+   O topo do site no computador (escolhido na prévia de 28/11, "1+2"): a busca com a cidade numa peça só, com o
+   botão Buscar; os atalhos com o nome embaixo dentro de um dock branco, com a bolha verde-limão deslizando até o
+   da página (igual à barra de baixo do celular); e o Anunciar escuro com o "+" verde-limão.
+   Vale nos três topos (página inicial, páginas de anúncios e telas da conta), pelas classes topo-*. Só de 901 px
+   para cima: no celular e no tablet cada topo continua como era (a cápsula e o envoltório viram display: contents).
+   Os seletores repetem a classe (.topo-dock.topo-dock) para valer mais que o estilo antigo de cada topo, que em
+   algumas páginas carrega depois deste arquivo.
+   Larguras: de 1281 px para cima, o nome embaixo de cada atalho; de 901 a 1280, só o ícone (o nome aparece ao
+   passar o mouse); de 901 a 1120, a cidade fica só com o pino e o Buscar sai (o Enter busca), para a busca caber.
+   ========================================================= */
+.topo-buscar, .topo-bolha, .topo-nome, .topo-cidade-nome, .topo-cidade-seta, .topo-mais { display: none; }
+.topo-capsula, .topo-dock-envoltorio { display: contents; }
+/* fora do computador o dock não existe: os atalhos continuam soltos no topo, como antes */
+.cabecalho__acoes > .topo-dock, .tacts > .topo-dock { display: contents; }
+/* a cidade da página inicial no celular: o pino verde, como antes */
+.cabecalho__local .topo-pino { display: inline-flex; color: var(--cor-principal, #3E8B22); }
+
+@media (min-width: 901px) {
+  /* a busca com a cidade e o Buscar, numa cápsula só */
+  .topo-capsula {
+    flex: 1 1 auto; min-width: 0; max-width: 600px; height: 54px;
+    display: flex; align-items: center; padding: 5px;
+    border-radius: 999px; background: #fff; border: 1.5px solid #DCE8D2;
+    box-shadow: 0 6px 16px rgba(20, 51, 31, .06);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .topo-capsula:focus-within { border-color: #A8D86A; box-shadow: 0 0 0 4px rgba(198, 254, 50, .45); }
+  .topo-capsula > .topo-busca.topo-busca {
+    flex: 1 1 auto; min-width: 0; width: auto; max-width: none; height: 42px; margin: 0; padding: 0 12px 0 14px;
+    border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  .topo-capsula > .topo-busca.topo-busca:focus-within { border: 0; background: none; box-shadow: none; }
+  .topo-capsula > .topo-busca input { font-size: 15.5px; }
+
+  .topo-capsula > .topo-cidade.topo-cidade {
+    flex: none; display: inline-flex; align-items: center; gap: 7px;
+    width: auto; height: 42px; margin: 0; padding: 0 12px 0 10px;
+    border: 0; border-left: 1.5px solid #E5ECDF; border-radius: 0; background: none;
+    font: 700 14.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #16281C; white-space: nowrap; cursor: pointer;
+  }
+  .topo-capsula .topo-pino { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #C6FE32; color: #16281C; display: flex; align-items: center; justify-content: center; }
+  .topo-capsula .topo-pino svg { width: 16px; height: 16px; }
+  .topo-cidade-nome { display: block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  .topo-cidade-seta { display: block; width: 16px; height: 16px; color: #6F776F; transition: transform .25s ease; }
+  .topo-cidade[aria-expanded="true"] .topo-cidade-seta { transform: rotate(180deg); }
+
+  .topo-buscar {
+    display: block; flex: none; height: 42px; padding: 0 20px; border: 0; border-radius: 999px;
+    background: #16281C; color: #C6FE32; font: 800 14.5px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer;
+    transition: box-shadow .2s ease;
+  }
+  .topo-buscar:hover { box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+  .topo-buscar:focus-visible { outline: 2px solid #3E8B22; outline-offset: 2px; }
+
+  /* os atalhos no dock branco, com a bolha verde-limão */
+  .topo-dock.topo-dock {
+    --i: -1;
+    position: relative; flex: none; display: flex; align-items: center; gap: 2px;
+    margin-left: auto; padding: 5px; border-radius: 22px; background: #fff;
+    box-shadow: 0 6px 18px rgba(20, 51, 31, .10), 0 0 0 1px rgba(20, 51, 31, .05);
+  }
+  .topo-dock .topo-atalho.topo-atalho {
+    position: relative; z-index: 2; flex: none; width: 46px; height: 46px; margin: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 0; border-radius: 16px; background: none; color: #3E8B22; text-decoration: none; cursor: pointer;
+    transition: color .25s ease, background-color .15s ease;
+  }
+  .topo-dock .topo-atalho.topo-atalho:hover { background: #F4F8EF; color: #3E8B22; }
+  .topo-dock .topo-atalho.on.on, .topo-dock .topo-atalho.on.on:hover { background: none; color: #16281C; }
+  .topo-dock .topo-atalho svg { stroke: currentColor; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+  .topo-dock .topo-atalho.on svg { transform: scale(1.06); }
+  .topo-dock .notif { position: relative; z-index: 2; display: flex; }
+  .topo-bolha {
+    display: block; position: absolute; z-index: 1; left: 5px; top: 5px; width: 46px; height: 46px;
+    border-radius: 16px; background: #C6FE32; box-shadow: 0 6px 14px rgba(150, 200, 20, .45);
+    transform: translateX(calc(var(--i) * 48px)); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+    pointer-events: none;
+  }
+  .topo-dock[data-atalho="-1"] .topo-bolha { opacity: 0; }
+  .topo-foto { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #CFE5C1; }
+  .topo-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .topo-atalho.on .topo-foto { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #16281C; }
+  .topo-dock .topo-atalho .selo-msg { top: 3px; right: auto; left: 50%; margin-left: 3px; background: #16281C; color: #C6FE32; box-shadow: 0 0 0 2px #fff; }
+
+  /* o Anunciar: escuro com o "+" verde-limão, que gira ao passar o mouse */
+  .topo-anunciar.topo-anunciar.topo-anunciar {
+    flex: none; display: inline-flex; align-items: center; gap: 10px; width: auto; height: 50px; margin: 0; padding: 0 22px 0 7px;
+    border: 0; border-radius: 999px; background: #16281C; color: #fff; box-shadow: 0 10px 22px rgba(22, 40, 28, .25);
+    font: 800 16px/1 'Plus Jakarta Sans', system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: box-shadow .2s ease, transform .12s ease;
+  }
+  .topo-anunciar.topo-anunciar.topo-anunciar:hover, .topo-anunciar.topo-anunciar.topo-anunciar:focus-visible { background: #16281C; color: #fff; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); }
+  .topo-anunciar.topo-anunciar.topo-anunciar:active { transform: scale(.96); background: #16281C; }
+  .topo-mais { display: flex; width: 36px; height: 36px; border-radius: 50%; background: #C6FE32; color: #16281C; align-items: center; justify-content: center; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+  .topo-mais svg { width: 20px; height: 20px; }
+  .topo-anunciar:hover .topo-mais { transform: rotate(90deg); }
+}
+
+/* notebook pequeno: a cidade só com o pino e sem o Buscar (o Enter busca), para a busca caber */
+@media (min-width: 901px) and (max-width: 1120px) {
+  .topo-cidade-nome, .topo-cidade-seta, .topo-buscar { display: none; }
+  .topo-capsula > .topo-cidade.topo-cidade { padding: 0 6px; }
+  .topo-capsula > .cabecalho__local > span:not(.topo-pino), .topo-capsula > .cabecalho__local > .icone { display: none; }
+}
+
+/* telas da conta: o Perfil do dock é o botão da foto que abre o menu da conta */
+@media (min-width: 901px) {
+  /* repete a classe para valer mais que a margem antiga do botão (.painel .me-wrap, em marketplace-perfil.css) */
+  .topo-dock.topo-dock .me-wrap { position: relative; z-index: 2; display: flex; margin: 0; }
+  .topo-dock .me .ph { width: 28px; height: 28px; border: 0; font-size: 11px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #CFE5C1; }
+  .topo-dock .me.on .ph { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #16281C; }
+  .topo-dock .me > svg:last-of-type { display: none; }
+}
+
+/* computador comum e grande: o nome embaixo de cada atalho */
+@media (min-width: 1281px) {
+  .topo-dock .topo-atalho.topo-atalho { width: 70px; height: 56px; color: #6F776F; }
+  .topo-dock .topo-atalho.topo-atalho:hover { color: #3E8B22; }
+  .topo-dock .topo-atalho.on.on { color: #16281C; }
+  .topo-nome { display: block; font: 600 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; white-space: nowrap; }
+  .topo-atalho.on .topo-nome { font-weight: 800; }
+  .topo-bolha { width: 70px; height: 56px; border-radius: 17px; transform: translateX(calc(var(--i) * 72px)); }
+  .topo-dock .topo-atalho .selo-msg { top: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topo-bolha, .topo-mais, .topo-dock .topo-atalho svg, .topo-cidade-seta { transition: none; }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import BrilhoIA from './BrilhoIA.jsx';
+import { CarinhaUai } from './CarinhaUai.jsx';
 import { formatarPreco, textoParaPreco } from '../services/formatar.js';
 import { origemDaBusca, useLocalizacao } from '../services/localizacao.js';
 import { sugerirPreco } from '../services/mercadoApi.js';
@@ -51,7 +51,7 @@ export default function SugestaoDePreco({ titulo, condicao, cidadeId, bairroId, 
 
   return (
     <div className="cad-sugestao" role="status" aria-live="polite">
-      <span className="cad-sugestao-ia" aria-hidden="true"><BrilhoIA tamanho={18} cor="#fff" /></span>
+      <span className="cad-sugestao-ia ia-uai" aria-hidden="true"><CarinhaUai /></span>
       <div className="cad-sugestao-txt">
         <p className="cad-sugestao-faixa">A IA sugere entre <b>{formatarPreco(de)}</b> e <b>{formatarPreco(ate)}</b></p>
         <p className="cad-sugestao-base">{parecidos} perto de você{dados.mesmo_estado ? ', no mesmo estado' : ''}</p>

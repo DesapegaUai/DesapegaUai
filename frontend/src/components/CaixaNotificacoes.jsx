@@ -63,12 +63,14 @@ export default function CaixaNotificacoes() {
 
   return (
     <div className="notif">
-      <button type="button" ref={botaoRef} className="cab-icone notif-sino" aria-label={rotulo} aria-expanded={aberta} aria-haspopup="dialog" onClick={alternar}>
+      <button type="button" ref={botaoRef} className="cab-icone notif-sino topo-atalho" title="Avisos" aria-label={rotulo} aria-expanded={aberta} aria-haspopup="dialog" onClick={alternar}>
         {/* a key muda a cada aviso que chega, então a animação de balançar recomeça */}
         <span key={n.toque} className={n.toque > 0 ? 'notif-sino-ic tocando' : 'notif-sino-ic'}>
-          <Icone nome="sino" tamanho={24} cor="#3E8B22" espessura={1.7} />
+          <Icone nome="sino" tamanho={24} cor="currentColor" espessura={1.7} />
         </span>
         {n.naoLidas > 0 && <span key={`qtd-${n.toque}`} className={n.toque > 0 ? 'notif-qtd chegou' : 'notif-qtd'} aria-hidden="true">{n.naoLidas > 9 ? '9+' : n.naoLidas}</span>}
+        {/* o nome embaixo do ícone, no topo do computador (styles/topo-do-site.css) */}
+        <span className="topo-nome" aria-hidden="true">Avisos</span>
       </button>
 
       {aberta && (

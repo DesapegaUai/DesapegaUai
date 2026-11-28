@@ -285,7 +285,10 @@
   .painel .brand img { height: 32px; }
   .painel .lupa { display: none; }
   .painel .tacts { display: flex; order: 2; margin-left: auto; gap: 2px; }
-  .painel .tacts > :not(.notif):not([href="/conversas"]):not([href="/"]) { display: none; }
+  .painel .tacts > :not(.notif):not([href="/conversas"]):not([href="/"]):not(.topo-dock) { display: none; }
+  /* os atalhos ficam dentro do dock do computador (styles/topo-do-site.css), que aqui não existe */
+  .painel .tacts > .topo-dock > :not(.notif):not([href="/conversas"]):not([href="/"]) { display: none; }
+  .painel .topo-cidade { display: none; }
   .painel .tacts .cab-icone, .painel .tacts .ic-topo { width: 42px; height: 42px; }
   .painel .burger { display: flex; order: 3; width: 42px; height: 42px; border-radius: 999px; }
   .painel .burger[aria-expanded="true"] { background: var(--marca-suave); border-color: var(--marca-clara); }
