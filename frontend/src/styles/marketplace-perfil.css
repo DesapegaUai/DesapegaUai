@@ -310,3 +310,125 @@
   .painel .brand img { height: 23px; }
   .painel .tacts .cab-icone, .painel .tacts .ic-topo, .painel .burger { width: 37px; height: 37px; }
 }
+
+/* =========================================================
+   Meu perfil: "Crachá do vizinho" (escolhido na prévia de 28/11). O crachá verde-limão com ruas bem suaves,
+   a foto num balão de conversa e os selos; o anel "Perfil completo" com a carinha viva; os números em
+   cartões; a conta com o estado de cada item. Só nesta página (.painel-main.meu-perfil).
+   ========================================================= */
+.painel-main.meu-perfil { --limao: #C6FE32; --sombra-cartao: 0 1px 2px rgba(20, 51, 31, .05), 0 8px 22px rgba(20, 51, 31, .06); }
+.meu-perfil .bloco { border: 0; border-radius: 22px; box-shadow: var(--sombra-cartao); }
+.meu-perfil a, .meu-perfil button { -webkit-tap-highlight-color: transparent; }
+.meu-perfil .kpi, .meu-perfil .lk, .meu-perfil .edit, .meu-perfil .ver-perfil, .meu-perfil .passos > *, .meu-perfil .sair-conta, .meu-perfil .hbio-vazia { transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease; }
+.meu-perfil .kpi:active, .meu-perfil .lk:active, .meu-perfil .edit:active, .meu-perfil .ver-perfil:active, .meu-perfil .passos > :active, .meu-perfil .sair-conta:active { transform: scale(.97); }
+
+/* o crachá */
+.meu-perfil .hero.cracha { display: block; padding: 24px; border-radius: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 50%, #C6FE32 100%); box-shadow: 0 10px 26px rgba(120, 170, 10, .25); }
+.meu-perfil .cracha-l1 { display: flex; align-items: center; gap: 22px; }
+.meu-perfil .av { width: 132px; height: 132px; border-radius: 44px 44px 44px 14px; border: 5px solid #fff; background: #F4FBE6; box-shadow: 0 10px 22px rgba(46, 106, 25, .25); font-size: 42px; }
+.meu-perfil .av img { border-radius: 39px 39px 39px 9px; }
+.meu-perfil .avbtn { right: -8px; bottom: -8px; width: 40px; height: 40px; border: 3px solid #fff; background: var(--tinta); color: var(--limao); box-shadow: 0 4px 12px rgba(22, 40, 28, .3); }
+.meu-perfil .hname { font-size: 34px; line-height: 1.1; }
+.meu-perfil .huser { margin-top: 4px; font-size: 15px; font-weight: 600; color: #4E6A22; }
+.meu-perfil .cracha-selos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.meu-perfil .selo-data, .meu-perfil .selo-vinculo { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 10px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .72); font-weight: 700; font-size: 12.5px; color: #34452A; }
+.meu-perfil .selo-vinculo { background: var(--tinta); color: var(--limao); }
+/* o selo de reputação vira uma etiqueta com furinho, como o preço dos anúncios */
+.meu-perfil .hero .selo-rep { position: relative; min-height: 26px; padding: 0 11px 0 18px; border-radius: 0; background: var(--limao); color: var(--tinta); font-weight: 800; font-size: 12.5px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); filter: drop-shadow(0 2px 4px rgba(46, 106, 25, .18)); }
+.meu-perfil .hero .selo-rep::before { content: ""; position: absolute; left: 8px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #fff; }
+.meu-perfil .hbio { display: block; max-width: none; margin: 16px 0 0; font-size: 15.5px; line-height: 1.5; color: #20401F; }
+.meu-perfil .hbio-vazia { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 11px 14px; border: 1.5px dashed rgba(46, 106, 25, .35); border-radius: 14px; color: #34452A; font-weight: 600; font-size: 14px; text-decoration: none; }
+.meu-perfil .hbio-vazia:hover { background: rgba(255, 255, 255, .45); color: #34452A; }
+.meu-perfil .cracha-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.meu-perfil .edit, .meu-perfil .ver-perfil { margin: 0; min-height: 48px; padding: 0 22px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 15px; white-space: nowrap; text-decoration: none; }
+.meu-perfil .edit { background: var(--tinta); color: var(--limao); box-shadow: 0 8px 18px rgba(22, 40, 28, .25); }
+.meu-perfil .edit:hover { background: var(--tinta); color: var(--limao); box-shadow: 0 10px 22px rgba(22, 40, 28, .32); }
+.meu-perfil .ver-perfil { background: #fff; color: var(--tinta); box-shadow: 0 2px 8px rgba(20, 51, 31, .10); }
+.meu-perfil .ver-perfil:hover { color: var(--tinta); }
+
+/* perfil completo: o anel com a carinha viva */
+.meu-perfil .completo { display: flex; align-items: center; gap: 16px; padding: 16px 18px; }
+.meu-perfil .anel { position: relative; flex: none; width: 88px; height: 88px; }
+.meu-perfil .anel > svg { width: 88px; height: 88px; transform: rotate(-90deg); }
+.meu-perfil .anel circle { fill: none; stroke-width: 10; }
+.meu-perfil .anel-trilho { stroke: #EEF3E7; }
+.meu-perfil .anel-cheio { stroke: var(--limao); stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: calc(327 - 327 * var(--pct) / 100); transition: stroke-dashoffset .6s ease; animation: perfil-encher 1.4s ease-out both; filter: drop-shadow(0 0 3px rgba(150, 200, 20, .5)); }
+@keyframes perfil-encher { from { stroke-dashoffset: 327; } }
+.meu-perfil .anel-carinha { position: absolute; inset: 17px; display: flex; align-items: center; justify-content: center; color: #2E3335; }
+.meu-perfil .anel-carinha .carinha-uai { width: 54px; height: 54px; }
+.meu-perfil .completo-txt { min-width: 0; display: flex; flex-direction: column; }
+.meu-perfil .completo-txt b { font-size: 17px; color: var(--tinta); }
+.meu-perfil .completo-txt > span { font-size: 14px; color: var(--texto-2); }
+.meu-perfil .completo-txt strong { color: var(--tinta); }
+.meu-perfil .passos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.meu-perfil .passos > * { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: #F1F4EC; font-family: inherit; font-weight: 700; font-size: 12.5px; color: var(--tinta); text-decoration: none; cursor: pointer; }
+.meu-perfil .passos > a:hover, .meu-perfil .passos > button:hover { background: var(--limao); color: var(--tinta); }
+.meu-perfil .passos .feito { background: #E6F4DD; color: #2E6A19; cursor: default; }
+
+/* os números em cartões */
+.meu-perfil .kpis { gap: 12px; padding: 0; background: none; border: 0; box-shadow: none; }
+.meu-perfil .kpi { align-items: flex-start; justify-content: flex-start; gap: 2px; padding: 16px; border: 0; border-radius: 20px; background: #fff; text-align: left; box-shadow: var(--sombra-cartao); }
+.meu-perfil a.kpi:hover { background: #fff; box-shadow: 0 10px 26px rgba(20, 51, 31, .12); }
+.meu-perfil .kpi-ic { width: 38px; height: 38px; margin-bottom: 8px; border-radius: 12px; background: var(--limao); color: var(--tinta); display: flex; align-items: center; justify-content: center; }
+.meu-perfil .kpi b { margin-top: 0; font-size: 28px; }
+.meu-perfil .kpi i { font-weight: 600; font-size: 13px; }
+
+/* a conta: cada item com o estado dele (ou a setinha) */
+.meu-perfil .links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 8px; }
+.meu-perfil .lk { padding: 12px; border: 0 !important; border-radius: 16px; }
+.meu-perfil .lk:hover { background: #F4F8EF; }
+.meu-perfil .ib { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, #F1FADF, #E1F3C8); }
+.meu-perfil .lk .tx b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meu-perfil .estado { flex: none; padding: 5px 10px; border-radius: var(--r-pill); font-weight: 800; font-size: 11.5px; white-space: nowrap; }
+.meu-perfil .estado.verde { background: #E6F4DD; color: #2E6A19; }
+.meu-perfil .estado.limao { background: var(--limao); color: var(--tinta); }
+.meu-perfil .estado.cinza { background: #F0F1EE; color: #6B726C; }
+.meu-perfil .seta-redonda { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #F2F4EF; color: #7B827C; display: flex; align-items: center; justify-content: center; }
+.meu-perfil .sair-conta { display: none; }
+
+/* avaliações: as estrelas no canto */
+.meu-perfil .aval-media { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; color: var(--tinta); }
+.meu-perfil .estrelas-vazias { display: inline-flex; gap: 2px; color: #CFD8C6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .meu-perfil .anel-cheio { animation: none; transition: none; }
+}
+html.sem-animacao .meu-perfil .anel-cheio { animation: none; transition: none; }
+
+@media (max-width: 1180px) {
+  .meu-perfil .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* celular */
+@media (max-width: 600px) {
+  .meu-perfil .hero.cracha { padding: 16px; }
+  .meu-perfil .cracha-l1 { gap: 14px; }
+  .meu-perfil .av { width: 92px; height: 92px; border-width: 4px; border-radius: 32px 32px 32px 10px; font-size: 28px; }
+  .meu-perfil .av img { border-radius: 28px 28px 28px 7px; }
+  .meu-perfil .avbtn { width: 32px; height: 32px; right: -5px; bottom: -5px; border-width: 3px; }
+  .meu-perfil .avbtn svg { width: 15px; height: 15px; }
+  .meu-perfil .hname { font-size: 22px; }
+  .meu-perfil .huser { font-size: 13px; }
+  .meu-perfil .hbio { display: block; margin-top: 12px; font-size: 14px; }
+  .meu-perfil .hbio-vazia { margin-top: 12px; }
+  .meu-perfil .cracha-acoes { flex-wrap: nowrap; margin-top: 12px; gap: 8px; }
+  .meu-perfil .edit, .meu-perfil .ver-perfil { flex: 1; min-height: 46px; padding: 0 12px; font-size: 14px; border-radius: 15px; }
+  .meu-perfil .completo { padding: 14px; gap: 14px; }
+  .meu-perfil .anel, .meu-perfil .anel > svg { width: 82px; height: 82px; }
+  .meu-perfil .anel-carinha { inset: 15px; }
+  .meu-perfil .anel-carinha .carinha-uai { width: 50px; height: 50px; }
+  .meu-perfil .completo-txt b { font-size: 16px; }
+  .meu-perfil .completo-txt > span { font-size: 13px; }
+  .meu-perfil .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; }
+  .meu-perfil .kpi { padding: 14px; gap: 2px; border-right: 0; }
+  .meu-perfil .kpi b { font-size: 26px; }
+  .meu-perfil .kpi svg { width: 20px; height: 20px; }
+  .meu-perfil .links { grid-template-columns: 1fr; padding: 6px; }
+  .meu-perfil .lk { min-height: 0; padding: 10px; gap: 12px; }
+  .meu-perfil .lk .ib { width: 42px; height: 42px; border-radius: 14px; }
+  .meu-perfil .lk .tx b { font-size: 15px; }
+  .meu-perfil .lk .tx i { display: block; margin-top: 1px; font-size: 12.5px; }
+  .meu-perfil .grp.cel { margin: 10px 8px -4px; font-size: 12.5px; letter-spacing: .08em; color: #6E7B66; }
+  .painel .colL > .sair-conta { order: 8; }
+  .meu-perfil .sair-conta.cel { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 1.5px solid #F1C9C3; border-radius: 16px; background: #FFF6F5; color: #B3261E; font-family: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; }
+}
