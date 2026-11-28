@@ -14,7 +14,7 @@ export async function escolherCidade(nome) {
 }
 
 /** Posição do menu logo abaixo do botão, sem sair da tela. */
-export function posicaoDoMenu(botao, largura = 328) {
+export function posicaoDoMenu(botao, largura = 344) {
   const caixa = botao.getBoundingClientRect()
   return { top: caixa.bottom + 8, left: Math.max(8, Math.min(caixa.left, window.innerWidth - largura - 8)) }
 }

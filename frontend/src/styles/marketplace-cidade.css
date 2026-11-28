@@ -1,62 +1,117 @@
-/* Menu de cidades do botão de localização */
-
-.cidade-menu { position: fixed; z-index: 70; width: 260px; max-width: calc(100vw - 16px); padding: 8px; border: 1px solid var(--linha); border-radius: 16px; background: var(--sup); box-shadow: 0 12px 32px rgba(20, 51, 31, .16); }
-.cidade-titulo { padding: 6px 10px 8px; font-weight: 700; font-size: 13px; letter-spacing: .02em; color: var(--texto-2); }
-.cidade-menu button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--tinta); font-family: inherit; font-weight: 600; font-size: 15.5px; text-align: left; }
-.cidade-menu button span { flex: 1; }
-.cidade-menu button:hover { background: var(--sup-3); }
-.cidade-menu button.on { background: var(--marca-suave); color: var(--marca); }
-
-/* Menu de localização (GPS, raio, cidade e bairro)
-   Só a lista de cidades rola, com uma barrinha fina; o resto do menu fica parado e nada rola para o lado.
-   --topo vem do componente (distância do menu até o alto da tela), para ele nunca passar do fim da tela. */
-.local-menu { width: 328px; max-height: min(680px, calc(100vh - var(--topo, 96px) - 12px)); max-height: min(680px, calc(100dvh - var(--topo, 96px) - 12px)); display: flex; flex-direction: column; gap: 18px; padding: 18px; overflow-x: hidden; overflow-y: auto; border: 0; border-radius: 20px; box-shadow: 0 18px 48px rgba(20, 51, 31, .16), 0 0 0 1px rgba(20, 51, 31, .06); scrollbar-width: thin; scrollbar-color: #D5DAD3 transparent; }
+/* A caixa da cidade (components/MenuCidade.jsx), no visual novo escolhido na prévia de 28/11: "Onde você está?",
+   o "Usar minha localização" escuro com o pino verde-limão, a distância num trilho com a bolha verde-limão que
+   desliza, o "Outro raio" já com o km, a cidade escolhida em verde-limão com o ✓ e o bairro numa lista nossa, com
+   busca e a "zona rural" numa etiqueta. Só as listas de cidades e de bairros rolam; nada rola para o lado.
+   --topo vem do componente (distância da caixa até o alto da tela), para ela nunca passar do fim da tela. */
+.cidade-menu { position: fixed; z-index: 70; }
+.local-menu {
+  width: 344px; max-width: calc(100vw - 16px);
+  max-height: min(720px, calc(100vh - var(--topo, 96px) - 12px)); max-height: min(720px, calc(100dvh - var(--topo, 96px) - 12px));
+  display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 18px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 26px; background: #fff; color: #16281C; font-family: inherit;
+  box-shadow: 0 24px 50px rgba(20, 51, 31, .18), 0 0 0 1px rgba(20, 51, 31, .05);
+  scrollbar-width: thin; scrollbar-color: #CFE5C1 transparent;
+  animation: cc-abrir .2s ease;
+}
 .local-menu, .local-menu * { box-sizing: border-box; }
+/* o texto escondido dos campos (vale mesmo na página inicial, que não carrega o estilo das outras telas) */
+.local-menu .oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .local-bloco { flex: none; min-width: 0; }
 .local-bloco:last-of-type { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.local-menu .cidade-titulo { margin: 0 0 10px; padding: 0; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3, #8C918B); }
 
-.cidade-menu .local-acao { justify-content: center; min-height: 46px; margin: 0; border-radius: 14px; font-size: 15px; }
-.cidade-menu .local-acao span { flex: none; }
-.cidade-menu .local-acao.destaque { background: var(--marca); color: #fff; box-shadow: 0 6px 16px rgba(62, 139, 34, .22); }
-.cidade-menu .local-acao.destaque:hover { background: var(--marca-escura); }
-.cidade-menu .local-acao.destaque:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
-.cidade-menu .local-acao.discreta { min-height: 38px; margin-top: 4px; color: var(--texto-2); font-weight: 500; font-size: 14px; }
-.cidade-menu .local-gps-acoes .local-acao:first-child { background: var(--marca-suave); color: var(--marca); }
-.local-status, .local-ajuda, .local-precisao { margin: 10px 2px 0; font-size: 13px; line-height: 1.45; color: var(--texto-2); }
-.local-status.ativa { color: var(--marca); font-weight: 600; }
+.cc-topo { display: flex; align-items: center; gap: 10px; }
+.cc-topo b { font-size: 18px; letter-spacing: -.01em; }
+.cc-topo-pino { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; }
+.local-menu .cidade-titulo { margin: 0 2px 8px; padding: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6E7B66; }
+.local-menu .cidade-titulo span { text-transform: none; letter-spacing: 0; font-weight: 600; color: #9AA09A; }
+
+/* perto de mim: o botão escuro com o pino verde-limão; ligado, fica verde-claro para atualizar */
+.cc-gps { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px 10px 10px; border: 0; border-radius: 18px; background: #16281C; color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); transition: transform .12s ease, box-shadow .2s ease; }
+.cc-gps:hover { box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }
+.cc-gps:active { transform: scale(.98); }
+.cc-gps:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.cc-gps-pino { flex: none; width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; }
+.cc-gps-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+.cc-gps-txt b { font-size: 15px; font-weight: 800; }
+.cc-gps-txt small { font-size: 12px; color: #C9D2C0; }
+.cc-gps.ligado { background: #EEF8E2; color: #16281C; box-shadow: none; }
+.cc-gps.ligado:hover { background: #E5F4D4; }
+.cc-gps.ligado .cc-gps-txt small { color: #4E6A22; }
+.cc-desligar { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 4px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: #6B726C; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.cc-desligar:hover { background: #F4F6F1; color: #16281C; }
+.local-status, .local-ajuda { margin: 10px 2px 0; font-size: 13px; line-height: 1.45; color: #5F675F; }
+.local-status.ativa { color: #3E8B22; font-weight: 600; }
 .local-status.negada, .local-status.indisponivel, .local-status.fora_da_area, .local-status.inseguro, .local-status.sem_suporte { color: #9A3412; }
 
-.local-raios { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; }
-.cidade-menu .local-raio { width: auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--linha); border-radius: 999px; background: var(--sup); font-size: 13.5px; font-weight: 600; transition: border-color .15s, background-color .15s; }
-.cidade-menu .local-raio:hover { border-color: #C9CFC7; background: var(--sup); }
-.cidade-menu .local-raio.on { border-color: var(--marca); background: var(--marca-suave); color: var(--marca); }
-.local-raio-livre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
-.local-raio-livre label { flex: 1 0 100%; font-size: 12.5px; color: var(--texto-2); }
-.local-raio-livre input, .local-busca, .local-bairro select { height: 42px; padding: 0 14px; border: 1px solid var(--linha); border-radius: 12px; background: var(--sup-2, #FAFAF8); font: inherit; font-size: 15px; color: var(--tinta); transition: border-color .15s, box-shadow .15s, background-color .15s; }
-.local-raio-livre input:focus, .local-busca:focus, .local-bairro select:focus { outline: 0; border-color: var(--marca); background: var(--sup); box-shadow: 0 0 0 3px rgba(62, 139, 34, .14); }
-.local-raio-livre input { flex: 1; min-width: 0; appearance: textfield; -moz-appearance: textfield; }
-/* sem as setinhas do campo de número */
-.local-raio-livre input::-webkit-outer-spin-button, .local-raio-livre input::-webkit-inner-spin-button { appearance: none; margin: 0; }
-.cidade-menu .local-raio-livre button { flex: none; width: auto; min-height: 42px; padding: 0 18px; border-radius: 12px; background: var(--marca-suave); color: var(--marca); font-size: 14.5px; }
-.cidade-menu .local-raio-livre button:hover { background: #E2EFDB; }
+/* distância: o trilho com a bolha verde-limão, que desliza até o raio escolhido (some num raio fora da lista) */
+.cc-raios { --i: 0; position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 16px; background: #F1F4EC; }
+.cc-raios button { position: relative; z-index: 1; flex: 1; min-width: 0; height: 38px; padding: 0; border: 0; border-radius: 12px; background: none; color: #5F675F; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: color .25s ease; }
+.cc-raios button:hover, .cc-raios button.on { color: #16281C; }
+.cc-raios-bolha { position: absolute; z-index: 0; left: 4px; top: 4px; width: calc((100% - 52px) / 7); height: 38px; border-radius: 12px; background: #C6FE32; box-shadow: 0 4px 10px rgba(150, 200, 20, .4); transform: translateX(calc(var(--i) * (100% + 2px))); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease; pointer-events: none; }
+.cc-raios.outro .cc-raios-bolha { opacity: 0; }
+.cc-km { flex: none; width: 30px; text-align: center; font-size: 12.5px; font-weight: 700; color: #8C918B; }
 
-.local-busca { flex: none; width: 100%; margin: 0 0 8px; }
-.local-busca::-webkit-search-cancel-button { appearance: none; }
-.local-cidades { flex: 1 1 auto; min-height: 132px; max-height: 232px; margin-right: -8px; padding-right: 4px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #D5DAD3 transparent; }
-.cidade-menu .local-cidades button { min-height: 42px; padding: 0 10px; border-radius: 12px; font-size: 14.5px; font-weight: 500; }
-.cidade-menu .local-cidades button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cidade-menu .local-cidades button.on { font-weight: 700; }
-.local-bairro { flex: none; display: grid; gap: 6px; margin: 12px 0 0; font-size: 12.5px; color: var(--texto-2); }
-.local-bairro select { width: 100%; }
+/* outro raio: o campo já com o "km" e o Usar escuro */
+.cc-outro { display: flex; gap: 8px; margin-top: 8px; }
+.cc-outro-campo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 14px; background: #F4F6F1; color: #6E7B66; font-size: 13px; font-weight: 700; cursor: text; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.cc-outro-campo:focus-within { border-color: #A8D86A; background: #fff; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
+.cc-outro-campo input { flex: 1; width: 40px; min-width: 0; border: 0; background: none; color: #16281C; font: inherit; font-size: 15px; font-weight: 600; text-align: right; outline: none; appearance: textfield; -moz-appearance: textfield; }
+.cc-outro-campo input::-webkit-outer-spin-button, .cc-outro-campo input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.cc-outro-campo input::placeholder { color: #9AA09A; font-weight: 500; }
+.cc-outro-campo em { font-style: normal; color: #8C918B; }
+.cc-usar { flex: none; height: 44px; padding: 0 18px; border: 0; border-radius: 14px; background: #16281C; color: #C6FE32; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: box-shadow .2s ease; }
+.cc-usar:hover { box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+
+/* busca de cidade e de bairro */
+.cc-busca { flex: none; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 14px; background: #F4F6F1; color: #3E8B22; cursor: text; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.cc-busca:focus-within { border-color: #A8D86A; background: #fff; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
+.cc-busca svg { flex: none; }
+.cc-busca input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: #16281C; font: inherit; font-size: 15px; outline: none; }
+.cc-busca input::placeholder { color: #9AA09A; }
+.cc-busca input::-webkit-search-cancel-button { appearance: none; }
+.cc-busca.pequena { height: 40px; margin-bottom: 6px; }
+
+/* as listas de cidades e de bairros: a escolhida em verde-limão com o ✓ */
+.cc-cidades, .cc-bairros { position: relative; display: flex; flex-direction: column; gap: 2px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #CFE5C1 transparent; }
+.cc-cidades { flex: 1 1 auto; min-height: 132px; max-height: 214px; margin: 6px -6px 0 0; padding-right: 4px; }
+.cc-bairros { max-height: 230px; }
+.cc-cidades button, .cc-bairros button { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: #16281C; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color .15s ease; }
+.cc-cidades button:hover, .cc-bairros button:hover { background: #F4F8EF; }
+.cc-cidades button.on, .cc-bairros button.on { background: #C6FE32; font-weight: 800; }
+.cc-cidade-pino { flex: none; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #F1F4EC; color: #3E8B22; }
+.cc-cidades button.on .cc-cidade-pino { background: rgba(22, 40, 28, .12); color: #16281C; }
+.cc-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-nome small { font-size: 12px; font-weight: 600; color: #4E6A22; }
+.cc-marcado { flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #16281C; color: #C6FE32; }
+.cc-etiqueta { flex: none; padding: 3px 8px; border-radius: 999px; background: #F0F1EE; color: #6B726C; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.cc-bairros button.on .cc-etiqueta { background: rgba(255, 255, 255, .65); color: #34452A; }
+
+/* o bairro: um botão que abre a nossa lista */
+.cc-bairro { flex: none; margin-top: 14px; }
+.cc-bairro-botao { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 14px; border: 1.5px solid #DCE8D2; border-radius: 14px; background: #fff; color: #16281C; font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
+.cc-bairro-botao:hover { border-color: #A8D86A; }
+.cc-bairro-botao svg { flex: none; color: #6F776F; transition: transform .3s ease; }
+.cc-bairro-valor { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-bairro.aberto .cc-bairro-botao { border-color: #A8D86A; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
+.cc-bairro.aberto .cc-bairro-botao svg { transform: rotate(180deg); }
+.cc-bairro-lista { margin-top: 8px; padding: 8px; border-radius: 18px; background: #fff; box-shadow: 0 14px 30px rgba(20, 51, 31, .16), 0 0 0 1px rgba(20, 51, 31, .06); animation: cc-abrir .2s ease; }
+
+/* foco pelo teclado: o anel verde; nos campos, o anel fica na caixinha em volta */
+.local-menu button:focus-visible { outline: 2px solid #3E8B22; outline-offset: 2px; }
+.cc-busca input:focus-visible, .cc-outro-campo input:focus-visible { outline: 0; }
 
 /* barrinha de rolagem fina e arredondada (Chrome, Edge e Safari; o Firefox usa o scrollbar-width acima) */
-.local-menu::-webkit-scrollbar, .local-cidades::-webkit-scrollbar { width: 6px; height: 0; }
-.local-menu::-webkit-scrollbar-track, .local-cidades::-webkit-scrollbar-track { background: transparent; }
-.local-menu::-webkit-scrollbar-thumb, .local-cidades::-webkit-scrollbar-thumb { border-radius: 999px; background: #D5DAD3; }
-.local-menu::-webkit-scrollbar-thumb:hover, .local-cidades::-webkit-scrollbar-thumb:hover { background: #B9C0B7; }
-.local-menu::-webkit-scrollbar-button, .local-cidades::-webkit-scrollbar-button { display: none; }
+.local-menu::-webkit-scrollbar, .cc-cidades::-webkit-scrollbar, .cc-bairros::-webkit-scrollbar { width: 6px; height: 0; }
+.local-menu::-webkit-scrollbar-track, .cc-cidades::-webkit-scrollbar-track, .cc-bairros::-webkit-scrollbar-track { background: transparent; }
+.local-menu::-webkit-scrollbar-thumb, .cc-cidades::-webkit-scrollbar-thumb, .cc-bairros::-webkit-scrollbar-thumb { border-radius: 999px; background: #CFE5C1; }
+.local-menu::-webkit-scrollbar-button, .cc-cidades::-webkit-scrollbar-button, .cc-bairros::-webkit-scrollbar-button { display: none; }
 
+@keyframes cc-abrir { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .local-menu, .cc-bairro-lista { animation: none; }
+  .cc-raios-bolha, .cc-bairro-botao svg, .cc-gps { transition: none; }
+}
 @media (max-width: 380px) {
   .local-menu { width: calc(100vw - 16px); padding: 14px; }
 }

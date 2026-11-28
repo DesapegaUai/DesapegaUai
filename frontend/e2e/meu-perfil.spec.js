@@ -27,6 +27,28 @@ test('o crachá mostra os selos e leva para editar e para o perfil público; o a
   expect(erros).toEqual([])
 })
 
+test('"Ver meu perfil" mostra o perfil do jeito que os visitantes veem, com o caminho de volta', async ({ page }) => {
+  const erros = vigiarErros(page)
+  await entrarComo(page, 1)
+  await page.goto('/perfil')
+  await page.locator('.cracha').getByRole('link', { name: 'Ver meu perfil' }).click()
+  // fica no perfil público (antes voltava sozinho para "Meu perfil")
+  await expect(page).toHaveURL(/\/usuario\/1$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Diego Martins/)
+  await expect(page.getByRole('note')).toContainText('É assim que as outras pessoas veem o seu perfil')
+  await expect(page.getByRole('region', { name: 'Avaliações recebidas' })).toBeVisible()
+  await page.getByRole('link', { name: 'Voltar para o meu perfil' }).click()
+  await expect(page).toHaveURL(/\/perfil$/)
+  expect(erros).toEqual([])
+})
+
+test('quem visita o perfil de outra pessoa não vê o aviso de "como os visitantes veem"', async ({ page }) => {
+  await entrarComo(page, 2)
+  await page.goto('/usuario/1')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Diego Martins/)
+  await expect(page.getByText('É assim que as outras pessoas veem o seu perfil')).toHaveCount(0)
+})
+
 test('no celular: o que falta vira atalho, o selo UFV explica como ganhar e o Sair fica no fim', async ({ browser }) => {
   const contexto = await browser.newContext({ ...devices['Pixel 7'] })
   const page = await contexto.newPage()
