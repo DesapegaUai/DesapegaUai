@@ -19,6 +19,7 @@ import ProsaNova from '../components/ProsaNova.jsx';
 import { Brilhos, CarinhaUai } from '../components/CarinhaUai.jsx';
 import { dicaDaVez } from '../services/dicaDaVez.js';
 import { quandoSai } from '../services/programadas.js';
+import { buscarPorNome } from '../services/buscaTolerante.js';
 import { lerArquivadas, salvarArquivadas, posicaoDoMenu } from '../services/conversas.js';
 import { carregarMinhasAvaliacoes, daConversa, useAvaliacoes } from '../services/avaliacoes.js';
 import { formatarPreco } from '../services/formatar.js';
@@ -517,11 +518,14 @@ export default function Conversas() {
   }, [qtdProgramadas]);
 
   const visiveis = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
     const teste = FILTROS.find((f) => f.id === filtro).teste;
     const soArquivadas = filtro === 'arquivadas';
-    const filtradas = conversas.filter((c) => arquivadas.has(c.id) === soArquivadas && teste(c)
-      && (!termo || c.nome.toLowerCase().includes(termo) || c.anuncio.titulo.toLowerCase().includes(termo)));
+    // a busca não liga para acento e perdoa erro de digitação: "sofa" acha "Sofá" e "larisa" acha "Larissa"
+    const filtradas = buscarPorNome(
+      conversas.filter((c) => arquivadas.has(c.id) === soArquivadas && teste(c)),
+      busca,
+      (c) => [c.nome, c.anuncio.titulo],
+    );
     // as fixadas no topo (a última fixada primeiro); as outras na ordem da última mensagem
     const quando = (c) => (c.fixada_em ? new Date(c.fixada_em).getTime() : 0);
     return [...filtradas.filter((c) => c.fixada).sort((a, b) => quando(b) - quando(a)), ...filtradas.filter((c) => !c.fixada)];

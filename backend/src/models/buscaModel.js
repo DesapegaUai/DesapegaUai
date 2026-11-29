@@ -1,5 +1,6 @@
 import { db } from '../config/db.js'
 import { listarAnunciosPorDistancia } from '../repositories/localizacaoRepository.js'
+import { comBuscaTolerante } from '../services/buscaToleranteService.js'
 import { erroHttp } from '../utils/erroHttp.js'
 
 // distância calculada no MySQL a partir do ponto público de cada anúncio (localizacao_anuncio),
@@ -23,7 +24,7 @@ export async function listarAnunciosAtivos(usuarioId, filtros) {
   const { total, itens } = await listarAnunciosPorDistancia({
     origem,
     raioKm: filtros.distanciaMax === null ? null : Math.max(filtros.distanciaMax, 0.001),
-    filtros: {
+    filtros: await comBuscaTolerante({
       busca: filtros.busca,
       categoriaId: filtros.categoriaId,
       subcategorias: filtros.subcategorias,
@@ -31,7 +32,7 @@ export async function listarAnunciosAtivos(usuarioId, filtros) {
       condicoes: filtros.condicoes,
       precoMin: filtros.precoMin,
       precoMax: filtros.precoMax,
-    },
+    }),
     ordenar: filtros.ordenar,
     pagina: filtros.pagina,
     porPagina: filtros.porPagina,

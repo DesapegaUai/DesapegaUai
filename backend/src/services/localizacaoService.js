@@ -17,6 +17,7 @@ import {
 } from '../utils/regrasLocalizacao.js'
 import { lerId, lerOpcao, lerTexto } from '../utils/validacao.js'
 import * as v from '../validations/localizacaoValidation.js'
+import { comBuscaTolerante } from './buscaToleranteService.js'
 
 function erro(status, mensagem, codigo, campos = null) {
   const e = erroHttp(status, mensagem)
@@ -294,7 +295,7 @@ export async function raioDaBusca(query, usuarioId) {
 export async function buscarProximos(query, usuarioId) {
   const origem = await resolverOrigem(query, usuarioId)
   const raioKm = await raioDaBusca(query, usuarioId)
-  const filtros = lerFiltros(query)
+  const filtros = await comBuscaTolerante(lerFiltros(query))
   const ordenar = lerOpcao(query.ordenar, 'ordenar', repo.ORDENACOES, { obrigatorio: false }) ?? 'proximos'
   const { pagina, porPagina } = v.lerPaginacao(query)
 
@@ -327,6 +328,8 @@ export async function buscarProximos(query, usuarioId) {
     total_paginas: Math.ceil(total / porPagina),
     mensagem,
     ampliar,
+    // a busca perdoa erro de digitação: quando trocou alguma palavra, diz qual texto valeu
+    busca_corrigida: filtros.buscaCorrigida ?? null,
     distancia: 'em linha reta',
     itens: itens.map(({ distancia_m, ...item }) => ({ ...item, distancia_km: metrosParaKm(distancia_m) })),
   }
@@ -337,7 +340,7 @@ export async function marcadoresDoMapa(query) {
   const caixa = v.lerCaixa(query.bbox)
   if (!caixa) throw erro(400, 'Envie bbox=lng_min,lat_min,lng_max,lat_max (a área visível do mapa).', 'DADOS_INVALIDOS', ['bbox'])
   const limite = Math.min(v.lerIdOpcional(query.limite, 'limite') ?? 300, 500)
-  const { total, linhas } = await repo.listarMarcadores({ caixa, filtros: lerFiltros(query), limite })
+  const { total, linhas } = await repo.listarMarcadores({ caixa, filtros: await comBuscaTolerante(lerFiltros(query)), limite })
   return {
     total,
     exibidos: linhas.length,

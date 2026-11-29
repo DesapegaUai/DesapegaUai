@@ -7,6 +7,7 @@ import { listarAnunciosPorDistancia, listarAnunciosPorIds } from '../repositorie
 import { erroHttp } from '../utils/erroHttp.js'
 import { metrosParaKm } from '../utils/regrasLocalizacao.js'
 import { avaliarGrupo, descobrirTipo, separarParecidos } from './assistenteDeCompras.js'
+import { comBuscaTolerante } from './buscaToleranteService.js'
 import { lerFiltros, raioDaBusca, resolverOrigem } from './localizacaoService.js'
 
 const MAXIMO_NA_BUSCA = 40 // anúncios mais perto que a IA olha para achar os parecidos
@@ -78,14 +79,14 @@ export async function anunciosPerto({ origem, raioKm }, usuarioId, filtros, porP
 
 /** Os parecidos da busca, comparados (só quando há pelo menos 2). Mesmos filtros e mesmo raio da busca. */
 export async function compararBusca(query, usuarioId) {
-  const filtros = lerFiltros(query)
-  if (!filtros.busca) return vazio()
+  const filtros = await comBuscaTolerante(lerFiltros(query))
+  if (!filtros.buscaTexto) return vazio()
   const itens = await anunciosPerto(await referenciaDaBusca(query, usuarioId), usuarioId, filtros, MAXIMO_NA_BUSCA)
   if (itens.length < 2) return vazio()
 
   const detalhes = await comparacaoModel.detalhesPublicos(itens.map((card) => card.id))
   const cards = new Map(itens.map((card) => [card.id, card]))
-  const { tipo, parecidos, fora } = separarParecidos(filtros.busca, itens.map((card) => paraAIA(card, detalhes.get(card.id))))
+  const { tipo, parecidos, fora } = separarParecidos(filtros.buscaTexto, itens.map((card) => paraAIA(card, detalhes.get(card.id))))
   if (parecidos.length < 2) return vazio(tipo, parecidos.length, fora)
 
   const { precos, anuncios } = avaliarGrupo(parecidos)

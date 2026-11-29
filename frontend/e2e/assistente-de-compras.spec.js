@@ -91,6 +91,18 @@ test.describe('Comparação inteligente na busca', () => {
   })
 })
 
+test.describe('Busca que perdoa erro de digitação', () => {
+  test('"bicicleta zorbix" com uma letra errada acha os anúncios e a tela diz qual texto valeu', async ({ page }) => {
+    const erros = vigiarErros(page)
+    await page.goto('/busca?q=bicicreta%20zorbix')
+    await expect(page.locator('.bus-corrigida')).toHaveText('Mostrando resultados para “bicicleta zorbix”.')
+    await expect(page.locator('.bus-grade .card').first()).toContainText('Zorbix')
+    // a comparação da IA aparece igual, com o texto corrigido
+    await expect(page.getByRole('region', { name: 'Comparação inteligente' })).toBeVisible()
+    expect(erros).toEqual([])
+  })
+})
+
 test.describe('Lista de compras', () => {
   test('a IA entende o pedido, mostra o que combina, avisa na hora quando aparece um novo; Comprei, tirar e desfazer', async ({ page }) => {
     const erros = vigiarErros(page)

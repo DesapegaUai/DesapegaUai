@@ -137,6 +137,13 @@ function montarFiltros(f) {
     sql.push("(a.titulo LIKE ? ESCAPE '!' OR a.descricao LIKE ? ESCAPE '!')")
     valores.push(termo, termo)
   }
+  // busca tolerante (services/buscaToleranteService.js): a frase não aparece em nenhum anúncio, então vale
+  // cada palavra, em qualquer ordem e já corrigida ("geladera" virou "geladeira")
+  for (const palavra of f.buscaPalavras ?? []) {
+    const termo = `%${escaparLike(palavra)}%`
+    sql.push("(a.titulo LIKE ? ESCAPE '!' OR a.descricao LIKE ? ESCAPE '!')")
+    valores.push(termo, termo)
+  }
   // lista de compras: qualquer um dos termos do tipo ("celular", "iphone", "galaxy"...)
   if (f.buscaQualquer?.length) {
     sql.push(`(${f.buscaQualquer.map(() => "a.titulo LIKE ? ESCAPE '!' OR a.descricao LIKE ? ESCAPE '!'").join(' OR ')})`)

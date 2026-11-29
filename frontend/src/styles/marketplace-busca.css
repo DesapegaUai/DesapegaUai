@@ -38,3 +38,7 @@
 .bus-vazio { border: 0; border-radius: 26px; background: var(--sup); box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
 .bus-vazio a:not(.ampliar-raio) { border: 0; background: #F1F4EC; font-weight: 700; }
 .bus-vazio a:not(.ampliar-raio):hover { background: #C6FE32; color: #16281C; }
+
+/* a busca corrigiu uma palavra ("geladera" virou "geladeira"): o aviso de qual texto valeu */
+.bus-corrigida { margin: 0 0 var(--e4); padding: 10px 14px; border-radius: 14px; background: #F6F8F3; font-size: 15px; color: var(--texto-2); }
+.bus-corrigida b { color: var(--tinta); }

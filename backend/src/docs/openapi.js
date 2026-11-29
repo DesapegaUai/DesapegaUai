@@ -137,6 +137,7 @@ export const especificacao = {
           ordenar: { type: 'string' }, pagina: { type: 'integer' }, por_pagina: { type: 'integer' },
           total: { type: 'integer' }, total_paginas: { type: 'integer' },
           mensagem: { type: 'string', nullable: true, description: 'quando não há anúncios no raio' },
+          busca_corrigida: { type: 'string', nullable: true, description: 'a busca perdoa erro de digitação: quando alguma palavra foi trocada pela mais parecida que existe nos anúncios, o texto que valeu ("geladeira zorbax" para quem escreveu "geladera zorbax"); senão, null' },
           ampliar: { type: 'object', nullable: true, description: 'menor raio maior que tem anúncios: { raio_km, total }' },
           itens: { type: 'array', items: ref('CardComDistancia') },
         },
