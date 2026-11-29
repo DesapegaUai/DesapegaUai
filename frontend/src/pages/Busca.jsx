@@ -16,6 +16,7 @@ import { ORDENACOES, POR_PAGINA } from '../services/anuncios.js'
 import { CATEGORIAS, caminhoCategoria } from '../services/categorias.js'
 import { definirRaio } from '../services/localizacao.js'
 import '../styles/marketplace-busca.css'
+import '../styles/carinha-uai.css'
 
 /** Busca por palavra-chave perto da sua referência, dentro do raio (a API filtra e ordena). */
 export default function Busca() {
@@ -56,7 +57,8 @@ export default function Busca() {
       </nav>
 
       <div className="bus-cabeca">
-        <div className="titulo-pagina">
+        <div className="titulo-pagina cracha">
+          <span className="cracha-ic" aria-hidden="true"><Icone nome="busca" tamanho={30} cor="currentColor" espessura={1.8} /></span>
           <h1 className="t-titulo-1">{termo ? <>Resultados para “{termo}”</> : 'Anúncios perto de você'}</h1>
           <Link className="titulo-acao" to={`/mapa${termo ? `?q=${encodeURIComponent(termo)}` : ''}`}><Icone nome="local" tamanho={17} cor="currentColor" espessura={1.8} />Ver no mapa</Link>
         </div>
@@ -83,7 +85,7 @@ export default function Busca() {
         </div>
       ) : (
         <div className="bus-vazio">
-          <Icone nome="busca" tamanho={42} cor="#4CA02B" />
+          <span className="vazio-balao" aria-hidden="true"><Icone nome="busca" tamanho={32} cor="#16281C" espessura={1.9} /></span>
           <h2>{dados.mensagem ?? 'Nenhum anúncio encontrado'}</h2>
           {dados.ampliar && <button type="button" className="ampliar-raio" onClick={() => definirRaio(dados.ampliar.raio_km)}>Ampliar para {dados.ampliar.raio_km} km</button>}
           <p>{termo ? 'Confira a escrita ou explore as categorias.' : 'Explore as categorias.'}</p>

@@ -74,7 +74,7 @@ export default function CabecalhoMarketplace() {
         </button>
 
         <Link to="/" className="cab-logo-link" aria-label="DesapegaUai — página inicial">
-          <LogoDesapega className="cab-logo" />
+          <LogoDesapega className="cab-logo" entrada />
         </Link>
 
         {/* computador: a busca, a cidade e o Buscar numa cápsula só (no celular a cápsula não existe) */}

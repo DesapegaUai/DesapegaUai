@@ -275,3 +275,57 @@
 @media (max-width: 760px) {
   .lc-hero { padding: 20px 16px; }
 }
+
+/* ---------------------------------------------------------------- a comparação da IA no visual novo
+   (prévia de 28/11, opção A "Crachá verde-limão"): a faixa de cima em crachá com a carinha no quadradinho
+   escuro, o menor preço em destaque escuro, o preço na etiqueta, a fita escura e os botões escuros com a
+   bolinha verde-limão. Vale para o quadro no topo da busca e para a página Comparar. */
+.cmp-btn { background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); font-weight: 800; }
+.cmp-btn::after { display: none; }
+.cmp-btn:hover { box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }
+.cmp-btn-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #C6FE32; }
+.cmp-pe .cmp-btn { gap: 10px; padding: 0 8px 0 20px; }
+.cmp-acoes .cmp-btn { gap: 10px; padding: 0 20px 0 8px; }
+.cmp-btn-contorno { border-color: #DCE8D2; }
+.cmp-btn-contorno:hover { border-color: #A8D86A; background: #F4F8EF; color: #16281C; }
+.cmp-fita { background: #16281C; color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+.cmp-faixa-mini.abaixo, .card-faixa.abaixo { background: #EAFBB9; color: #16281C; }
+
+.cmp-painel { border-radius: 28px; box-shadow: 0 0 0 1px #E4EADF, 0 14px 34px rgba(20, 51, 31, .08); }
+.cmp-cab { background: var(--cracha); }
+.cmp-cab .ia-bloco.ia-uai { background: #16281C; color: #C6FE32; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
+.cmp-cab p { color: #2D4A22; }
+.cmp-stat { background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cmp-stat.menor { background: #16281C; }
+.cmp-stat.menor dt { color: #fff; }
+.cmp-stat.menor dd { color: #C6FE32; }
+.cmp-linha { border-radius: 20px; box-shadow: inset 0 0 0 1px #E4EADF; }
+.cmp-linha.melhor { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #C6FE32, 0 8px 20px rgba(150, 200, 20, .22); }
+.cmp-linha.melhor .cmp-posicao { background: #16281C; color: #C6FE32; }
+.cmp-linha-preco b.preco-tag { height: 28px; padding: 0 11px 0 18px; font-size: 15.5px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
+.cmp-linha-preco b.preco-tag::before { left: 8px; width: 5px; height: 5px; margin-top: -2.5px; }
+
+/* a página Comparar: a coluna do melhor em verde-limão */
+.titulo-pagina:has(+ .cmp-sub) .titulo-selo { background: #16281C; color: #C6FE32; }
+.cmp-celula.cmp-topo { border-radius: 26px 26px 0 0; }
+.cmp-celula.cmp-fim { border-radius: 0 0 26px 26px; }
+.cmp-celula.cmp-vence { background: #FBFEF2; box-shadow: inset 2px 0 0 #C6FE32, inset -2px 0 0 #C6FE32, inset 0 -1px 0 #EAF5CC; }
+.cmp-celula.cmp-topo.cmp-vence { box-shadow: inset 2px 0 0 #C6FE32, inset -2px 0 0 #C6FE32, inset 0 2px 0 #C6FE32; }
+.cmp-celula.cmp-fim.cmp-vence { box-shadow: inset 2px 0 0 #C6FE32, inset -2px 0 0 #C6FE32, inset 0 -2px 0 #C6FE32, 0 18px 30px rgba(150, 200, 20, .2); }
+.cmp-foto { border-radius: 18px; }
+.cmp-preco .preco-tag { height: 36px; padding: 0 14px 0 24px; font-size: 20px; clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 50%); }
+.cmp-preco .preco-tag::before { left: 10px; width: 7px; height: 7px; margin-top: -3.5px; }
+.cmp-vence .cmp-motivo { background: #F1FBD3; color: #16281C; }
+.cmp-distancia { color: #16281C; }
+
+/* celular: as duas abas dos Favoritos dividem a largura da tela (o número da segunda ficava cortado na beirada) */
+@media (max-width: 600px) {
+  .fav-abas { width: 100%; }
+  .fav-abas .chip { flex: 1 1 0; min-width: 0; justify-content: center; gap: 6px; padding: 0 8px; }
+  .fav-abas .chip > span:not(.lc-contagem) { overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+  .fav-abas .chip .lc-contagem { flex: none; }
+}
+/* nos celulares mais estreitos, sai o ícone para o nome caber */
+@media (max-width: 400px) {
+  .fav-abas .chip > svg { display: none; }
+}

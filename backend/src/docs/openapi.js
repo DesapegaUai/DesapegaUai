@@ -121,7 +121,7 @@ export const especificacao = {
         properties: {
           id: { type: 'integer' }, titulo: { type: 'string' }, preco: { type: 'number' }, condicao: { type: 'string', nullable: true },
           status: { type: 'string', enum: ['ativo', 'reservado'], description: 'reservado continua na busca' },
-          transporte: { type: 'string', nullable: true, enum: ['mochila', 'carro', 'carreto'], description: 'como levar: cabe na mochila, em carro de aplicativo ou precisa de carreto' },
+          transporte: { type: 'string', nullable: true, example: 'mochila,carro', description: 'como levar, uma ou mais opções separadas por vírgula: mochila (cabe na mochila), carro (cabe em carro de aplicativo), carreto (precisa de carreto)' },
           bairro: { type: 'string' }, cidade: { type: 'string' }, uf: { type: 'string' },
           foto_capa: { type: 'object', nullable: true }, favoritado: { type: 'boolean' },
           distancia_km: { type: 'number', description: 'em linha reta, 100 m de resolução' },
@@ -297,7 +297,7 @@ export const especificacao = {
     '/api/cidades/{id}/ruas': { get: { tags: ['Locais'], summary: 'Ruas da cidade com CEP (autocompletar)', parameters: [caminho('id', 'Id da cidade'), query('busca', { type: 'string' }, 'Parte do nome'), query('bairro_id', { type: 'integer' }, ''), query('limite', { type: 'integer', maximum: 50 }, '')], responses: { 200: ok('Ruas', { type: 'array', items: { type: 'object' } }), 404: E404 } } },
     '/api/anuncios': {
       get: { tags: ['Anúncios'], summary: 'Busca (com distância a partir da cidade ou das coordenadas)', parameters: [query('cidade_id', { type: 'integer' }, 'Padrão 1 (Viçosa)'), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, ''), query('distancia_max', { type: 'number' }, 'km'), query('ordenar', { type: 'string', enum: ['recentes', 'menor_preco', 'maior_preco', 'proximos'] }, ''), ...filtrosDaBusca], responses: { 200: ok('Página de anúncios', { type: 'object' }) } },
-      post: { tags: ['Anúncios'], summary: 'Publicar (multipart, fotos no campo fotos). Aceita transporte (mochila, carro ou carreto) e latitude, longitude, origem_localizacao, rua, cep e precisao_m', security: login, responses: { 201: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401, 422: E422 } },
+      post: { tags: ['Anúncios'], summary: 'Publicar (multipart, fotos no campo fotos). Aceita forma_entrega (retirada, combinar) e transporte (mochila, carro, carreto) com uma ou mais opções separadas por vírgula, e latitude, longitude, origem_localizacao, rua, cep e precisao_m', security: login, responses: { 201: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401, 422: E422 } },
     },
     '/api/anuncios/{id}': {
       get: { tags: ['Anúncios'], summary: 'Detalhe (com localizacao_anuncio aproximada; exata só para o dono). O vendedor vem com vinculo_academico (verdadeiro ou falso), sem e-mail. historico_preco traz cada mudança de preço ({ preco, em }) e baixou ({ de, para, diferenca, em }) aparece por 30 dias depois de uma queda. Rascunho e anúncio em análise (denunciado) só existem para o dono', parameters: [caminho('id', 'Id')], responses: { 200: ok('Anúncio', { type: 'object' }), 404: E404 } },

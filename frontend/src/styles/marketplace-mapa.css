@@ -31,3 +31,14 @@
 }
 .mapa-pagina .titulo-pagina select:hover { border-color: #C9CFC7; }
 .mapa-pagina .titulo-pagina select:focus { outline: 0; border-color: var(--marca, #3E8B22); box-shadow: 0 0 0 3px rgba(62, 139, 34, .14); }
+
+/* O mapa no visual novo (prévia de 28/11, opção A): o título em crachá, os cantos redondos, o preço num
+   balãozinho escuro com o número verde-limão (lê melhor em cima do mapa) e o aviso com o escudo na bolinha */
+.mapa { border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.mapa-preco span { padding: 5px 11px; background: #16281C; color: #C6FE32; font-weight: 800; box-shadow: 0 4px 10px rgba(22, 40, 28, .35); }
+.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background-color: rgba(198, 254, 50, .5); }
+.marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div { background-color: #16281C; color: #C6FE32; font-weight: 800; }
+.mapa-aviso { align-items: center; border-radius: 18px; background: #F6F8F3; }
+.mapa-aviso-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #C6FE32; }
+.mapa-pagina .titulo-pagina select { border-color: transparent; font-weight: 700; }
+.mapa-pagina .titulo-pagina select:focus { border-color: #16281C; box-shadow: 0 0 0 3px rgba(22, 40, 28, .14); }

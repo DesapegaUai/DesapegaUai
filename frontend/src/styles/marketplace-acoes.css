@@ -50,3 +50,7 @@
 .ajustar-foto-zoom button:hover { background: var(--sup-3); }
 .acoes-btn.ajustar-foto-usar { border-color: var(--marca); background: var(--marca); color: #fff; }
 .acoes-btn.ajustar-foto-usar:disabled { opacity: .6; cursor: wait; }
+
+/* o botão dos três pontinhos vira bolinha (visual novo, prévia de 28/11) */
+.acoes-abrir { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #F1F4EC; }
+.acoes-abrir:hover { background: #E7EEE0; }

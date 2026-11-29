@@ -1,29 +1,5 @@
-/* O logo do topo (components/LogoDesapega.jsx), escolhido na prévia de 28/11 (opção C): o pingo do "i" pula a cada
-   2,5 segundos e cai de novo no "i", achatando um pouquinho, como a carinha das Mensagens. Os brilhos piscam
-   quando ele cai. Quem pediu menos movimento vê o logo parado. */
+/* O logo do topo (components/LogoDesapega.jsx), escolhido na prévia de 28/11 (opção B): na primeira página da
+   visita a bolinha pula pelo letreiro e pousa no "i"; depois, o pingo dá um pulinho de tempos em tempos.
+   O movimento é desenhado pelo componente (as contas estão em components/logoMovimento.js); aqui fica só o
+   que deixa a bolinha aparecer fora da caixa do logo enquanto cai e pula. */
 .logo-desapega { display: block; overflow: visible; }
-.logo-desapega .logo-pingo,
-.logo-desapega .logo-brilhos { transform-box: fill-box; }
-.logo-desapega .logo-pingo { transform-origin: 50% 100%; animation: logo-pingo 2.5s ease-in-out infinite; }
-.logo-desapega .logo-brilhos { transform-origin: 0% 100%; animation: logo-brilhos 2.5s ease-in-out infinite; }
-
-@keyframes logo-pingo {
-  0%, 52% { transform: translateY(0) scale(1, 1); }
-  58% { transform: translateY(-8%) scale(1.12, .88); }
-  70% { transform: translateY(-150%) scale(.94, 1.08); animation-timing-function: ease-in; }
-  80% { transform: translateY(0) scale(1.22, .78); }
-  86% { transform: translateY(-30%) scale(.97, 1.04); }
-  92% { transform: translateY(0) scale(1.06, .94); }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-@keyframes logo-brilhos {
-  0%, 78% { opacity: 1; transform: scale(1); }
-  84% { opacity: .45; transform: scale(.82); }
-  92%, 100% { opacity: 1; transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logo-desapega .logo-pingo, .logo-desapega .logo-brilhos { animation: none; }
-}
-html.sem-animacao .logo-desapega .logo-pingo,
-html.sem-animacao .logo-desapega .logo-brilhos { animation: none; }

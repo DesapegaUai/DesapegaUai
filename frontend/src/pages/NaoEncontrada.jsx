@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import LayoutMarketplace from '../components/LayoutMarketplace.jsx'
+import { CarinhaUai } from '../components/CarinhaUai.jsx'
 import Icone from '../components/IconeMarketplace.jsx'
 import '../styles/marketplace-detalhes.css'
 
@@ -10,11 +11,14 @@ export default function NaoEncontrada() {
 
   return (
     <LayoutMarketplace comFab={false}>
-      <div className="det-vazio">
-        <Icone nome="busca" tamanho={40} cor="#4CA02B" />
+      <div className="det-vazio nao-encontrada">
+        <span className="vazio-balao" aria-hidden="true"><CarinhaUai /></span>
         <h1>Página não encontrada</h1>
         <p>Esse endereço não existe ou mudou de lugar.</p>
-        <Link to="/">Voltar para o início</Link>
+        <Link className="botao-escuro nao-encontrada-voltar" to="/">
+          Voltar para o início
+          <span className="botao-escuro-bola" aria-hidden="true"><Icone nome="seta-direita" tamanho={17} cor="currentColor" espessura={2.4} /></span>
+        </Link>
       </div>
     </LayoutMarketplace>
   )

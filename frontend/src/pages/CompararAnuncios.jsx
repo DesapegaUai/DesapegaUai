@@ -15,6 +15,7 @@ import { abrirConversa, compararAnuncios } from '../services/mercadoApi.js'
 import { useSessao } from '../services/sessao.js'
 import '../styles/marketplace-busca.css'
 import '../styles/marketplace-comparador.css'
+import '../styles/etiqueta-preco.css'
 
 const MAXIMO = 4
 
@@ -137,13 +138,13 @@ export default function CompararAnuncios() {
             <div className="cmp-rotulo cmp-rotulo-topo" aria-hidden="true" />
             {anuncios.map((anuncio) => celula(anuncio, (
               <>
-                {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#fff" espessura={1.9} />Melhor custo-benefício</span>}
+                {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#C6FE32" espessura={1.9} />Melhor custo-benefício</span>}
                 <Link to={`/anuncio/${anuncio.id}`} className="cmp-foto" tabIndex={-1} aria-hidden="true">
                   {anuncio.foto ? <img src={anuncio.foto} alt="" loading="lazy" /> : <SemFoto categoria={anuncio.categoria} tamanho={56} />}
                 </Link>
                 <Link className="cmp-titulo" to={`/anuncio/${anuncio.id}`}>{anuncio.titulo}</Link>
                 <div className="cmp-preco">
-                  {formatarPreco(anuncio.preco)}
+                  <span className="preco-tag">{formatarPreco(anuncio.preco)}</span>
                   <span className={`card-faixa ${anuncio.faixa.tipo}`}>{textoDaFaixa(anuncio.faixa)}</span>
                 </div>
                 {anuncio.status === 'reservado' && <span className="cmp-tag" style={{ marginTop: 8 }}>Reservado</span>}
@@ -195,7 +196,7 @@ export default function CompararAnuncios() {
               <div className="cmp-acoes">
                 {usuario?.id !== anuncio.vendedor.id && (
                   <button type="button" className="cmp-btn" onClick={() => conversar(anuncio)}>
-                    <Icone nome="mensagens" tamanho={17} cor="#fff" espessura={2} />Conversar
+                    <span className="cmp-btn-bola" aria-hidden="true"><Icone nome="mensagens" tamanho={17} cor="#16281C" espessura={2} /></span>Conversar
                   </button>
                 )}
                 <Link className="cmp-btn-contorno" to={`/anuncio/${anuncio.id}`}>Ver anúncio</Link>

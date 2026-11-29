@@ -12,7 +12,7 @@ export default function Paginacao({ pagina, totalPaginas, onMudar }) {
     <nav className="paginacao" aria-label="Paginação">
       {pagina > 1 && (
         <button type="button" className="pag" aria-label="Página anterior" onClick={() => onMudar(pagina - 1)}>
-          <Icone nome="seta-esquerda" tamanho={19} cor="#3E8B22" />
+          <Icone nome="seta-esquerda" tamanho={19} cor="#16281C" />
         </button>
       )}
       {numeros.map((n) => (
@@ -29,7 +29,7 @@ export default function Paginacao({ pagina, totalPaginas, onMudar }) {
       ))}
       {pagina < totalPaginas && (
         <button type="button" className="pag" aria-label="Próxima página" onClick={() => onMudar(pagina + 1)}>
-          <Icone nome="seta-direita" tamanho={19} cor="#3E8B22" />
+          <Icone nome="seta-direita" tamanho={19} cor="#16281C" />
         </button>
       )}
     </nav>

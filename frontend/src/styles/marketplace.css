@@ -318,3 +318,64 @@ fieldset.filtro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
   .cab-logo { height: 23px; }
   .cab-icones .cab-icone, .cab-burger { width: 37px; height: 37px; }
 }
+
+/* ---------------------------------------------------------------- visual novo nas listagens (prévia de 28/11)
+   O topo das categorias, da busca e de "Todos os anúncios" em crachá verde-limão, com o ícone no quadradinho
+   escuro; os filtros com as caixinhas verde-limão e o Aplicar escuro; a paginação escura; "Em outras cidades"
+   com o pino; e o aviso de nada encontrado com o balão. */
+.titulo-pagina.cracha { align-items: center; gap: 16px; margin-top: 14px; padding: 18px 22px; border-radius: 26px; background: var(--cracha); box-shadow: 0 10px 26px rgba(120, 170, 10, .25); }
+.cracha-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 18px; background: #16281C; color: #C6FE32; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
+.titulo-pagina.cracha .titulo-acao { margin-left: auto; border-color: transparent; }
+.titulo-pagina.cracha .titulo-acao svg { background: #16281C; stroke: #C6FE32; }
+.titulo-pagina.cracha .titulo-acao:hover { border-color: transparent; box-shadow: 0 6px 14px rgba(22, 40, 28, .18); }
+.titulo-pagina.cracha .titulo-selo { background: #16281C; color: #C6FE32; }
+@media (max-width: 600px) {
+  .titulo-pagina.cracha { gap: 12px; padding: 12px 14px; border-radius: 22px; }
+  .cracha-ic { width: 46px; height: 46px; border-radius: 14px; }
+  .cracha-ic svg { width: 24px; height: 24px; }
+}
+
+/* os filtros */
+@media (min-width: 1025px) {
+  .filtros { padding: 24px 22px; border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+}
+.filtros-topo .lim { min-height: 32px; padding: 0 13px; border-radius: 999px; background: #F1F4EC; color: #16281C; font-weight: 700; font-size: 13.5px; }
+.filtros-topo .lim:hover { background: #E7EEE0; color: #16281C; }
+.filtros .div { margin: 20px 0; background: #E9EEE4; }
+.filtros .grupo { font-weight: 800; }
+.filtros .campo { min-height: 46px; border: 0; border-radius: 14px; background: #F4F6F1; }
+.filtros .campo:focus-within { background: #fff; box-shadow: 0 0 0 2px #A8D86A, 0 0 0 5px rgba(198, 254, 50, .45); }
+.filtros .marca-cx { width: 22px; height: 22px; border: 1.5px solid #CFDAC6; border-radius: 7px; }
+.filtros .opcao.on .marca-cx { border-color: #C6FE32; background: #C6FE32; }
+.filtros .opcao.on > span:last-child { font-weight: 700; }
+.filtros .opcao input:focus-visible + .marca-cx { outline-color: #16281C; }
+.filtro-distancia-valor { padding: 4px 10px; border-radius: 999px; background: #C6FE32; color: #16281C; font-weight: 800; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.filtro-distancia .slider, .filtro-distancia .slider input { height: 24px; }
+.filtro-distancia .slider input::-webkit-slider-runnable-track { background: linear-gradient(#16281C, #16281C) 0 0 / var(--preenchido, 55%) 100% no-repeat, #E4EADF; }
+.filtro-distancia .slider input::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; border: 3px solid #16281C; border-radius: 12px; background: #C6FE32; box-shadow: 0 3px 8px rgba(22, 40, 28, .25); }
+.filtro-distancia .slider input::-moz-range-track { background: #E4EADF; }
+.filtro-distancia .slider input::-moz-range-progress { background: #16281C; }
+.filtro-distancia .slider input::-moz-range-thumb { width: 24px; height: 24px; border: 3px solid #16281C; border-radius: 12px; background: #C6FE32; box-shadow: 0 3px 8px rgba(22, 40, 28, .25); }
+.filtro-distancia .slider input:focus-visible::-webkit-slider-thumb { outline-color: #16281C; }
+.filtro-distancia .slider input:focus-visible::-moz-range-thumb { outline-color: #16281C; }
+.filtros-aplicar .btn-primario { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 22px 0 8px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); font-weight: 800; line-height: 1; }
+.filtros-aplicar .btn-primario:hover { background: #16281C; color: #fff; box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }
+.filtros-aplicar .btn-primario:active { background: #16281C; transform: scale(.98); }
+.filtros-aplicar-ok { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #C6FE32; }
+
+/* a paginação */
+.pag { border: 0; background: #F1F4EC; font-weight: 700; }
+.pag.on { background: #16281C; color: #C6FE32; font-weight: 800; }
+@media (hover: hover) {
+  .pag:not(.on):not(:disabled):hover { background: #E7EEE0; }
+}
+
+/* "Em outras cidades da região" */
+.outras-cidades { padding-top: 0; border-top: 0; }
+.outras-cidades-cabeca { display: flex; align-items: center; gap: 12px; margin-bottom: var(--e5); }
+.outras-cidades-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #16281C; }
+.outras-cidades-cabeca .outras-cidades-sub { margin: 3px 0 0; }
+
+/* nada encontrado na categoria */
+.cat-vazio { border: 0; border-radius: 26px; background: var(--sup); box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.cat-vazio button:not(.ampliar-raio) { border: 0; background: #16281C; color: #fff; font-weight: 800; }

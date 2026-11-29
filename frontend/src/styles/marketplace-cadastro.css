@@ -198,3 +198,46 @@
 .cad-btn.solido { background: #16281C; color: #fff; font-weight: 800; box-shadow: 0 10px 22px rgba(22, 40, 28, .25); transition: box-shadow .2s ease; }
 .cad-btn.solido:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); }
 .cad-btn.solido:disabled { opacity: .6; box-shadow: none; }
+
+/* Anunciar no visual novo (prévia de 28/11, opção A): os passos no quadradinho escuro, a nuvem no balão,
+   a entrega escolhida em verde-limão, o preço da prévia na etiqueta e o Publicar com o aviãozinho na bolinha */
+.cad-card { border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.cad-num { width: 38px; height: 38px; margin-top: -3px; border-radius: 13px; background: #16281C; color: #C6FE32; font-weight: 800; font-size: 16px; }
+.cad-drop { border: 2px dashed #CFE3B8; border-radius: 22px; background: #FAFDF3; }
+.cad-drop:hover, .cad-drop.ativo { border-color: #A8D86A; background: #F4FBE0; }
+.cad-drop-balao { display: flex; padding: 13px 16px; border-radius: 22px 22px 22px 8px; background: #C6FE32; box-shadow: 0 8px 18px rgba(150, 200, 20, .35); }
+.cad-slot { border: 0; border-radius: 16px; background: #F4F6F1; }
+.cad-capa { border-radius: 16px; }
+.cad-capa span { background: #16281C; color: #C6FE32; }
+.cad-opcao { border: 1.5px solid #E4EADF; border-radius: 18px; }
+.cad-opcao.on { border-color: #C6FE32; background: #FBFEF2; box-shadow: inset 0 0 0 1.5px #C6FE32, 0 6px 14px rgba(150, 200, 20, .18); }
+.cad-opcao.on .cad-radio { border-color: #16281C; background: #16281C; }
+.cad-opcao.on .cad-radio::after { background: #C6FE32; }
+.cad-opcao:has(input:focus-visible) { outline-color: #16281C; }
+.cad-pontos button { border: 0; background: #F1F4EC; font-weight: 600; }
+.cad-pontos button:hover { background: #E7EEE0; }
+.cad-pontos button.on { background: #C6FE32; box-shadow: none; color: #16281C; font-weight: 800; }
+.cad-previah span { border-radius: 999px; background: #C6FE32; color: #16281C; }
+.cad-foto { border-radius: 18px; }
+.cad-pvpreco { position: relative; display: inline-flex; align-items: center; height: 34px; margin-top: 10px; padding: 0 14px 0 22px; background: #C6FE32; color: #16281C; font-size: 19px; line-height: 1; white-space: nowrap; clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
+.cad-pvpreco::before { content: ''; position: absolute; left: 10px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #fff; }
+.cad-nota { align-items: center; border-radius: 16px; background: #F6F8F3; }
+.cad-nota b { color: #16281C; }
+.cad-nota-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #C6FE32; }
+.cad-dicas li { align-items: center; }
+.cad-dica-ok { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #C6FE32; }
+.cad-btn { border-radius: 999px; }
+.cad-btn.fantasma { border: 1.5px solid #DCE8D2; }
+.cad-btn.solido { background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); font-weight: 800; }
+.cad-btn.solido:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }
+.cad-btn:has(.cad-btn-bola) { gap: 12px; padding: 0 24px 0 8px; }
+.cad-btn-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #C6FE32; }
+.cad-chave { background: #C6FE32; }
+.cad-chave i { background: #16281C; }
+
+/* a entrega e o "como levar" aceitam mais de uma opção: a caixinha no lugar da bolinha e o lembrete ao lado do título */
+.cad-varias { margin-left: 6px; padding: 3px 9px; border-radius: 999px; background: #F1F4EC; font-weight: 600; font-size: 12.5px; color: var(--texto-2); white-space: nowrap; }
+.cad-caixa { flex: none; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1.5px solid #C9CEC7; border-radius: 7px; background: var(--sup); }
+.cad-caixa svg { opacity: 0; }
+.cad-opcao.on .cad-caixa { border-color: #16281C; background: #16281C; }
+.cad-opcao.on .cad-caixa svg { opacity: 1; }

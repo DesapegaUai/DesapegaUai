@@ -16,6 +16,7 @@ import { CONDICOES, POR_PAGINA, filtrosParaApi, filtrosVazios } from '../service
 import { buscarCategoria } from '../services/categorias.js';
 import { definirRaio } from '../services/localizacao.js';
 import { obterCategorias } from '../services/mercadoApi.js';
+import '../styles/carinha-uai.css';
 
 const alternarNaLista = (lista, item) => (lista.includes(item) ? lista.filter((i) => i !== item) : [...lista, item]);
 
@@ -99,7 +100,8 @@ export default function PaginaCategoria({ slug }) {
         </ol>
       </nav>
 
-      <div className="titulo-pagina">
+      <div className="titulo-pagina cracha">
+        <span className="cracha-ic" aria-hidden="true"><Icone nome={categoria.icone} tamanho={30} cor="currentColor" espessura={1.7} /></span>
         <h1 className="t-titulo-1">{categoria.nome}</h1>
         <Link className="titulo-acao" to={`/mapa?categoria=${slug}`}><Icone nome="local" tamanho={17} cor="currentColor" espessura={1.8} />Ver no mapa</Link>
       </div>
@@ -144,7 +146,7 @@ export default function PaginaCategoria({ slug }) {
           {!dados && !feed.erro && <p className="cat-vazio" role="status">Carregando anúncios…</p>}
           {dados && dados.itens.length === 0 && (
             <div className="cat-vazio" role="status">
-              <Icone nome="busca" tamanho={36} cor="#4CA02B" />
+              <span className="vazio-balao" aria-hidden="true"><Icone nome="busca" tamanho={32} cor="#16281C" espessura={1.9} /></span>
               <b>{dados.mensagem ?? `Nenhum anúncio de ${categoria.nome} por perto`}</b>
               {dados.ampliar
                 ? <button type="button" className="ampliar-raio" onClick={() => definirRaio(dados.ampliar.raio_km)}>Ampliar para {dados.ampliar.raio_km} km</button>

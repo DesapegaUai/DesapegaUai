@@ -126,8 +126,8 @@ CREATE TABLE anuncio (
   descricao       VARCHAR(1000)  NULL,
   preco           DECIMAL(10,2)  NULL,       -- NULL só em rascunho
   condicao        ENUM('novo', 'seminovo', 'usado') NULL,   -- NULL só em Serviços
-  forma_entrega   ENUM('retirada', 'combinar')       NULL,   -- NULL só em rascunho
-  transporte      ENUM('mochila', 'carro', 'carreto') NULL,  -- como levar o item; NULL em Serviços e em anúncio antigo
+  forma_entrega   SET('retirada', 'combinar')        NULL,   -- uma ou as duas; NULL só em rascunho
+  transporte      SET('mochila', 'carro', 'carreto') NULL,   -- como levar o item (uma ou mais); NULL em Serviços e em anúncio antigo
   localizacao     VARCHAR(120)   NULL,       -- ponto de referência que o dono quer mostrar (público)
   -- reservado continua na busca; em_analise saiu da busca por denúncias (3 pessoas) até a equipe revisar
   status          ENUM('rascunho', 'ativo', 'reservado', 'vendido', 'em_analise') NOT NULL DEFAULT 'ativo',

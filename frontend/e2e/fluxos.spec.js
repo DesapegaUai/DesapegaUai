@@ -225,6 +225,11 @@ test.describe('Vendedor publicando pelo site', () => {
     await expect(page.getByLabel('CEP')).toHaveValue(/^365\d{2}-\d{3}$/)
     await expect(page.getByLabel('Bairro ou localidade')).not.toHaveValue('')
     await page.getByText('Cabe em carro de app').click() // tag de transporte: como levar
+    // dá para marcar mais de uma opção: a entrega já vem com "Retirada em mãos"
+    await page.getByText('Cabe na mochila').click()
+    await page.getByText('Combinar com o vendedor').click()
+    await expect(page.getByRole('checkbox', { name: /Retirada em mãos/ })).toBeChecked()
+    await expect(page.getByRole('checkbox', { name: /Combinar com o vendedor/ })).toBeChecked()
 
     await page.getByRole('button', { name: 'Publicar anúncio' }).click()
     await expect(page).toHaveURL(/\/meus-anuncios/)
@@ -233,7 +238,11 @@ test.describe('Vendedor publicando pelo site', () => {
     // quem não é o dono não vê a rua nem o CEP
     const lista = await (await page.request.get('/api/meus-anuncios')).json()
     const id = lista.find((a) => a.titulo === titulo).id
-    expect(lista.find((a) => a.titulo === titulo).transporte).toBe('carro')
+    expect(lista.find((a) => a.titulo === titulo).transporte).toBe('mochila,carro')
+    // a página do anúncio mostra todas as opções marcadas
+    await page.goto(`/anuncio/${id}`)
+    await expect(page.locator('.det-dados')).toContainText('Retirada em mãos ou Combinar com o vendedor')
+    await expect(page.locator('.det-dados')).toContainText('Cabe na mochila ou Cabe em carro de app')
     const publico = await (await page.context().request.get(`/api/localizacao/anuncios/${id}`, { headers: { Cookie: '' } })).json()
     expect(publico.localizacao.aproximada).toBe(true)
     await page.request.delete(`/api/anuncios/${id}`)

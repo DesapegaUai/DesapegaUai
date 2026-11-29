@@ -171,7 +171,7 @@ export default function EditarPerfil() {
 
         <div className="ep-botoes">
           <Link className="cad-btn fantasma" to="/perfil">Cancelar</Link>
-          <button type="submit" className="cad-btn solido">Salvar alterações</button>
+          <button type="submit" className="cad-btn solido"><span className="cad-btn-bola" aria-hidden="true"><Icone nome="check" tamanho={18} cor="#16281C" espessura={2.6} /></span>Salvar alterações</button>
         </div>
       </form>
     </LayoutPainel>

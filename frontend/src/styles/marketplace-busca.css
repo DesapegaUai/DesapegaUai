@@ -30,3 +30,11 @@
 .todos-sub { margin: 6px 0 0; color: var(--texto-2); font-size: 15px; }
 .bus-grade.atualizando { opacity: .6; transition: opacity .15s ease; }
 .bus-vazio a.ampliar-raio { display: inline-flex; align-items: center; color: #fff; text-decoration: none; }
+
+/* visual novo (prévia de 28/11): o título em crachá ocupa a linha e o "Ordenar" fica ao lado; o aviso de nada
+   encontrado vira um cartão com o balão */
+.bus-cabeca { align-items: center; }
+.bus-cabeca > :first-child { flex: 1 1 420px; min-width: 0; }
+.bus-vazio { border: 0; border-radius: 26px; background: var(--sup); box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.bus-vazio a:not(.ampliar-raio) { border: 0; background: #F1F4EC; font-weight: 700; }
+.bus-vazio a:not(.ampliar-raio):hover { background: #C6FE32; color: #16281C; }

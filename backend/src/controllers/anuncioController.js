@@ -19,7 +19,7 @@ import { publicarParaTodos } from '../socket.js'
 import { registrar } from '../utils/log.js'
 
 import { erroHttp } from '../utils/erroHttp.js'
-import { lerId, lerTexto, lerOpcao } from '../utils/validacao.js'
+import { lerId, lerTexto, lerOpcao, lerOpcoes } from '../utils/validacao.js'
 
 import {
   pastaDoAnuncio,
@@ -103,9 +103,10 @@ async function validarAnuncio(corpo, usuarioId = null) {
     subcategoria_id: vazio(corpo.subcategoria_id) ? null : lerId(corpo.subcategoria_id, 'subcategoria_id'),
     bairro_id: lerId(corpo.bairro_id, 'bairro_id'),
     condicao: null,
-    forma_entrega: lerOpcao(corpo.forma_entrega, 'forma_entrega', FORMAS_DE_ENTREGA),
+    // entrega e transporte aceitam mais de uma opção ("retirada,combinar"); a coluna é SET
+    forma_entrega: lerOpcoes(corpo.forma_entrega, 'forma_entrega', FORMAS_DE_ENTREGA),
     // o site pede sempre; a API aceita sem, para os anúncios de antes da tag continuarem editáveis
-    transporte: lerOpcao(corpo.transporte, 'transporte', TRANSPORTES, { obrigatorio: false }),
+    transporte: lerOpcoes(corpo.transporte, 'transporte', TRANSPORTES, { obrigatorio: false }),
     localizacao: lerTexto(corpo.localizacao, 'localizacao', { max: 120 }),
   }
   exigirTextoPermitido({ titulo: dados.titulo, descricao: dados.descricao, localizacao: dados.localizacao }, { onde: 'anuncio', usuarioId })
@@ -145,8 +146,8 @@ async function validarRascunho(corpo, usuarioId = null) {
     subcategoria_id: vazio(corpo.subcategoria_id) ? null : lerId(corpo.subcategoria_id, 'subcategoria_id'),
     bairro_id: vazio(corpo.bairro_id) ? null : lerId(corpo.bairro_id, 'bairro_id'),
     condicao: lerOpcao(corpo.condicao, 'condicao', CONDICOES, { obrigatorio: false }),
-    forma_entrega: lerOpcao(corpo.forma_entrega, 'forma_entrega', FORMAS_DE_ENTREGA, { obrigatorio: false }),
-    transporte: lerOpcao(corpo.transporte, 'transporte', TRANSPORTES, { obrigatorio: false }),
+    forma_entrega: lerOpcoes(corpo.forma_entrega, 'forma_entrega', FORMAS_DE_ENTREGA, { obrigatorio: false }),
+    transporte: lerOpcoes(corpo.transporte, 'transporte', TRANSPORTES, { obrigatorio: false }),
     localizacao: lerTexto(corpo.localizacao, 'localizacao', { max: 120 }),
   }
   exigirTextoPermitido({ titulo: dados.titulo, descricao: dados.descricao, localizacao: dados.localizacao }, { onde: 'anuncio', usuarioId })

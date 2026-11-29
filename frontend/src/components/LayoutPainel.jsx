@@ -99,7 +99,7 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
           <Icone nome={topoDoMenu !== null ? 'fechar' : 'menu'} tamanho={22} cor="currentColor" espessura={1.9} />
         </button>
         <Link to="/" className="brand" aria-label="DesapegaUai — página inicial">
-          <LogoDesapega />
+          <LogoDesapega entrada />
         </Link>
         <button
           type="button"

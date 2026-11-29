@@ -53,7 +53,7 @@ export default function Cabecalho({ busca, onBusca }) {
     <header className={encolhido ? 'cabecalho cabecalho--encolhido' : 'cabecalho'}>
       <div className="cabecalho__barra">
         <Link className="cabecalho__logo" to="/" aria-label="DesapegaUai, página inicial">
-          <LogoDesapega decorativo />
+          <LogoDesapega decorativo entrada />
         </Link>
 
         {/* computador: a busca, a cidade e o Buscar numa cápsula só (no celular a cápsula não existe) */}

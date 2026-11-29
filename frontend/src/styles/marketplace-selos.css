@@ -8,3 +8,10 @@
 .card-etiqueta { position: absolute; z-index: 2; top: 14px; left: 14px; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 8px; background: #FBF3DC; color: #7A5A00; font-weight: 700; font-size: 13px; line-height: 1; }
 .card-etiqueta.vizinha { background: #EFF6EB; color: #3E8B22; }
 .card-etiqueta + .card-etiqueta { top: 46px; }
+
+/* O anúncio sem foto (prévia de 28/11, opção B): o ícone da categoria no balão verde-limão.
+   Nas miniaturas fica só o ícone. */
+.sem-foto { background: linear-gradient(160deg, #F7FDE3, #EAFBB9); }
+.sem-foto-balao { display: flex; padding: 18px 20px; border-radius: 26px 26px 26px 9px; background: #C6FE32; box-shadow: 0 10px 22px rgba(150, 200, 20, .4); }
+.cmp-miniatura .sem-foto-balao { padding: 0; background: none; box-shadow: none; }
+.ma-foto .sem-foto-balao { padding: 12px 14px; border-radius: 20px 20px 20px 7px; }

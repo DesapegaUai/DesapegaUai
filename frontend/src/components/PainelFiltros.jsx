@@ -21,8 +21,8 @@ function FiltroDistancia({ id }) {
   const valor = puxando ?? Math.min(local.raioKm, DISTANCIA_MAXIMA);
   const mostrado = puxando ?? local.raioKm;
   const fracao = (valor - DISTANCIA_MINIMA) / (DISTANCIA_MAXIMA - DISTANCIA_MINIMA);
-  // centro da alça de 22 px: 11 px + fração × (largura − 22 px)
-  const preenchido = `calc(11px + ${fracao} * (100% - 22px))`;
+  // centro da alça de 24 px: 12 px + fração × (largura − 24 px)
+  const preenchido = `calc(12px + ${fracao} * (100% - 24px))`;
 
   function mudar(km) {
     setPuxando(km);
@@ -35,7 +35,7 @@ function FiltroDistancia({ id }) {
     <div className="filtro-distancia">
       <div className="grupo-linha">
         <label className="grupo" htmlFor={`${id}-distancia`}>Distância</label>
-        <span className="t-rotulo" style={{ color: 'var(--marca)' }}>até {mostrado} km</span>
+        <span className="filtro-distancia-valor">até {mostrado} km</span>
       </div>
       <div className="slider">
         <input
@@ -71,7 +71,7 @@ function GrupoOpcoes({ titulo, opcoes, marcadas, onAlternar }) {
             <label key={op.valor} className={`opcao${marcada ? ' on' : ''}`}>
               <input type="checkbox" className="oculto" checked={marcada} onChange={() => onAlternar(op.valor)} />
               <span className="marca-cx" aria-hidden="true">
-                <Icone nome="check" tamanho={13} cor="#fff" espessura={2.6} />
+                <Icone nome="check" tamanho={13} cor="#16281C" espessura={2.6} />
               </span>
               <span>{op.rotulo}</span>
             </label>
@@ -132,7 +132,10 @@ export default function PainelFiltros({ id, grupos, filtros, onMudar, onAlternar
         <FiltroDistancia id={id} />
 
         <div className="filtros-aplicar">
-          <button type="button" className="btn-primario" onClick={onAplicar}>Aplicar filtros</button>
+          <button type="button" className="btn-primario" onClick={onAplicar}>
+            <span className="filtros-aplicar-ok" aria-hidden="true"><Icone nome="check" tamanho={18} cor="#16281C" espessura={2.6} /></span>
+            Aplicar filtros
+          </button>
         </div>
       </aside>
     </>

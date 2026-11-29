@@ -3,6 +3,7 @@ import AnelDaNota from './AnelDaNota.jsx'
 import BrilhoIA from './BrilhoIA.jsx'
 import { CarinhaUai } from './CarinhaUai.jsx'
 import Icone from './IconeMarketplace.jsx'
+import '../styles/etiqueta-preco.css'
 import SemFoto from './SemFoto.jsx'
 import { formatarPreco } from '../services/formatar.js'
 import { NOME_DA_CONDICAO, fraseDeFora, nomeDoGrupo, textoDaDistancia, textoDaFaixa } from '../services/comparador.js'
@@ -33,7 +34,7 @@ export default function PainelComparacao({ dados }) {
           </div>
         </div>
         <dl className="cmp-stats">
-          <div className="cmp-stat menor"><dt><Icone nome="seta-baixo" tamanho={14} cor="#3E8B22" espessura={2.4} />Menor preço</dt><dd>{formatarPreco(precos.menor)}</dd></div>
+          <div className="cmp-stat menor"><dt><Icone nome="seta-baixo" tamanho={14} cor="#C6FE32" espessura={2.4} />Menor preço</dt><dd>{formatarPreco(precos.menor)}</dd></div>
           <div className="cmp-stat"><dt><Icone nome="igual" tamanho={14} cor="#6B726C" espessura={2.4} />Preço médio</dt><dd>{formatarPreco(precos.media)}</dd></div>
           <div className="cmp-stat"><dt><Icone nome="seta-cima" tamanho={14} cor="#B8860B" espessura={2.4} />Maior preço</dt><dd>{formatarPreco(precos.maior)}</dd></div>
         </dl>
@@ -42,7 +43,7 @@ export default function PainelComparacao({ dados }) {
       <ol className="cmp-linhas" aria-label="Do melhor custo-benefício para o menor">
         {mostrados.map((anuncio, i) => (
           <li key={anuncio.id} className={`cmp-linha${anuncio.melhor ? ' melhor' : ''}`}>
-            {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#fff" espessura={1.9} />Melhor custo-benefício</span>}
+            {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#C6FE32" espessura={1.9} />Melhor custo-benefício</span>}
             <span className="cmp-posicao" aria-hidden="true">{i + 1}</span>
             <span className="cmp-miniatura">
               {anuncio.foto ? <img src={anuncio.foto} alt="" loading="lazy" /> : <SemFoto categoria={anuncio.categoria} tamanho={24} />}
@@ -55,7 +56,7 @@ export default function PainelComparacao({ dados }) {
               </div>
             </div>
             <div className="cmp-linha-preco">
-              <b>{formatarPreco(anuncio.preco)}</b>
+              <b className="preco-tag">{formatarPreco(anuncio.preco)}</b>
               <span className={`cmp-faixa-mini ${anuncio.faixa.tipo}`}>
                 <Icone nome={SETA_DA_FAIXA[anuncio.faixa.tipo]} tamanho={12} cor="currentColor" espessura={2.6} />
                 {textoDaFaixa(anuncio.faixa, { curto: true })}
@@ -73,7 +74,8 @@ export default function PainelComparacao({ dados }) {
           {!foraDaConta && total > NA_LISTA && ` Mostrando os ${NA_LISTA} melhores de ${total}.`}
         </p>
         <Link className="cmp-btn" to={`/comparar?ids=${mostrados.map((a) => a.id).join(',')}`}>
-          Ver comparação completa <Icone nome="seta-direita" tamanho={16} cor="#fff" espessura={2.2} />
+          Ver comparação completa
+          <span className="cmp-btn-bola" aria-hidden="true"><Icone nome="seta-direita" tamanho={16} cor="#16281C" espessura={2.2} /></span>
         </Link>
       </footer>
     </section>
