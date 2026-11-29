@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import CardAnuncio from './CardAnuncioMarketplace.jsx'
+import Icone from './IconeMarketplace.jsx'
 import useFavoritar from '../hooks/useFavoritar.js'
 import { buscarAlemDoRaio } from '../services/mercadoApi.js'
 import { useLocalizacao } from '../services/localizacao.js'
@@ -51,8 +52,13 @@ export default function OutrasCidades({ filtros, idsDePerto = [], onErroFavorito
 
   return (
     <section className="outras-cidades" aria-labelledby="outras-cidades-titulo">
-      <h2 id="outras-cidades-titulo" className="t-titulo-3">Em outras cidades da região</h2>
-      <p className="outras-cidades-sub">A mais de {local.raioKm} km, do mais perto para o mais longe.</p>
+      <div className="outras-cidades-cabeca">
+        <span className="outras-cidades-ic" aria-hidden="true"><Icone nome="local" tamanho={22} cor="#C6FE32" espessura={1.8} /></span>
+        <div>
+          <h2 id="outras-cidades-titulo" className="t-titulo-3">Em outras cidades da região</h2>
+          <p className="outras-cidades-sub">A mais de {local.raioKm} km, do mais perto para o mais longe.</p>
+        </div>
+      </div>
       <div className={classeGrade}>
         {visiveis.map((anuncio) => (
           <CardAnuncio key={anuncio.id} anuncio={anuncio} favorito={anuncio.favoritado} onFavoritar={favoritarAnuncio} />

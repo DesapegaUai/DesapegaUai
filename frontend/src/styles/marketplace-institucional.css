@@ -61,3 +61,32 @@
   .ins-perguntas summary { padding: 12px 14px; font-size: 15.5px; }
   .ins-perguntas details p { padding: 0 14px 14px; }
 }
+
+/* A Ajuda no visual novo (prévia de 28/11, opção A): o título em crachá verde-limão com o "?" no quadradinho
+   escuro, a página atual do menu em verde-limão, as perguntas com o contorno verde-limão quando abertas e os
+   links no botão escuro com a bolinha */
+.ins-cabeca { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: 26px; background: var(--cracha); box-shadow: 0 10px 26px rgba(120, 170, 10, .25); }
+.ins-cabeca .ins-resumo { margin-top: 6px; font-size: 16px; color: #2D4A22; }
+.ins-menu { padding: 12px; border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.ins-menu a { border-radius: 14px; }
+.ins-menu a.on { background: #C6FE32; color: #16281C; font-weight: 800; box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
+.ins-lista li::marker { color: #8CC21E; }
+.ins-passos li::marker { color: #16281C; }
+.ins-perguntas details { border: 0; border-radius: 18px; box-shadow: 0 0 0 1px #E4EADF; }
+.ins-perguntas details[open] { box-shadow: 0 0 0 2px #C6FE32, 0 8px 20px rgba(150, 200, 20, .18); }
+.ins-seta { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #F1F4EC; transition: transform .2s ease, background-color .2s ease; }
+.ins-perguntas summary .ins-seta svg { transform: none; }
+.ins-perguntas details[open] .ins-seta { background: #C6FE32; transform: rotate(180deg); }
+.ins-perguntas details[open] summary .ins-seta svg { transform: none; }
+.ins-cartao { border: 0; border-radius: 22px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.ins-icone { border-radius: 14px; background: #C6FE32; }
+.ins-link { gap: 8px; min-height: 40px; padding: 0 6px 0 16px; border-radius: 999px; background: #16281C; color: #fff; font-weight: 800; font-size: 14.5px; }
+.ins-link:hover { color: #fff; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+.ins-link:has(.ins-link-bola:first-child) { padding: 0 16px 0 6px; }
+.ins-link-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #C6FE32; }
+.ins-tabela { border-color: #E4EADF; border-radius: 18px; }
+.ins-tabela thead th { background: #16281C; color: #C6FE32; }
+.ins-aviso { border-left: 0; border-radius: 16px; }
+@media (max-width: 600px) {
+  .ins-cabeca { align-items: flex-start; gap: 12px; padding: 14px; border-radius: 22px; }
+}

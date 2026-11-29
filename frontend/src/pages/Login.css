@@ -553,3 +553,7 @@
   }
 }
 
+/* O "Entrar" no escuro do resto do site (prévia de 28/11). Sem a setinha verde: ela não agradou. */
+.login-tela { --login-botao: #16281C; --login-botao-texto: #fff; }
+.login-tela .login-entrar { font-weight: 800; box-shadow: 0 12px 26px rgba(22, 40, 28, .28); }
+.login-cx:checked { border-color: #16281C; background-color: #16281C; }

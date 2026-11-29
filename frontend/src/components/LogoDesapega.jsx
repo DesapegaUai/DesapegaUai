@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { emModoApp } from '../services/modoApp.js';
+import { BRILHOS, CENAS, FIM, PINGO, PULINHO, R, TOQUES, bolinhaEm, comPulo, corDaBolinha, onda, ondaDoPulinho, pingoPulando, querMenosMovimento, suave, trecho } from './logoMovimento.js';
 import '../styles/logo-desapega.css';
 
 // Os traços do logo (o mesmo desenho de public/img/logo-principal.svg, em partes), para o pingo do "i" poder pular
@@ -6,12 +9,141 @@ const UAI_LETRAS = 'M3544 162c-2 1-4 2-5 3-2 1-4 3-6 4-2 2-5 5-7 7-1 2-2 2-3 4 0
 const UAI_PINGO = 'M4528 170c-1 1-2 2-4 2-1 1-2 2-3 3-2 0-3 1-4 2-2 2-3 3-5 5-1 1-3 3-5 5-1 1-2 3-3 4-1 1-2 3-3 4-1 2-2 3-3 5-1 2-3 6-4 9-1 1-1 2-1 3 0 1 0 2-1 3 0 2 0 4 0 6 0 2 0 4 0 6 0 2 1 3 1 4 0 2 0 3 1 4 0 2 1 3 2 5 1 2 2 5 3 6 1 2 2 3 3 4 1 2 1 3 3 4 1 2 3 4 5 6 2 2 4 4 7 6 1 2 2 3 4 4 1 1 3 1 4 2 1 1 2 1 3 2 2 0 3 1 4 1 1 0 2 0 3 1 1 0 2 0 4 0 3 0 7 0 11 0 3 0 5 0 8 0 2 0 3 0 5-1 1 0 2 0 4-1 1 0 2-1 4-2 1 0 2-1 3-2 2-1 3-2 4-3 1-1 3-2 4-4 2-1 4-4 6-5 2-2 3-3 4-5 1-1 2-3 3-4 1-2 2-3 2-4 1-1 1-2 2-4 0-1 0-1 0-3 1-2 1-5 1-9 0-5 0-12 0-16 0-2-1-3-1-4 0-2-1-3-1-4-1-2-2-4-2-6-1-2-3-4-4-6-1-2-1-3-2-4-1-1-2-2-3-4-1-1-2-2-4-3-1-1-2-2-3-3-2-1-3-2-4-3-2-1-4-2-5-3-2 0-4-1-5-2-2-1-3-1-5-1-1-1-2-1-4-1-1-1-3-1-4-1-3 0-6 0-8 0-2 0-5 0-7 0-2 0-4 1-5 1-2 0-3 1-5 1z';
 const UAI_BRILHOS = 'M4696 50c-1 1-4 2-5 3-2 1-4 2-5 4-3 2-5 4-7 7-2 2-4 4-5 5-1 2-2 3-3 5-2 5-5 11-8 15-2 4-4 6-6 9-2 4-4 8-6 11-2 4-5 7-7 11-3 5-5 10-7 14-2 3-2 5-3 7-1 1-1 2-1 4 0 1 0 2 0 3 0 2 0 3 0 4 0 1 1 2 2 3 0 2 2 3 3 5 2 2 4 4 6 6 1 1 2 2 4 3 1 1 2 1 3 2 1 0 2 0 3 0 2 0 3 0 4 0 1 0 2 0 3 0 2-1 3-1 4-2 2-1 3-1 4-2 2-1 3-2 4-3 1-1 3-2 4-3 1-1 2-3 3-4 1-1 2-2 2-3 1-1 1-1 2-3 3-5 6-12 9-16 2-4 4-6 6-9 2-4 4-8 6-12 2-3 4-5 6-8 2-4 4-8 6-11 2-4 4-7 6-10 1-1 1-2 2-4 1-1 1-2 2-4 1-3 3-7 4-11 0-1 0-2 0-4 0-1 0-1 0-2-1-1-1-2-1-3-1 0-1-1-2-2-1-1-1-2-2-2-1-1-2-2-3-2 0-1-1-1-2-2-1 0-2 0-3 0-1-1-2-1-3-1-2 0-4 0-6 0-2 0-3 0-5 0-1 1-3 1-4 1-1 0-2 1-4 1zM4808 154c-5 2-11 6-16 8-4 2-7 3-11 4-2 1-1 0-5 2-14 7-36 18-49 25-6 3-6 3-9 5-5 2-10 6-14 9-3 2-4 3-5 4-2 2-3 4-4 5-1 2-3 4-3 5-1 2-2 4-2 5-1 2-1 3-1 4 0 1 0 2 0 4 1 1 2 3 2 4 1 2 2 3 3 5 1 1 2 2 3 3 1 1 2 1 4 2 1 1 3 2 5 2 1 1 3 1 4 1 2 1 3 1 5 1 1 0 3-1 4-1 1 0 2 0 3-1 3 0 6-1 9-2 1-1 3-1 4-2 2-1 2-1 4-2 5-2 7-5 15-9 16-8 41-21 57-29 5-2 4-2 6-3 1 0 2-1 3-2 2-1 3-3 5-4 1-1 2-3 4-4 1-2 1-3 2-4 1-2 2-4 3-6 1-2 3-4 3-6 1-2 2-3 2-4 0-2 0-3 0-5 1-1 0-2 0-3 0-2-1-3-1-4-1-1-2-2-3-3-1-1-2-2-3-3-1-1-3-1-4-2-1 0-3-1-5-1-1 0-3 0-5 0-2 0-3 0-5 1-2 0-2 0-5 1zM4712 302c-1 1-2 1-4 2-1 1-2 1-3 2-1 1-2 2-3 3-1 1-2 1-3 3-1 1-1 2-2 3-1 1-2 3-2 4-1 1-1 3-2 4 0 1 0 2 0 3 0 1 0 2 0 3 1 1 1 2 1 3 1 2 2 3 2 4 1 1 2 2 3 3 0 1 1 2 2 2 1 1 2 2 3 2 1 1 2 2 4 2 1 1 2 1 3 2 2 0 4 0 6 1 4 0 3 0 11 0 19 0 50 0 69 0 7 0 6 0 8 0 2 0 2-1 3-1 1 0 2 0 2-1 1 0 2-1 3-1 0-1 1-1 2-2 1-1 2-2 3-4 1-1 2-1 3-2 0-1 1-2 1-3 0-1 1-2 1-2 0-1 0-2 0-3 0 0 0-1 0-2 0-1 0-2 0-3 0 0 0-1-1-2 0 0 0-1-1-2 0 0-1-1-1-2-2-1-3-3-5-4-1-2-3-3-4-4-2-1-4-2-6-3-2-1-3-2-5-2-3-1-8-3-11-4-2 0-3 0-5-1-2 0-2 0-7 0-12 0-33 0-46 0-6 0-8 0-12 1-2 0-2 0-4 0-1 1-2 1-3 1z';
 
+// Este desenho tem 4 vezes a medida usada nas contas do movimento (4884 x 1044 contra 1221 x 261)
+const ESCALA = 4;
+// os 3 brilhos do "Uai", um traço cada, para aparecerem um de cada vez na entrada
+const TRACOS_DOS_BRILHOS = UAI_BRILHOS.split(/(?=M)/);
+const COR_DESAPEGA = [43, 78, 30]; // #2B4E1E, o "Desapega" deste logo
+const ENTRE_PULINHOS_MS = 6000;
+const CHAVE = 'desapegauai:logo-entrou';
+const PARADO = { modo: 'parado' };
+
+// A entrada completa só toca na primeira página da visita: depois disso o logo já chega inteiro
+let jaEntrou = false;
+function entradaJaTocou() {
+  if (jaEntrou) return true;
+  try {
+    return sessionStorage.getItem(CHAVE) === '1';
+  } catch {
+    return false; // sem o armazenamento (aba anônima ou bloqueado): vale só enquanto a página não recarrega
+  }
+}
+function marcarEntrada() {
+  jaEntrou = true;
+  try {
+    sessionStorage.setItem(CHAVE, '1');
+  } catch { /* sem o armazenamento: o jaEntrou acima já resolve */ }
+}
+
+// menos movimento: pedido no aparelho ou no botão de acessibilidade do site
+const semMovimento = () => querMenosMovimento() || document.documentElement.classList.contains('sem-animacao');
+
+// No app instalado, a tela de abertura (a carinha) fica na frente do site enquanto ele carrega:
+// a entrada espera ela sair, para não tocar escondida. Devolve como cancelar a espera.
+function quandoAAberturaSair(fazer) {
+  const abertura = document.getElementById('carregamento');
+  if (!abertura?.parentNode || !emModoApp()) {
+    fazer();
+    return () => {};
+  }
+  const vigia = new MutationObserver(() => {
+    if (document.getElementById('carregamento')) return;
+    vigia.disconnect();
+    fazer();
+  });
+  vigia.observe(abertura.parentNode, { childList: true });
+  return () => vigia.disconnect();
+}
+
 /**
- * O logo do topo do site com o pingo do "i" pulando sem parar (prévia de 28/11, opção C), como a carinha das
- * Mensagens. Quem pediu menos movimento (no aparelho ou no botão de acessibilidade) vê o logo parado.
+ * O logo do topo do site (prévia de 28/11, opção B). Na primeira página da visita, o letreiro sobe, a bolinha cai,
+ * pula de letra em letra e pousa no "i" virando o pingo, e os 3 brilhos aparecem (o mesmo movimento do logo da
+ * tela de entrar). Depois, a cada 6 segundos, o pingo dá um pulinho no "i" e cai de novo, com a ondinha verde.
+ * Quem pediu menos movimento (no aparelho ou no botão de acessibilidade) vê o logo parado.
+ * entrada: só o logo do topo da página toca a entrada completa; os outros (menu lateral) ficam só com o pulinho.
  * decorativo: quando o link em volta já diz "DesapegaUai" (o leitor de tela não repete).
  */
-export default function LogoDesapega({ className = '', decorativo = false }) {
+export default function LogoDesapega({ className = '', decorativo = false, entrada = false }) {
+  const [comEntrada] = useState(() => entrada && !semMovimento() && !entradaJaTocou());
+  // o que desenhar agora: a entrada (T em segundos), um pulinho (t em segundos) ou o logo parado
+  const [quadro, setQuadro] = useState(() => (comEntrada ? { modo: 'entrada', T: 0 } : PARADO));
+
+  useEffect(() => {
+    let cancelado = false;
+    let pedido;
+    let relogio;
+
+    // Toca uma parte da animação: "desenhar" recebe o tempo a cada quadro da tela e "depois" roda no fim
+    const tocar = (duracao, desenhar, depois) => {
+      const comeco = performance.now();
+      const passo = (agora) => {
+        if (cancelado) return;
+        const t = (agora - comeco) / 1000;
+        if (t >= duracao || semMovimento()) {
+          setQuadro(PARADO);
+          depois();
+          return;
+        }
+        desenhar(t);
+        pedido = requestAnimationFrame(passo);
+      };
+      pedido = requestAnimationFrame(passo);
+    };
+
+    // Com o logo parado, o pingo dá um pulinho de tempos em tempos (menos com a aba escondida ou sem movimento)
+    const esperarPulinho = () => {
+      relogio = setTimeout(() => {
+        if (document.hidden || semMovimento()) {
+          esperarPulinho();
+          return;
+        }
+        tocar(PULINHO, (t) => setQuadro({ modo: 'pulinho', t }), esperarPulinho);
+      }, ENTRE_PULINHOS_MS);
+    };
+
+    let cancelarEspera = () => {};
+    if (comEntrada) {
+      cancelarEspera = quandoAAberturaSair(() => {
+        if (cancelado) return;
+        marcarEntrada();
+        tocar(FIM, (T) => setQuadro({ modo: 'entrada', T }), esperarPulinho);
+      });
+    } else {
+      esperarPulinho();
+    }
+
+    return () => {
+      cancelado = true;
+      cancelarEspera();
+      cancelAnimationFrame(pedido);
+      clearTimeout(relogio);
+    };
+  }, [comEntrada]);
+
+  const naEntrada = quadro.modo === 'entrada';
+  const T = naEntrada ? quadro.T : FIM;
+  const subida = suave(trecho(T, 0, 0.8)); // o letreiro sobe e aparece no começo da entrada
+
+  // onde está o pingo: na entrada ele é a bolinha que vem pulando; no pulinho, sobe e cai no "i"
+  const bola = naEntrada ? bolinhaEm(T) : quadro.modo === 'pulinho' ? pingoPulando(quadro.t) : null;
+  let movimentoDoPingo = {};
+  if (bola) {
+    const baseX = bola.x * ESCALA;
+    const baseY = (bola.y + R) * ESCALA; // achata a partir de baixo, como uma bola de verdade
+    const andou = `translate(${(bola.x - PINGO.x) * ESCALA} ${(bola.y - PINGO.y) * ESCALA})`;
+    movimentoDoPingo = { transform: `translate(${baseX} ${baseY}) scale(${bola.sx} ${bola.sy}) translate(${-baseX} ${-baseY}) ${andou}` };
+    if (naEntrada) {
+      // a bolinha começa na cor do "Desapega" e fica verde quando chega no "Uai"
+      movimentoDoPingo.fill = corDaBolinha(bola.x, false, COR_DESAPEGA);
+      movimentoDoPingo.opacity = trecho(T, CENAS.pulos, CENAS.pulos + 0.15);
+    }
+  }
+
+  // as ondinhas verdes de quando a bolinha encosta numa letra (entrada) ou cai no "i" (pulinho)
+  let ondas = [];
+  if (naEntrada) ondas = TOQUES.map((toque) => ({ x: toque.x, y: toque.y, u: trecho(T, toque.em, toque.em + 0.35) }));
+  else if (quadro.modo === 'pulinho') ondas = [{ x: PINGO.x, y: PINGO.y + R, u: ondaDoPulinho(quadro.t) }];
+
   return (
     <svg
       className={className ? `logo-desapega ${className}` : 'logo-desapega'}
@@ -20,12 +152,29 @@ export default function LogoDesapega({ className = '', decorativo = false }) {
       height="261"
       {...(decorativo ? { 'aria-hidden': true, focusable: 'false' } : { role: 'img', 'aria-label': 'DesapegaUai' })}
     >
-      <path fill="#2B4E1E" d={DESAPEGA} />
-      <g fill="#82C03A">
-        <path d={UAI_LETRAS} />
-        <path className="logo-pingo" d={UAI_PINGO} />
-        <path className="logo-brilhos" d={UAI_BRILHOS} />
+      <g opacity={subida} transform={subida < 1 ? `translate(0 ${(1 - subida) * 35 * ESCALA})` : undefined}>
+        <path fill="#2B4E1E" d={DESAPEGA} />
+        <path fill="#82C03A" d={UAI_LETRAS} />
       </g>
+
+      {ondas.map(({ x, y, u }, i) => {
+        if (u <= 0 || u >= 1) return null;
+        const { rx, ry, cor, espessura } = onda(u);
+        return (
+          <ellipse key={i} cx={x * ESCALA} cy={y * ESCALA} rx={rx * ESCALA} ry={ry * ESCALA} fill="none" stroke={cor} strokeWidth={espessura} vectorEffect="non-scaling-stroke" />
+        );
+      })}
+
+      <path className="logo-pingo" fill="#82C03A" d={UAI_PINGO} {...movimentoDoPingo} />
+
+      {/* na entrada, os brilhos saem do pingo um de cada vez, crescendo com o efeito de mola */}
+      {TRACOS_DOS_BRILHOS.map((traco, i) => {
+        const u = naEntrada ? trecho(T, BRILHOS[i].em, BRILHOS[i].em + 0.4) : 1;
+        if (u <= 0) return null;
+        const [ox, oy] = BRILHOS[i].origem.map((ponto) => ponto * ESCALA);
+        const crescendo = u < 1 ? `translate(${ox} ${oy}) scale(${Math.max(0, comPulo(u))}) translate(${-ox} ${-oy})` : undefined;
+        return <path key={i} className="logo-brilho" fill="#82C03A" d={traco} transform={crescendo} />;
+      })}
     </svg>
   );
 }

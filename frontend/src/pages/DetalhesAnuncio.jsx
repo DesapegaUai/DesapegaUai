@@ -17,7 +17,7 @@ import { formatarPreco } from '../services/formatar.js';
 import { origemDaBusca, useLocalizacao } from '../services/localizacao.js';
 import { abrirConversa, buscarProximos, iniciais, verAnuncio } from '../services/mercadoApi.js';
 import { urlDaApi } from '../services/api.js';
-import { ENTREGAS, TRANSPORTES } from '../services/meusAnuncios.js';
+import { ENTREGAS, TRANSPORTES, titulosDe } from '../services/meusAnuncios.js';
 import { useSessao } from '../services/sessao.js';
 import { ouvir } from '../services/tempoReal.js';
 import '../styles/marketplace-detalhes.css';
@@ -137,8 +137,9 @@ function Conteudo({ anuncio: inicial }) {
     { rotulo: 'Categoria', valor: anuncio.categoria ? categoria : '—' },
     // bairro e cidade já aparecem ao lado do preço e no mapa: aqui não se repetem
     anuncio.localizacao && { rotulo: 'Ponto de referência', valor: anuncio.localizacao },
-    { rotulo: 'Entrega', valor: ENTREGAS[anuncio.entrega]?.titulo ?? '' },
-    TRANSPORTES[anuncio.transporte] && { rotulo: 'Como levar', valor: TRANSPORTES[anuncio.transporte].titulo },
+    // a entrega e o "como levar" podem ter mais de uma opção
+    { rotulo: 'Entrega', valor: titulosDe(ENTREGAS, anuncio.entrega).join(' ou ') },
+    titulosDe(TRANSPORTES, anuncio.transporte).length > 0 && { rotulo: 'Como levar', valor: titulosDe(TRANSPORTES, anuncio.transporte).join(' ou ') },
   ].filter(Boolean);
 
   return (

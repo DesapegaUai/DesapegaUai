@@ -13,6 +13,7 @@ import { useLocalizacao } from '../services/localizacao.js'
 import { listarTodos } from '../services/mercadoApi.js'
 import { ouvir } from '../services/tempoReal.js'
 import '../styles/marketplace-busca.css'
+import '../styles/carinha-uai.css'
 
 /**
  * Todos os anúncios publicados, de qualquer cidade e a qualquer distância (atalho "Anúncios" do menu).
@@ -78,7 +79,8 @@ export default function TodosAnuncios() {
 
       <div className="bus-cabeca">
         <div>
-          <div className="titulo-pagina">
+          <div className="titulo-pagina cracha">
+            <span className="cracha-ic" aria-hidden="true"><Icone nome="outros" tamanho={30} cor="currentColor" espessura={1.7} /></span>
             <h1 className="t-titulo-1">Todos os anúncios</h1>
             {typeof total === 'number' && <span className="titulo-selo destaque">{total === 1 ? '1 anúncio' : `${total} anúncios`}</span>}
           </div>
@@ -103,7 +105,7 @@ export default function TodosAnuncios() {
         </div>
       ) : (
         <div className="bus-vazio">
-          <Icone nome="etiqueta" tamanho={42} cor="#4CA02B" />
+          <span className="vazio-balao" aria-hidden="true"><Icone nome="etiqueta" tamanho={32} cor="#16281C" espessura={1.9} /></span>
           <h2>Nenhum anúncio publicado ainda</h2>
           <p>Seja a primeira pessoa a anunciar, ou veja as categorias.</p>
           <Link className="ampliar-raio" to="/anunciar">Anunciar</Link>

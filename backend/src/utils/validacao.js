@@ -32,6 +32,23 @@ export function lerTexto(valor, nome, { obrigatorio = false, min = 0, max = Infi
   return texto
 }
 
+// lerOpcoes(corpo.forma_entrega, 'forma_entrega', ['retirada', 'combinar']): uma ou mais opções, numa lista ou num
+// texto separado por vírgula ("retirada,combinar"). Devolve o texto na ordem das opções e sem repetir, que é
+// como a coluna SET do MySQL guarda; com { obrigatorio: false }, vazio vira null
+export function lerOpcoes(valor, nome, opcoes, { obrigatorio = true } = {}) {
+  const lista = (Array.isArray(valor) ? valor : String(valor ?? '').split(','))
+    .map((item) => String(item).trim())
+    .filter(Boolean)
+  if (lista.length === 0) {
+    if (!obrigatorio) return null
+    throw erroHttp(400, `O campo ${nome} é obrigatório: ${opcoes.join(', ')}.`)
+  }
+  if (lista.some((item) => !opcoes.includes(item))) {
+    throw erroHttp(400, `O campo ${nome} precisa ser: ${opcoes.join(', ')}.`)
+  }
+  return opcoes.filter((opcao) => lista.includes(opcao)).join(',')
+}
+
 // lerOpcao(corpo.status, 'status', ['ativo', 'vendido']); com { obrigatorio: false }, vazio vira null
 export function lerOpcao(valor, nome, opcoes, { obrigatorio = true } = {}) {
   if (valor === undefined || valor === null || valor === '') {

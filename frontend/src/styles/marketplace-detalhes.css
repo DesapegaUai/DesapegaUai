@@ -107,3 +107,8 @@
 .hp-lista i { font-style: normal; font-weight: 700; font-size: 12px; }
 .hp-lista li.baixou i { color: #2F6B19; }
 .hp-lista li.subiu i { color: #8A5A00; }
+
+/* A página não encontrada no visual novo (prévia de 28/11, opção A): a carinha no balão, num cartão branco,
+   e o "Voltar para o início" no botão escuro com a setinha */
+.det-vazio.nao-encontrada { max-width: 620px; margin: 36px auto; padding: 48px 24px; border-radius: 28px; background: var(--sup); box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.det-vazio .nao-encontrada-voltar { margin-top: 12px; padding: 0 7px 0 22px; color: #fff; }

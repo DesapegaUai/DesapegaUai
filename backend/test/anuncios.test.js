@@ -585,3 +585,25 @@ describe('M7. Favoritos', () => {
     }
   })
 })
+
+describe('Entrega e transporte com mais de uma opção', () => {
+  test('aceita uma ou várias, guarda na ordem das opções e recusa opção que não existe', async () => {
+    const { status, dados } = await publicar({ ...CAMPOS_VALIDOS, forma_entrega: 'combinar,retirada', transporte: 'carro, mochila' })
+    assert.equal(status, 201)
+    const visto = await chamar('GET', `/anuncios/${dados.id}`)
+    assert.equal(visto.dados.forma_entrega, 'retirada,combinar')
+    assert.equal(visto.dados.transporte, 'mochila,carro')
+
+    // uma opção só continua valendo, e a lista (JSON) também
+    const editado = await chamar('PUT', `/anuncios/${dados.id}`, { cookie: dono, json: { ...CAMPOS_VALIDOS, forma_entrega: 'combinar', transporte: ['carreto', 'carro', 'carro'] } })
+    assert.equal(editado.status, 200)
+    const depois = await chamar('GET', `/anuncios/${dados.id}`)
+    assert.equal(depois.dados.forma_entrega, 'combinar')
+    assert.equal(depois.dados.transporte, 'carro,carreto')
+
+    // opção que não existe é recusada, sozinha ou no meio das outras
+    assert.equal((await publicar({ ...CAMPOS_VALIDOS, forma_entrega: 'correio' })).status, 400)
+    assert.equal((await publicar({ ...CAMPOS_VALIDOS, forma_entrega: 'retirada,correio' })).status, 400)
+    assert.equal((await publicar({ ...CAMPOS_VALIDOS, transporte: 'mochila,aviao' })).status, 400)
+  })
+})

@@ -28,7 +28,7 @@ function Secao({ secao }) {
         <div className="ins-perguntas">
           {secao.perguntas.map(([pergunta, resposta]) => (
             <details key={pergunta}>
-              <summary>{pergunta}<Icone nome="seta-baixo" tamanho={20} cor="#3E8B22" /></summary>
+              <summary>{pergunta}<span className="ins-seta" aria-hidden="true"><Icone nome="seta-baixo" tamanho={18} cor="#16281C" espessura={2} /></span></summary>
               <p>{resposta}</p>
             </details>
           ))}
@@ -38,7 +38,7 @@ function Secao({ secao }) {
         <div className="ins-cartoes">
           {secao.cartoes.map(([icone, titulo, texto]) => (
             <div className="ins-cartao" key={titulo}>
-              <span className="ins-icone"><Icone nome={icone} tamanho={22} cor="#3E8B22" /></span>
+              <span className="ins-icone"><Icone nome={icone} tamanho={22} cor="#16281C" /></span>
               <b>{titulo}</b>
               <p>{texto}</p>
             </div>
@@ -47,12 +47,12 @@ function Secao({ secao }) {
       )}
       {secao.link && (
         <Link className="ins-link" to={secao.link.para}>
-          {secao.link.texto}<Icone nome="seta-direita" tamanho={18} cor="#3E8B22" />
+          {secao.link.texto}<span className="ins-link-bola" aria-hidden="true"><Icone nome="seta-direita" tamanho={16} cor="#16281C" espessura={2.2} /></span>
         </Link>
       )}
       {secao.externo && (
         <a className="ins-link" href={secao.externo.href} target="_blank" rel="noreferrer">
-          <Icone nome="instagram" tamanho={20} cor="#3E8B22" />{secao.externo.texto}
+          <span className="ins-link-bola" aria-hidden="true"><Icone nome="instagram" tamanho={16} cor="#16281C" /></span>{secao.externo.texto}
         </a>
       )}
     </section>
@@ -92,8 +92,13 @@ export default function Institucional() {
         </nav>
 
         <article className="ins-conteudo">
-          <h1 className="t-titulo-1">{atual.titulo}</h1>
-          <p className="ins-resumo">{atual.resumo}</p>
+          <header className="ins-cabeca">
+            <span className="cracha-ic" aria-hidden="true"><Icone nome="ajuda" tamanho={30} cor="currentColor" espessura={1.7} /></span>
+            <div>
+              <h1 className="t-titulo-1">{atual.titulo}</h1>
+              <p className="ins-resumo">{atual.resumo}</p>
+            </div>
+          </header>
           {atual.aviso && <p className="ins-aviso">{atual.aviso}</p>}
           {atual.secoes.map((s, i) => <Secao key={s.titulo ?? i} secao={s} />)}
         </article>

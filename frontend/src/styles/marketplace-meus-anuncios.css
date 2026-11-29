@@ -75,3 +75,15 @@
 .ma-tag.em_analise { background: #FDECEA; color: #B42318; }
 .ma-analise { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0 !important; padding: 10px 12px; border-radius: 12px; background: #FDF3F2; color: #7A271A; font-size: 14px; line-height: 1.45; }
 .ma-analise svg { flex: none; margin-top: 2px; }
+
+/* Meus anúncios no visual novo (prévia de 28/11, opção A): o cartão deitado como antes, com o preço na
+   etiqueta, o "Disponível" verde-limão, o "Vendido" escuro e o "Continuar rascunho" escuro com o lápis na bolinha */
+.ma-item { padding: 10px; border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
+.ma-foto { border-radius: 18px; }
+.ma-info { padding: 4px 6px 4px 0; }
+.ma-tag { min-height: 26px; padding: 0 11px; border-radius: 999px; font-weight: 800; font-size: 12.5px; }
+.ma-tag.ativo { background: #C6FE32; color: #16281C; }
+.ma-tag.vendido { background: #16281C; color: #C6FE32; }
+.ma-preco { display: flex; margin-top: 8px; }
+.ma-continuar { gap: 10px; min-height: 46px; padding: 0 20px 0 7px; border-radius: 999px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); font-weight: 800; }
+.ma-continuar:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }

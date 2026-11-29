@@ -11,6 +11,7 @@ import { formatarData, formatarPreco, formatarQuantidade } from '../services/for
 import { listarMeusAnuncios } from '../services/mercadoApi.js';
 import { ROTULO_STATUS, nomesDosCampos } from '../services/meusAnuncios.js';
 import '../styles/marketplace-meus-anuncios.css';
+import '../styles/etiqueta-preco.css';
 
 const ABAS = [
   { id: 'todos', rotulo: 'Todos' },
@@ -45,7 +46,7 @@ function Item({ anuncio, onAviso, onMudou }) {
           <AcoesAnuncio anuncio={anuncio} onAviso={onAviso} onMudou={onMudou} />
         </div>
         <Link className="ma-titulo" to={destino}>{titulo}</Link>
-        <p className="ma-preco">{anuncio.preco ? formatarPreco(anuncio.preco) : 'Preço a definir'}</p>
+        <p className="ma-preco"><span className={anuncio.preco ? 'preco-tag' : 'preco-tag sem-preco'}>{anuncio.preco ? formatarPreco(anuncio.preco) : 'Preço a definir'}</span></p>
         {anuncio.status === 'em_analise' && (
           <p className="ma-analise" role="note">
             <Icone nome="alerta" tamanho={16} cor="#B42318" espessura={2} />
@@ -56,7 +57,7 @@ function Item({ anuncio, onAviso, onMudou }) {
           <>
             <p className="ma-falta">{faltando.length ? `Falta preencher: ${faltando.join(', ')}.` : 'Tudo pronto para publicar.'}</p>
             <Link className="ma-continuar" to={destino}>
-              <Icone nome="lapis" tamanho={18} cor="#fff" espessura={1.8} />Continuar rascunho
+              <span className="botao-escuro-bola" aria-hidden="true"><Icone nome="lapis" tamanho={17} cor="#16281C" espessura={1.9} /></span>Continuar rascunho
             </Link>
           </>
         ) : (

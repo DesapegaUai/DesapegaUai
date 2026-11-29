@@ -17,7 +17,7 @@ import {
 } from '../services/mercadoApi.js';
 import { PONTOS_DE_ENCONTRO } from '../services/conversas.js';
 import { pedirAvisosDeMensagem } from '../services/push.js';
-import { CONDICOES, ENTREGAS, LIMITES, TRANSPORTES, validarAnuncio } from '../services/meusAnuncios.js';
+import { CONDICOES, ENTREGAS, LIMITES, TRANSPORTES, alternarOpcao, lerVarias, titulosDe, validarAnuncio } from '../services/meusAnuncios.js';
 import SugestaoDePreco from '../components/SugestaoDePreco.jsx';
 import '../styles/marketplace-acoes.css';
 import '../styles/marketplace-cadastro.css';
@@ -31,7 +31,7 @@ const precoParaTexto = (preco) => (preco ? String(preco).replace('.', ',') : '')
 const formatarCep = (cep) => (cep ?? '').replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d{1,3})/, '$1-$2');
 
 const formularioVazio = () => ({
-  titulo: '', categoria: '', subcategoriaId: '', condicao: '', preco: '', descricao: '', entrega: 'retirada', transporte: '',
+  titulo: '', categoria: '', subcategoriaId: '', condicao: '', preco: '', descricao: '', entrega: ['retirada'], transporte: [],
   cidadeId: '', bairroId: '', referencia: '', rua: '', cep: '', ponto: null, origem: 'bairro', precisao: null, fotos: [],
 });
 
@@ -44,8 +44,8 @@ function formularioDaApi(a) {
     condicao: a.condicao ? a.condicao.charAt(0).toUpperCase() + a.condicao.slice(1) : '',
     preco: precoParaTexto(a.preco),
     descricao: a.descricao ?? '',
-    entrega: a.forma_entrega ?? 'retirada',
-    transporte: a.transporte ?? '',
+    entrega: lerVarias(a.forma_entrega ?? 'retirada'),
+    transporte: lerVarias(a.transporte),
     cidadeId: a.cidade_id ? String(a.cidade_id) : local?.cidade?.id ? String(local.cidade.id) : '',
     bairroId: a.bairro_id ? String(a.bairro_id) : '',
     referencia: a.localizacao ?? '',
@@ -184,7 +184,7 @@ function Formulario({ existente }) {
   }
 
   function mudarCategoria(slug) {
-    setForm((f) => ({ ...f, categoria: slug, subcategoriaId: '', condicao: slug === 'servicos' ? '' : f.condicao, transporte: slug === 'servicos' ? '' : f.transporte }));
+    setForm((f) => ({ ...f, categoria: slug, subcategoriaId: '', condicao: slug === 'servicos' ? '' : f.condicao, transporte: slug === 'servicos' ? [] : f.transporte }));
     setErros((e) => semCampos(e, 'categoria', 'condicao', 'transporte'));
   }
 
@@ -315,8 +315,8 @@ function Formulario({ existente }) {
       subcategoria_id: form.subcategoriaId,
       bairro_id: form.bairroId,
       condicao: ehServico ? '' : form.condicao.toLowerCase(),
-      forma_entrega: form.entrega,
-      transporte: ehServico ? '' : form.transporte,
+      forma_entrega: form.entrega.join(','),
+      transporte: ehServico ? '' : form.transporte.join(','),
       localizacao: form.referencia.trim(),
       rua: form.rua.trim(),
       cep: form.cep.replace(/\D/g, ''),
@@ -451,7 +451,7 @@ function Formulario({ existente }) {
               onDragLeave={() => setArrastando(false)}
               onDrop={(e) => { e.preventDefault(); setArrastando(false); adicionarArquivos(e.dataTransfer.files); }}
               aria-describedby={erros.fotos ? 'cad-fotos-erro' : undefined}>
-              <Icone nome="upload" tamanho={32} cor="#3E8B22" />
+              <span className="cad-drop-balao" aria-hidden="true"><Icone nome="upload" tamanho={28} cor="#16281C" espessura={1.8} /></span>
               <b>Arraste e solte suas fotos aqui</b>
               <span>ou toque para escolher (JPG, PNG ou WebP, até 8 MB cada)</span>
             </button>
@@ -590,31 +590,38 @@ function Formulario({ existente }) {
             </p>
 
             <fieldset className="cad-entrega">
-              <legend>Forma de entrega<em aria-hidden="true"> *</em></legend>
+              <legend>Forma de entrega<em aria-hidden="true"> *</em> <span className="cad-varias">pode marcar mais de uma</span></legend>
               <div className="cad-opcoes">
-                {Object.entries(ENTREGAS).map(([valor, opcao]) => (
-                  <label className={`cad-opcao${form.entrega === valor ? ' on' : ''}`} key={valor}>
-                    <input type="radio" name="entrega" value={valor} checked={form.entrega === valor} onChange={() => mudar('entrega', valor)} />
-                    <span className="cad-radio" aria-hidden="true" />
-                    <span className="cad-opcaotx"><b>{opcao.titulo}</b><i>{opcao.descricao}</i></span>
-                    <Icone nome={valor === 'retirada' ? 'retirada' : 'caminhao'} tamanho={24} cor={form.entrega === valor ? '#3E8B22' : '#8C918B'} />
-                  </label>
-                ))}
+                {Object.entries(ENTREGAS).map(([valor, opcao], indice) => {
+                  const marcada = form.entrega.includes(valor);
+                  return (
+                    <label className={`cad-opcao${marcada ? ' on' : ''}`} key={valor}>
+                      <input type="checkbox" name="entrega" id={indice === 0 ? 'cad-entrega' : undefined} value={valor} checked={marcada} onChange={() => mudar('entrega', alternarOpcao(ENTREGAS, form.entrega, valor))} />
+                      <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#C6FE32" espessura={3} /></span>
+                      <span className="cad-opcaotx"><b>{opcao.titulo}</b><i>{opcao.descricao}</i></span>
+                      <Icone nome={valor === 'retirada' ? 'retirada' : 'caminhao'} tamanho={24} cor={marcada ? '#3E8B22' : '#8C918B'} />
+                    </label>
+                  );
+                })}
               </div>
+              {erros.entrega && <p className="cad-erro" role="alert">{erros.entrega}</p>}
             </fieldset>
 
             {!ehServico && (
               <fieldset className="cad-entrega">
-                <legend>Como levar?<em aria-hidden="true"> *</em></legend>
+                <legend>Como levar?<em aria-hidden="true"> *</em> <span className="cad-varias">pode marcar mais de uma</span></legend>
                 <div className="cad-opcoes tres">
-                  {Object.entries(TRANSPORTES).map(([valor, opcao], indice) => (
-                    <label className={`cad-opcao${form.transporte === valor ? ' on' : ''}`} key={valor}>
-                      <input type="radio" name="transporte" id={indice === 0 ? 'cad-transporte' : undefined} value={valor} checked={form.transporte === valor} onChange={() => mudar('transporte', valor)} />
-                      <span className="cad-radio" aria-hidden="true" />
-                      <span className="cad-opcaotx"><b>{opcao.titulo}</b><i>{opcao.descricao}</i></span>
-                      <Icone nome={opcao.icone} tamanho={24} cor={form.transporte === valor ? '#3E8B22' : '#8C918B'} />
-                    </label>
-                  ))}
+                  {Object.entries(TRANSPORTES).map(([valor, opcao], indice) => {
+                    const marcada = form.transporte.includes(valor);
+                    return (
+                      <label className={`cad-opcao${marcada ? ' on' : ''}`} key={valor}>
+                        <input type="checkbox" name="transporte" id={indice === 0 ? 'cad-transporte' : undefined} value={valor} checked={marcada} onChange={() => mudar('transporte', alternarOpcao(TRANSPORTES, form.transporte, valor))} />
+                        <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#C6FE32" espessura={3} /></span>
+                        <span className="cad-opcaotx"><b>{opcao.titulo}</b><i>{opcao.descricao}</i></span>
+                        <Icone nome={opcao.icone} tamanho={24} cor={marcada ? '#3E8B22' : '#8C918B'} />
+                      </label>
+                    );
+                  })}
                 </div>
                 {erros.transporte && <p className="cad-erro" role="alert">{erros.transporte}</p>}
               </fieldset>
@@ -632,12 +639,12 @@ function Formulario({ existente }) {
             <p className="cad-pvpreco">{preco ? formatarPreco(preco) : 'R$ 0'}</p>
             <div className="cad-pvmeta">
               <span><Icone nome="local" tamanho={17} cor="#8C918B" />{[bairro?.nome, cidade?.nome].filter(Boolean).join(', ') || 'Bairro, cidade'}</span>
-              <span><Icone nome="retirada" tamanho={17} cor="#8C918B" />{ENTREGAS[form.entrega]?.titulo}</span>
-              {!ehServico && TRANSPORTES[form.transporte] && <span><Icone nome={TRANSPORTES[form.transporte].icone} tamanho={17} cor="#8C918B" />{TRANSPORTES[form.transporte].titulo}</span>}
+              {form.entrega.length > 0 && <span><Icone nome="retirada" tamanho={17} cor="#8C918B" />{titulosDe(ENTREGAS, form.entrega).join(' ou ')}</span>}
+              {!ehServico && form.transporte.map((valor) => <span key={valor}><Icone nome={TRANSPORTES[valor].icone} tamanho={17} cor="#8C918B" />{TRANSPORTES[valor].titulo}</span>)}
             </div>
             {!ehServico && form.condicao && <span className="cad-pvtag">{form.condicao}</span>}
             <div className="cad-nota">
-              <Icone nome="mensagens" tamanho={21} cor="#3E8B22" />
+              <span className="cad-nota-ic" aria-hidden="true"><Icone nome="mensagens" tamanho={20} cor="#16281C" /></span>
               <span><b>Negociação via chat</b><i>Não realizamos pagamentos na plataforma.</i></span>
             </div>
             {!temDados && <p className="cad-ajuda">A prévia se completa enquanto você preenche.</p>}
@@ -645,7 +652,7 @@ function Formulario({ existente }) {
 
           <section className="cad-card cad-dicas" aria-labelledby="cad-dicas-titulo">
             <h2 id="cad-dicas-titulo">Dicas para um bom anúncio</h2>
-            <ul>{DICAS.map((d) => <li key={d}><Icone nome="check" tamanho={19} cor="#3E8B22" espessura={2} />{d}</li>)}</ul>
+            <ul>{DICAS.map((d) => <li key={d}><span className="cad-dica-ok" aria-hidden="true"><Icone nome="check" tamanho={15} cor="#16281C" espessura={2.6} /></span>{d}</li>)}</ul>
           </section>
 
           <div className="cad-acoes">
@@ -655,7 +662,7 @@ function Formulario({ existente }) {
               </button>
             )}
             <button type="submit" className="cad-btn solido" disabled={salvando}>
-              <Icone nome="aviao" tamanho={20} cor="#fff" />{salvando ? 'Salvando…' : editandoPublicado ? 'Salvar alterações' : 'Publicar anúncio'}
+              <span className="cad-btn-bola" aria-hidden="true"><Icone nome="aviao" tamanho={19} cor="#16281C" /></span>{salvando ? 'Salvando…' : editandoPublicado ? 'Salvar alterações' : 'Publicar anúncio'}
             </button>
             {editandoPublicado && (
               <button type="button" className="cad-btn fantasma" onClick={cancelar} disabled={salvando}>

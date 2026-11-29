@@ -19,7 +19,8 @@ async function fimDaPagina(page, rodape, copia) {
         topoDaBarra: document.querySelector('.barra-de-baixo').getBoundingClientRect().top,
       }
     }, [rodape, copia])
-    return Math.round(medidas.fimDoRodape - medidas.tela)
+    // meio pixel para menos arredonda para -0, que o toBe não aceita como 0: o || 0 tira o sinal
+    return Math.round(medidas.fimDoRodape - medidas.tela) || 0
   }).toBe(0)
   return medidas
 }

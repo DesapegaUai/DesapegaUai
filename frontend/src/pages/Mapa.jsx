@@ -69,7 +69,8 @@ export default function Mapa() {
     <LayoutMarketplace comAbas={false} comFab={false}>
       <Toast aviso={toast} onFechar={() => setToast(null)} />
       <div className="mapa-pagina">
-        <div className="titulo-pagina">
+        <div className="titulo-pagina cracha">
+          <span className="cracha-ic" aria-hidden="true"><Icone nome="local" tamanho={30} cor="currentColor" espessura={1.7} /></span>
           <h1 className="t-titulo-1">Mapa de anúncios</h1>
           <label className="cont">
             <span className="oculto">Categoria</span>
@@ -93,7 +94,7 @@ export default function Mapa() {
           rotulo="Mapa dos anúncios. Clique em um lugar para buscar a partir dele."
         />
         <p className="mapa-aviso">
-          <Icone nome="escudo-simples" tamanho={18} cor="#3E8B22" />
+          <span className="mapa-aviso-ic" aria-hidden="true"><Icone nome="escudo-simples" tamanho={18} cor="#16281C" /></span>
           <span>Os pontos dos anúncios são aproximados, para proteger quem vende. Clique em um lugar do mapa para buscar a partir dele.</span>
         </p>
         {aviso && <p className="mapa-aviso alerta" role="status"><Icone nome="ajuda" tamanho={18} cor="#9A3412" /><span>{aviso}</span></p>}
