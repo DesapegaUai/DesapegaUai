@@ -57,3 +57,23 @@ test('nenhuma tela mostra dados de exemplo', async ({ page }) => {
     }
   }
 })
+
+// O logo do topo: a bolinha cai, pula pelo letreiro e pousa no "i" cada vez que o site abre ou é recarregado
+// (em 29/11 ela tocava uma vez só por aba, e quem recarregava para ver de novo encontrava o logo parado).
+// Enquanto a entrada toca, o pingo anda (tem o atributo transform); parado no "i", não tem.
+test('o logo: a bolinha pula pelo letreiro ao abrir e ao recarregar; trocar de página dentro do site não repete', async ({ page }) => {
+  const pingo = page.locator('.logo-desapega .logo-pingo').first()
+  await page.goto('/')
+  await expect(pingo).toHaveAttribute('transform', /translate/)
+  await expect(pingo).not.toHaveAttribute('transform', /.+/, { timeout: 15_000 }) // pousou no "i"
+
+  await page.reload()
+  await expect(pingo).toHaveAttribute('transform', /translate/) // recarregou: toca de novo
+  await expect(pingo).not.toHaveAttribute('transform', /.+/, { timeout: 15_000 })
+
+  // outra página do site, sem recarregar: o logo já chega inteiro
+  await page.getByRole('link', { name: 'Ver todos os anúncios' }).first().click()
+  await expect(page).toHaveURL(/\/busca/)
+  await page.waitForTimeout(700)
+  await expect(pingo).not.toHaveAttribute('transform', /.+/, { timeout: 1000 })
+})

@@ -15,25 +15,23 @@ const ESCALA = 4;
 const TRACOS_DOS_BRILHOS = UAI_BRILHOS.split(/(?=M)/);
 const COR_DESAPEGA = [43, 78, 30]; // #2B4E1E, o "Desapega" deste logo
 const ENTRE_PULINHOS_MS = 6000;
-const CHAVE = 'desapegauai:logo-entrou';
 const PARADO = { modo: 'parado' };
 
-// A entrada completa só toca na primeira página da visita: depois disso o logo já chega inteiro
+// A entrada completa toca uma vez cada vez que o site abre ou é recarregado. Trocar de página dentro do site
+// não repete: esta variável vale enquanto a página não recarrega. (Antes ela ficava guardada na aba, e quem
+// recarregava para ver de novo encontrava o logo parado.)
 let jaEntrou = false;
+// só para as fotos dos testes de tela: com esta chave na aba, o logo já chega inteiro
+const CHAVE_SEM_ENTRADA = 'desapegauai:sem-entrada-do-logo';
 function entradaJaTocou() {
   if (jaEntrou) return true;
   try {
-    return sessionStorage.getItem(CHAVE) === '1';
+    return sessionStorage.getItem(CHAVE_SEM_ENTRADA) === '1';
   } catch {
-    return false; // sem o armazenamento (aba anônima ou bloqueado): vale só enquanto a página não recarrega
+    return false; // sem o armazenamento (aba anônima ou bloqueado): a entrada toca normalmente
   }
 }
-function marcarEntrada() {
-  jaEntrou = true;
-  try {
-    sessionStorage.setItem(CHAVE, '1');
-  } catch { /* sem o armazenamento: o jaEntrou acima já resolve */ }
-}
+const marcarEntrada = () => { jaEntrou = true; };
 
 // menos movimento: pedido no aparelho ou no botão de acessibilidade do site
 const semMovimento = () => querMenosMovimento() || document.documentElement.classList.contains('sem-animacao');
@@ -55,8 +53,24 @@ function quandoAAberturaSair(fazer) {
   return () => vigia.disconnect();
 }
 
+// A entrada só começa com a aba na frente: aberta em segundo plano, ela espera a pessoa chegar para não
+// tocar sem ninguém ver. Devolve como cancelar a espera.
+function quandoAAbaAparecer(fazer) {
+  if (!document.hidden) {
+    fazer();
+    return () => {};
+  }
+  const aoMudar = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', aoMudar);
+    fazer();
+  };
+  document.addEventListener('visibilitychange', aoMudar);
+  return () => document.removeEventListener('visibilitychange', aoMudar);
+}
+
 /**
- * O logo do topo do site (prévia de 28/11, opção B). Na primeira página da visita, o letreiro sobe, a bolinha cai,
+ * O logo do topo do site (prévia de 28/11, opção B). Cada vez que o site abre, o letreiro sobe, a bolinha cai,
  * pula de letra em letra e pousa no "i" virando o pingo, e os 3 brilhos aparecem (o mesmo movimento do logo da
  * tela de entrar). Depois, a cada 6 segundos, o pingo dá um pulinho no "i" e cai de novo, com a ondinha verde.
  * Quem pediu menos movimento (no aparelho ou no botão de acessibilidade) vê o logo parado.
@@ -103,11 +117,19 @@ export default function LogoDesapega({ className = '', decorativo = false, entra
 
     let cancelarEspera = () => {};
     if (comEntrada) {
-      cancelarEspera = quandoAAberturaSair(() => {
+      let cancelarAba = () => {};
+      const cancelarAbertura = quandoAAberturaSair(() => {
         if (cancelado) return;
-        marcarEntrada();
-        tocar(FIM, (T) => setQuadro({ modo: 'entrada', T }), esperarPulinho);
+        cancelarAba = quandoAAbaAparecer(() => {
+          if (cancelado) return;
+          marcarEntrada();
+          tocar(FIM, (T) => setQuadro({ modo: 'entrada', T }), esperarPulinho);
+        });
       });
+      cancelarEspera = () => {
+        cancelarAbertura();
+        cancelarAba();
+      };
     } else {
       esperarPulinho();
     }
