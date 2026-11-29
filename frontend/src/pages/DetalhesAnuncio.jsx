@@ -21,6 +21,8 @@ import { ENTREGAS, TRANSPORTES, titulosDe } from '../services/meusAnuncios.js';
 import { useSessao } from '../services/sessao.js';
 import { ouvir } from '../services/tempoReal.js';
 import '../styles/marketplace-detalhes.css';
+import '../styles/etiqueta-preco.css';
+import '../styles/carinha-uai.css';
 import '../styles/marketplace-perfil-publico.css';
 
 const SEGURANCA = [
@@ -182,7 +184,7 @@ function Conteudo({ anuncio: inicial }) {
                 rotulo={`Região aproximada do anúncio em ${lugar.bairro.nome}, ${lugar.cidade.nome}`}
               />
               <p className="det-privado">
-                <Icone nome="cadeado" tamanho={18} cor="#3E8B22" />
+                <span className="det-privado-ic" aria-hidden="true"><Icone nome="cadeado" tamanho={17} cor="#16281C" /></span>
                 {anuncio.meu
                   ? `Só você vê o ponto exato${lugar.rua ? `, o endereço (${lugar.rua})` : ''}${lugar.cep ? ` e o CEP (${lugar.cep.replace(/(\d{5})(\d{3})/, '$1-$2')})` : ''}. Os outros veem a região aproximada.`
                   : 'A região é aproximada para proteger o endereço de quem vende. Combine o local de encontro pelo chat.'}
@@ -200,7 +202,7 @@ function Conteudo({ anuncio: inicial }) {
               <h1>{anuncio.titulo}</h1>
               <MenuDoAnuncio anuncio={anuncio} logado={Boolean(usuario)} onAviso={avisar} onEntrar={() => navegar('/entrar')} />
             </div>
-            <p className="det-preco">{formatarPreco(anuncio.preco)}</p>
+            <p className="det-preco"><span className="preco-tag">{formatarPreco(anuncio.preco)}</span></p>
             {anuncio.baixou && (
               <p className="det-baixou">
                 <Icone nome="seta-baixo" tamanho={16} cor="#2F6B19" espessura={2.4} />
@@ -214,7 +216,7 @@ function Conteudo({ anuncio: inicial }) {
                 <p className="det-seu">Este anúncio é seu.</p>
                 {!vendido && (
                   <Link className="det-btn solido" to={`/anuncios/${anuncio.id}/editar`}>
-                    <Icone nome="lapis" tamanho={20} cor="#fff" espessura={1.8} />Editar anúncio
+                    <span className="det-btn-bola" aria-hidden="true"><Icone nome="lapis" tamanho={19} cor="#16281C" espessura={1.9} /></span>Editar anúncio
                   </Link>
                 )}
                 <Link className="det-btn" to="/meus-anuncios">Ver meus anúncios</Link>
@@ -222,10 +224,10 @@ function Conteudo({ anuncio: inicial }) {
             ) : (
               <>
                 <button type="button" className="det-btn solido" onClick={conversar} disabled={vendido}>
-                  <Icone nome="mensagens" tamanho={21} cor="#fff" />{vendido ? 'Anúncio vendido' : 'Conversar'}
+                  <span className="det-btn-bola" aria-hidden="true"><Icone nome="mensagens" tamanho={20} cor="#16281C" /></span>{vendido ? 'Anúncio vendido' : 'Conversar'}
                 </button>
                 <button type="button" className={`det-btn${anuncio.favoritado ? ' salvo' : ''}`} aria-pressed={anuncio.favoritado} onClick={() => favoritarAnuncio(anuncio)}>
-                  <Icone nome="favorito" tamanho={21} cor="#3E8B22" preenchimento={anuncio.favoritado ? '#3E8B22' : 'none'} />
+                  <Icone nome="favorito" tamanho={21} cor={anuncio.favoritado ? '#16281C' : '#3E8B22'} preenchimento={anuncio.favoritado ? '#16281C' : 'none'} />
                   {anuncio.favoritado ? 'Salvo nos favoritos' : 'Favoritar'}
                 </button>
                 {/* favoritou, acompanha: quem salvou é avisado quando o preço baixa */}
@@ -267,14 +269,14 @@ function Conteudo({ anuncio: inicial }) {
               </figure>
             )}
             <p className="det-privado">
-              <Icone nome="cadeado" tamanho={18} cor="#3E8B22" />
+              <span className="det-privado-ic" aria-hidden="true"><Icone nome="cadeado" tamanho={17} cor="#16281C" /></span>
               O telefone e o e-mail do vendedor não aparecem no anúncio. O contato é feito somente pelo chat.
             </p>
           </section>
 
           <section className="det-bloco det-seguranca" aria-labelledby="det-seguranca">
             <h2 id="det-seguranca">Negocie com segurança</h2>
-            <ul>{SEGURANCA.map((s) => <li key={s.texto}><Icone nome={s.icone} tamanho={20} cor="#4CA02B" />{s.texto}</li>)}</ul>
+            <ul>{SEGURANCA.map((s) => <li key={s.texto}><span className="det-seg-ic" aria-hidden="true"><Icone nome={s.icone} tamanho={20} cor="#3E8B22" /></span>{s.texto}</li>)}</ul>
           </section>
         </aside>
       </div>
@@ -317,11 +319,16 @@ export default function DetalhesAnuncio() {
   return (
     <LayoutMarketplace comFab={false}>
       {anuncio ? <Conteudo key={anuncio.id} anuncio={anuncio} /> : (
-        <div className="det-vazio">
-          <Icone nome="etiqueta" tamanho={40} cor="#4CA02B" />
+        <div className={carregando ? 'det-vazio' : 'det-vazio nao-encontrada'}>
+          {carregando
+            ? <Icone nome="etiqueta" tamanho={40} cor="#4CA02B" />
+            : <span className="vazio-balao" aria-hidden="true"><Icone nome="etiqueta" tamanho={34} cor="#16281C" espessura={1.8} /></span>}
           <h1>{carregando ? 'Carregando anúncio…' : 'Anúncio não encontrado'}</h1>
           <p>{carregando ? 'Aguarde enquanto buscamos os detalhes.' : (atual?.erro && !/não encontrado/i.test(atual.erro) ? atual.erro : 'Ele pode ter sido vendido ou excluído.')}</p>
-          <Link to="/busca">Ver anúncios perto de você</Link>
+          <Link className={carregando ? undefined : 'botao-escuro nao-encontrada-voltar'} to="/busca">
+            Ver anúncios perto de você
+            {!carregando && <span className="botao-escuro-bola" aria-hidden="true"><Icone nome="seta-direita" tamanho={17} cor="currentColor" espessura={2.4} /></span>}
+          </Link>
         </div>
       )}
     </LayoutMarketplace>
