@@ -67,6 +67,11 @@ export default function Busca() {
 
       <BarraDeRaio total={dados?.total} carregando={feed.carregando} semConexao={feed.semConexao} />
 
+      {/* a busca perdoa erro de digitação: quando o servidor troca uma palavra, a tela diz qual texto valeu */}
+      {dados?.busca_corrigida && (
+        <p className="bus-corrigida" role="status">Mostrando resultados para <b>“{dados.busca_corrigida}”</b>.</p>
+      )}
+
       <PainelComparacao dados={comparacao} />
 
       {!dados && !feed.erro && <p className="bus-vazio" role="status">Carregando anúncios…</p>}

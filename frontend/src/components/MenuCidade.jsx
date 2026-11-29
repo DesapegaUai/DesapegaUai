@@ -4,7 +4,8 @@ import Icone from './IconeMarketplace.jsx';
 import {
   RAIOS, TEXTO_DO_STATUS, ativarGps, atualizarAgora, definirRaio, desativarGps, motivoSemGps, useLocalizacao, usarLocalManual,
 } from '../services/localizacao.js';
-import { bairrosDaCidade, listarCidades, simplificar } from '../services/locais.js';
+import { buscarPorNome } from '../services/buscaTolerante.js';
+import { bairrosDaCidade, listarCidades } from '../services/locais.js';
 import '../styles/marketplace-cidade.css';
 
 // o que aparece ao lado do nome do bairro, numa etiqueta discreta
@@ -96,15 +97,10 @@ export default function MenuCidade({ posicao, ancoraRef, onFechar }) {
     if (window.matchMedia?.('(hover: hover)').matches) buscaBairroRef.current?.focus();
   }, [bairroAberto]);
 
-  const visiveis = useMemo(() => {
-    const termo = simplificar(filtro);
-    return termo ? cidades.filter((c) => simplificar(c.nome).includes(termo)) : cidades;
-  }, [cidades, filtro]);
+  // a busca perdoa erro de digitação: "Texeiras" acha "Teixeiras"
+  const visiveis = useMemo(() => buscarPorNome(cidades, filtro), [cidades, filtro]);
 
-  const bairrosVisiveis = useMemo(() => {
-    const termo = simplificar(filtroBairro);
-    return termo ? bairros.filter((b) => simplificar(b.nome).includes(termo)) : bairros;
-  }, [bairros, filtroBairro]);
+  const bairrosVisiveis = useMemo(() => buscarPorNome(bairros, filtroBairro), [bairros, filtroBairro]);
 
   function escolherCidade(cidade) {
     setFiltro('');

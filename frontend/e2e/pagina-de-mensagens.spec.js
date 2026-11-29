@@ -130,4 +130,20 @@ test.describe('Página de Mensagens', () => {
     await contexto.close()
     await doVendedor.close()
   })
+
+  test('a busca de conversas não liga para acento e perdoa erro de digitação', async ({ page }) => {
+    const erros = vigiarErros(page)
+    await entrarComo(page, 2)
+    await page.goto('/conversas')
+    const lista = page.getByRole('region', { name: 'Lista de conversas' })
+    const busca = page.getByLabel('Buscar por nome ou produto')
+    await expect(lista).toContainText('Diego')
+    await busca.fill('diogo') // o nome é Diego
+    await expect(lista).toContainText('Diego')
+    await busca.fill('ar fryer') // o anúncio é "Air fryer 4L"
+    await expect(lista).toContainText('Diego')
+    await busca.fill('xyzxyz')
+    await expect(lista).toContainText('Nenhuma conversa com "xyzxyz".')
+    expect(erros).toEqual([])
+  })
 })
