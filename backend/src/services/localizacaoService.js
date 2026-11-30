@@ -403,7 +403,7 @@ export const raiosDisponiveis = () => ({ raios: RAIOS, minimo_km: RAIO_MINIMO_KM
 export async function localizacaoDoAnuncio(anuncioId, usuarioId) {
   const l = await repo.buscarLocalizacaoDoAnuncio(anuncioId)
   const dono = l && Number(l.usuario_id) === Number(usuarioId)
-  if (!l || (['rascunho', 'em_analise'].includes(l.status) && !dono)) throw erro(404, 'Anúncio não encontrado.', 'ANUNCIO_NAO_ENCONTRADO')
+  if (!l || (['rascunho', 'em_analise', 'verificacao'].includes(l.status) && !dono)) throw erro(404, 'Anúncio não encontrado.', 'ANUNCIO_NAO_ENCONTRADO')
   return { anuncio_id: anuncioId, eh_meu: Boolean(dono), localizacao: localizacaoVisivel(l, dono) }
 }
 

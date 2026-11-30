@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import AcoesAnuncio from '../components/AcoesAnuncio.jsx';
 import { CarinhaUai } from '../components/CarinhaUai.jsx';
 import useAvisoDaNavegacao from '../hooks/useAvisoDaNavegacao.js';
@@ -7,6 +7,7 @@ import LayoutPainel from '../components/LayoutPainel.jsx';
 import Icone from '../components/IconeMarketplace.jsx';
 import SemFoto from '../components/SemFoto.jsx';
 import Toast from '../components/Toast.jsx';
+import VerificacaoDePosse, { AvisoDeVerificacao } from '../components/VerificacaoDePosse.jsx';
 import { formatarData, formatarPreco, formatarQuantidade } from '../services/formatar.js';
 import { listarMeusAnuncios } from '../services/mercadoApi.js';
 import { ROTULO_STATUS, nomesDosCampos } from '../services/meusAnuncios.js';
@@ -53,6 +54,7 @@ function Item({ anuncio, onAviso, onMudou }) {
             Saiu da busca porque recebeu denúncias. A equipe do DesapegaUai está revisando e avisa você quando terminar.
           </p>
         )}
+        {anuncio.status === 'verificacao' && <AvisoDeVerificacao anuncio={anuncio} onConcluida={onMudou} onAviso={onAviso} />}
         {rascunho ? (
           <>
             <p className="ma-falta">{faltando.length ? `Falta preencher: ${faltando.join(', ')}.` : 'Tudo pronto para publicar.'}</p>
@@ -77,6 +79,10 @@ export default function MeusAnuncios() {
   const [parametros, setParametros] = useSearchParams();
   const [anuncios, setAnuncios] = useState(null);
   const [erro, setErro] = useState(null);
+  // logo depois de publicar com sinal de risco, o Anunciar manda para cá o anúncio e o código: a janela já abre
+  const { state } = useLocation();
+  const [verificar, setVerificar] = useState(() => state?.verificar ?? null);
+  const fecharVerificacao = useCallback(() => setVerificar(null), []);
   const [toast, setToast] = useAvisoDaNavegacao();
 
   const carregar = useCallback(() => {
@@ -98,6 +104,7 @@ export default function MeusAnuncios() {
   return (
     <LayoutPainel classeMain="ma-main">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
+      {verificar && <VerificacaoDePosse anuncio={verificar.anuncio} verificacao={verificar.verificacao} onFechar={fecharVerificacao} onConcluida={() => carregar()} />}
 
       <div className="ma-cabeca">
         <div className="ma-titulo">

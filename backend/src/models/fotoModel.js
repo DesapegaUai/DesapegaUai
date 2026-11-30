@@ -4,8 +4,8 @@ import { db } from '../config/db.js'
 
 export async function criar(dados, conexao = db) {
   const [resultado] = await conexao.query(
-    'INSERT INTO foto_anuncio (anuncio_id, arquivo, ordem) VALUES (?, ?, ?)',
-    [dados.anuncio_id, dados.arquivo, dados.ordem],
+    'INSERT INTO foto_anuncio (anuncio_id, arquivo, ordem, hash_visual) VALUES (?, ?, ?, ?)',
+    [dados.anuncio_id, dados.arquivo, dados.ordem, dados.hash_visual ?? null],
   )
 
   return resultado.insertId
@@ -14,7 +14,7 @@ export async function criar(dados, conexao = db) {
 // ordem 0 é a capa
 export async function listarPorAnuncio(anuncioId, conexao = db) {
   const [linhas] = await conexao.query(
-    `SELECT id, arquivo, ordem
+    `SELECT id, arquivo, ordem, hash_visual
        FROM foto_anuncio
       WHERE anuncio_id = ?
       ORDER BY ordem, id`,

@@ -1,0 +1,36 @@
+/* Denunciar perfil no crachá do perfil público (prévia de 29/11, parte 3, opção A): a mesma etiqueta "Denunciar" do
+   topo da conversa (vermelho suave, a bandeira na bolinha branca), no canto de cima do crachá. Depois de denunciar
+   vira "Denunciado", cinza, com o ✓. No celular fica só a bolinha (o nome continua no aria-label). */
+.pub-topo:has(> .pub-denunciar) { position: relative; }
+.pub-denunciar {
+  position: absolute; top: 18px; right: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 5px;
+  border: 0; border-radius: 999px; background: #FDF3F2; font: inherit; cursor: pointer; transition: background-color .15s ease, box-shadow .15s ease;
+}
+.pub-denunciar-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #B42318; }
+.pub-denunciar-nome { font-weight: 700; font-size: 14.5px; line-height: 1; color: #B42318; white-space: nowrap; }
+.pub-denunciar:focus-visible { outline: 2px solid #B42318; outline-offset: 2px; }
+.pub-denunciar.feita { background: #F2F2F0; }
+.pub-denunciar.feita .pub-denunciar-ic { color: #8C918B; }
+.pub-denunciar.feita .pub-denunciar-nome { color: #6B726C; }
+@media (hover: hover) {
+  .pub-denunciar:not(.feita):hover { background: #FBE4E1; box-shadow: inset 0 0 0 1.5px #F2C4BE; }
+}
+
+/* o crachá abre espaço para a etiqueta: no computador os números descem um pouco; quando os números vão para
+   baixo (tablet e celular), o nome não passa por baixo dela */
+@media (min-width: 901px) {
+  .pub-topo:has(> .pub-denunciar) .pub-numeros { margin-top: 46px; }
+}
+@media (max-width: 900px) {
+  .pub-topo:has(> .pub-denunciar) .pub-quem { padding-right: 132px; }
+}
+@media (max-width: 600px) {
+  .pub-denunciar { top: 14px; right: 14px; width: 42px; padding: 0; justify-content: center; background: rgba(255, 255, 255, .85); }
+  .pub-denunciar.feita { background: rgba(242, 242, 240, .92); }
+  .pub-denunciar-ic { background: transparent; }
+  .pub-denunciar-nome { display: none; }
+  .pub-topo:has(> .pub-denunciar) .pub-quem { padding-right: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pub-denunciar { transition: none; }
+}

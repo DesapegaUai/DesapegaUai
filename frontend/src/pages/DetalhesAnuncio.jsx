@@ -252,8 +252,11 @@ function Conteudo({ anuncio: inicial }) {
                   : <span className="det-avatar" aria-hidden="true">{anuncio.vendedor.iniciais}</span>}
               </Link>
               <span>
-                <Link className="link-perfil" to={`/usuario/${vendedorId}`} title="Ver perfil"><b>{anuncio.vendedor.nome}</b></Link><i>No DesapegaUai desde {anuncio.vendedor.desde}</i>
-                {anuncio.vendedor.vinculo_academico && <SeloVinculo />}
+                <span className="nome-com-selo">
+                  <Link className="link-perfil" to={`/usuario/${vendedorId}`} title="Ver perfil"><b>{anuncio.vendedor.nome}</b></Link>
+                  {anuncio.vendedor.vinculo_academico && <SeloVinculo tamanho={18} />}
+                </span>
+                <i>No DesapegaUai desde {anuncio.vendedor.desde}</i>
                 <span className="det-reputacao">
                   {notas.qtd ? (
                     <><Estrelas nota={notas.media} /><b>{textoDaMedia(notas.media)}</b><span>· {notas.qtd} {notas.qtd === 1 ? 'avaliação' : 'avaliações'}</span>

@@ -32,6 +32,9 @@ function criar() {
   })
   socket.on('disconnect', (motivo) => {
     mudarEstado({ conectado: false, reconectando: motivo !== 'io client disconnect', quedas: estado.quedas + 1 })
+    // o servidor derrubou: a sessão deste aparelho foi encerrada (saiu, encerraram em outro aparelho, bloqueio,
+    // login vencido). O sessao.js confere quem está logado e reconecta (como visitante, se for o caso).
+    if (motivo === 'io server disconnect') window.dispatchEvent(new Event('desapegauai:tempo-real-encerrado'))
   })
   socket.on('connect_error', () => mudarEstado({ conectado: false, reconectando: true }))
   document.addEventListener('visibilitychange', avisarSeEstaNaTela)

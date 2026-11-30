@@ -41,14 +41,14 @@ export async function listarCards(usuarioId, { categoriaId, ordenar, pagina, por
     `SELECT COUNT(*) AS total
        FROM favorito fav
        JOIN anuncio a ON a.id = fav.anuncio_id
-      WHERE fav.usuario_id = ? AND a.status <> 'em_analise' ${filtro}`,
+      WHERE fav.usuario_id = ? AND a.status NOT IN ('em_analise', 'verificacao') ${filtro}`,
     valores,
   )
 
   const [linhas] = await db.query(
     `${sqlDoCard()}
        JOIN favorito fav ON fav.anuncio_id = a.id
-      WHERE fav.usuario_id = ? AND a.status <> 'em_analise' ${filtro}
+      WHERE fav.usuario_id = ? AND a.status NOT IN ('em_analise', 'verificacao') ${filtro}
       ORDER BY ${ORDENS[ordenar]}
       LIMIT ? OFFSET ?`,
     [...valores, porPagina, (pagina - 1) * porPagina],

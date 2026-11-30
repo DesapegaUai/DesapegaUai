@@ -134,6 +134,13 @@ export async function conferirFotos({ corrigir = false, idadeMinimaMs = 60 * 60 
     }
     relatorio.semArquivo.push({ tipo: 'audio_chat', id: mensagem.id, conversa_id: mensagem.conversa_id, corrigido: corrigir })
   }
+  // fotos da verificação de posse (evidência da análise de risco): pasta privada verificacoes/<anúncio>
+  const [evidencias] = await db.query('SELECT anuncio_id, evidencia FROM analise_risco WHERE evidencia IS NOT NULL')
+  const daVerificacao = new Map(anuncios.map((a) => [a.id, new Set()]))
+  for (const e of evidencias) daVerificacao.get(e.anuncio_id)?.add(`${e.evidencia}.webp`)
+  relatorio.registros += evidencias.length
+  await conferirPasta(PASTA_PRIVADA, path.join(PASTA_PRIVADA, 'verificacoes'), daVerificacao, (nome) => /^[a-f0-9]{32}\.webp$/.test(nome), 'pasta de verificação')
+
   await conferirPasta(PASTA_PRIVADA, path.join(PASTA_PRIVADA, 'conversas'), daConversa, (nome) => FOTO_DO_CHAT.test(nome) || VIDEO_DO_CHAT.test(nome) || AUDIO_DO_CHAT.test(nome), 'pasta de conversa')
 
   registrar('fotos.conferencia', { arquivos: relatorio.arquivos, registros: relatorio.registros, orfaos: relatorio.orfaos.length, sem_arquivo: relatorio.semArquivo.length, corrigir })

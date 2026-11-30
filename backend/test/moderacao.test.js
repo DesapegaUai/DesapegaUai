@@ -78,7 +78,7 @@ function formulario(campos, arquivos = []) {
   for (const { campo, dados, tipo = 'image/jpeg', nome = 'foto.jpg' } of arquivos) form.append(campo, new Blob([dados], { type: tipo }), nome)
   return form
 }
-const CAMPOS_DO_ANUNCIO = { titulo: `${MARCA}: bicicleta`, preco: 300, categoria_id: 1, subcategoria_id: 1, bairro_id: 1, condicao: 'usado', forma_entrega: 'retirada' }
+const CAMPOS_DO_ANUNCIO = { titulo: `${MARCA}: bicicleta`, preco: 300, categoria_id: 1, subcategoria_id: 1, bairro_id: 1, condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada' }
 const contarMensagens = async () => (await db.query('SELECT COUNT(*) AS n FROM mensagem WHERE conversa_id = ?', [CONVERSA]))[0][0].n
 const contarAnuncios = async () => (await db.query('SELECT COUNT(*) AS n FROM anuncio WHERE usuario_id = 1'))[0][0].n
 const arquivosDaConversa = async () => (await readdir(pastaDaConversa(CONVERSA)).catch(() => [])).length

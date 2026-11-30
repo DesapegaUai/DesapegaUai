@@ -20,7 +20,9 @@ import {
 import '../styles/marketplace-acoes.css';
 import '../styles/marketplace-avaliacao.css';
 import PreferenciasAvisos from '../components/PreferenciasAvisos.jsx';
+import AparelhosConectados from '../components/AparelhosConectados.jsx';
 import { CarinhaUai } from '../components/CarinhaUai.jsx';
+import SeloVinculo from '../components/SeloVinculo.jsx';
 import { motivoSemPush } from '../services/push.js';
 
 /**
@@ -44,6 +46,9 @@ export default function Perfil() {
   const [preferenciasAbertas, setPreferenciasAbertas] = useState(false);
   const fecharPreferencias = useCallback(() => setPreferenciasAbertas(false), []);
   const [privacidadeAberta, setPrivacidadeAberta] = useState(false);
+  // Segurança da conta (aparelhos conectados); o aviso "Novo acesso" do sininho abre direto em /perfil#aparelhos
+  const [segurancaAberta, setSegurancaAberta] = useState(hash === '#aparelhos');
+  const fecharSeguranca = useCallback(() => setSegurancaAberta(false), []);
   const [excluindoConta, setExcluindoConta] = useState(false);
   const [removendoFoto, setRemovendoFoto] = useState(false);
   const fotoRef = useRef(null);
@@ -82,7 +87,7 @@ export default function Perfil() {
     : null;
   const estadoDoItem = {
     Notificações: estadoDosAvisos,
-    'Verificação de conta': perfil.vinculo_academico ? { texto: 'Verificado', cor: 'verde' } : { texto: 'Ganhar selo', cor: 'limao' },
+    'Verificação de conta': perfil.vinculo_academico ? { texto: 'Verificado', cor: 'azul', selo: true } : { texto: 'Ganhar selo', cor: 'limao' },
     Endereços: { texto: 'Em breve', cor: 'cinza' },
   };
 
@@ -152,9 +157,15 @@ export default function Perfil() {
     return () => document.removeEventListener('keydown', aoTeclar);
   }, [fotoMenuAberto]);
 
+  // /perfil#aparelhos (o aviso de novo acesso no sininho, com o perfil já aberto) → abre a Segurança da conta
+  const [hashVisto, setHashVisto] = useState(hash);
+  if (hash !== hashVisto) {
+    setHashVisto(hash);
+    if (hash === '#aparelhos') setSegurancaAberta(true);
+  }
   // /perfil#avaliacoes → rola até o bloco
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+    if (hash && hash !== '#aparelhos') document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
   }, [hash]);
 
   // escolheu a foto: antes de enviar, abre o ajuste (arrastar e aproximar dentro do círculo)
@@ -226,6 +237,8 @@ export default function Perfil() {
       window.location.assign('/');
     } catch (erro) {
       setExcluindoConta(false);
+      // desistiu na janela "Confirme que é você": nada aconteceu, a janela de privacidade continua aberta
+      if (erro.codigo === 'CONFIRMACAO_CANCELADA') return;
       setPrivacidadeAberta(false);
       avisar({ tipo: 'erro', titulo: 'Não foi possível excluir a conta', texto: erro.message });
     }
@@ -239,6 +252,7 @@ export default function Perfil() {
     <LayoutPainel foto={perfil.foto_url} classeMain="meu-perfil">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
       {preferenciasAbertas && <PreferenciasAvisos onFechar={fecharPreferencias} />}
+      {segurancaAberta && <AparelhosConectados onFechar={fecharSeguranca} onAviso={avisar} />}
       {privacidadeAberta && createPortal(
         <div className="telas-marketplace">
           <div className="acoes-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget && !excluindoConta) setPrivacidadeAberta(false); }}>
@@ -283,12 +297,11 @@ export default function Perfil() {
               <input ref={fotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="oculto" tabIndex={-1} aria-hidden="true" disabled={enviandoFoto} onChange={escolherFoto} />
             </div>
             <div className="hero-txt">
-              <h1 className="hname">{perfil.nome}</h1>
+              <h1 className="hname"><span className="nome-com-selo">{perfil.nome}{perfil.vinculo_academico && <SeloVinculo tamanho={28} anel />}</span></h1>
               <div className="huser">{perfil.usuario}</div>
               <div className="cracha-selos">
                 {perfil.membroDesde && <span className="selo-data"><Icone nome="calendario" tamanho={14} cor="currentColor" espessura={2} />desde {perfil.membroDesde}</span>}
                 <span className="selo-rep">{selo}</span>
-                {perfil.vinculo_academico && <span className="selo-vinculo"><Icone nome="verificado" tamanho={14} cor="currentColor" espessura={2} />Vínculo acadêmico</span>}
               </div>
             </div>
           </div>
@@ -393,7 +406,7 @@ export default function Perfil() {
                 <span className="ib"><Icone nome={l.icone} tamanho={22} cor="#3E8B22" espessura={1.7} /></span>
                 <span className="tx"><b>{l.titulo}</b><i>{l.descricao}</i></span>
                 {estado
-                  ? <span className={`estado ${estado.cor}`}>{estado.texto}</span>
+                  ? <span className={`estado ${estado.cor}`}>{estado.selo && <SeloVinculo tamanho={14} focavel={false} />}{estado.texto}</span>
                   : <span className="seta-redonda"><Icone nome="seta-direita" tamanho={16} cor="currentColor" espessura={2} /></span>}
               </>
             );
@@ -407,6 +420,13 @@ export default function Perfil() {
             if (l.titulo === 'Privacidade') {
               return (
                 <button type="button" className="lk" key={l.titulo} aria-haspopup="dialog" onClick={() => setPrivacidadeAberta(true)}>
+                  {conteudo}
+                </button>
+              );
+            }
+            if (l.titulo === 'Segurança da conta') {
+              return (
+                <button type="button" className="lk" key={l.titulo} aria-haspopup="dialog" onClick={() => setSegurancaAberta(true)}>
                   {conteudo}
                 </button>
               );
@@ -498,7 +518,7 @@ export default function Perfil() {
             </div>
             <div className="rrow">
               <span className="l"><Icone nome="escudo-simples" tamanho={20} cor="#4CA02B" espessura={1.7} />Vínculo acadêmico</span>
-              <span className="v">{perfil.vinculo_academico ? <span className="selo-rep">Verificado</span> : 'Não verificado'}</span>
+              <span className="v">{perfil.vinculo_academico ? <span className="vinculo-ok"><SeloVinculo tamanho={18} />Verificado</span> : 'Não verificado'}</span>
             </div>
           </div>
         </section>

@@ -146,6 +146,56 @@ O login é só com a conta Google. A API confere a credencial com o Google e gua
 - **Evidência:** HTTP 401 {"erro":"Faça login para continuar.","codigo":"NAO_AUTENTICADO","status":401}
 - **Status:** Aprovado
 
+### 3.1.1 Proteção contra roubo de conta (29/11/2026)
+
+Desde 29/11 cada login é uma sessão guardada no banco (tabela `sessao`, um aparelho por linha). O cookie leva a chave da sessão dentro do token assinado; sem a sessão aberta, o token não vale, mesmo com a assinatura certa. Os testes ficam em `backend/test/protecao-de-contas.test.js` (22 testes) e rodam com `npm test`.
+
+| Id | O que confere | Resultado esperado | Teste que comprova | Status |
+| --- | --- | --- | --- | --- |
+| AUT-13 | Token assinado com o segredo certo, mas sem sessão aberta (ou com uma chave inventada) | HTTP 401 | `seguranca.test.js`: "token inválido, de outro segredo, vencido ou sem assinatura: 401" | Aprovado |
+| AUT-14 | Sair da conta encerra só este aparelho: a cópia do cookie para de valer, o outro aparelho continua | 401 no cookie de antes, 200 no outro aparelho | "sair encerra só este aparelho…" | Aprovado |
+| AUT-15 | **Tempo real depois de sair** (falha alta da auditoria de 29/11: a conexão aberta continuava recebendo e mandando mensagens) | A conexão cai na hora (`io server disconnect`) | "sair da conta derruba a conexão aberta com aquele cookie" | Aprovado |
+| AUT-16 | Encerrar um aparelho por outro aparelho derruba o tempo real dele e mantém o deste | O de lá cai, o daqui continua | "encerrar o aparelho em outro aparelho derruba a conexão dele…" | Aprovado |
+| AUT-17 | Sessão encerrada por fora (script da equipe, outro processo) tenta mandar mensagem pelo tempo real | Recusado, a conexão cai e nada é gravado | "a sessão encerrada por fora (script da equipe) não consegue mais mandar mensagem" | Aprovado |
+| IDOR-22 | Encerrar a sessão de outra pessoa pelo id | HTTP 404 e a sessão dela continua | "encerrar um aparelho: só da própria conta (o de outra pessoa dá 404), e não o atual" | Aprovado |
+| AUT-18 | Lista de aparelhos: só os da própria conta, sem a chave da sessão, sem IP nem localização | A outra conta não vê; nenhum campo `chave` | "cada login é um aparelho; a lista mostra os da própria conta…" | Aprovado |
+| AUT-19 | Cookie do Chrome no Android usado num Firefox no Windows (cookie copiado) | 401, a sessão cai também na origem e a pessoa recebe "Bloqueamos um acesso suspeito" | "o login do celular usado num Firefox no Windows cai e a pessoa é avisada" | Aprovado |
+| AUT-20 | Aviso de novo acesso: aparelho que a conta nunca usou | Aviso no sininho e no celular; o mesmo aparelho e o primeiro login da conta não avisam | "primeiro login da conta não avisa; aparelho novo avisa…" | Aprovado |
+| AUT-21 | Excluir a conta, trocar o telefone e encerrar aparelhos mais de 10 minutos depois de entrar | HTTP 403 `CONFIRMACAO_NECESSARIA` até confirmar com o Google (mesma conta, credencial de agora); vale só na sessão que confirmou | os 5 testes de "Confirmação com o Google para o que é importante" | Aprovado |
+| AUT-22 | Login do Google: e-mail não verificado, emissor que não é o Google, sem `sub` | HTTP 401 | "e-mail não verificado, emissor que não é o Google ou sem sub: 401" | Aprovado |
+| AUT-23 | 10 textos ou fotos recusados pela moderação em 30 minutos | Conta bloqueada por 1 h, sessões encerradas, login responde 403 `CONTA_BLOQUEADA` com até quando | "10 recusas da moderação em pouco tempo bloqueiam…" | Aprovado |
+| AUT-24 | 3 pessoas diferentes denunciando a conta pelo chat (30 dias) | Conta bloqueada por 3 dias até a equipe revisar (`npm run bloqueios`) | "3 pessoas diferentes denunciando bloqueiam até a equipe revisar" | Aprovado |
+| AUT-25 | Encerrar a sessão apaga a inscrição de notificação no celular daquele aparelho | A inscrição sai (o aparelho para de receber trecho de mensagem) | "encerrar a sessão apaga a notificação no celular daquele aparelho" | Aprovado |
+
+Limites conhecidos: o cookie copiado para o MESMO navegador e sistema (Chrome no Windows para Chrome no Windows) não é reconhecido como outro aparelho; a proteção, nesse caso, é o aviso de novo acesso no login e o "Encerrar" na lista de aparelhos. As contas de exemplo do seed ficam fora do aviso de novo acesso e do bloqueio automático (não existem para login no site publicado e são usadas pelos testes o tempo todo).
+
+### 3.1.2 Segurança dos anúncios (29/11/2026)
+
+Testes em `backend/test/seguranca-dos-anuncios.test.js` (integração, pela API) e `backend/test/seguranca-dos-anuncios-unitarios.test.js` (41 testes unitários das regras, sem API e sem banco).
+
+| Id | O que confere | Resultado esperado | Status |
+| --- | --- | --- | --- |
+| ANU-01 | Publicar sem a declaração de que o produto é seu e pode ser vendido (também ao publicar um rascunho) | 400 `DECLARACAO_NECESSARIA`; a data da declaração fica gravada | Aprovado |
+| ANU-02 | Descrição com menos de 10 letras, link no anúncio, pedido de pagamento adiantado, cigarro eletrônico | 400 / 422 `LINK_NAO_PERMITIDO` / 422 `CONTEUDO_PROIBIDO` | Aprovado |
+| ANU-03 | A mesma pessoa publica um anúncio igual (mesmo título e categoria) | 409 `ANUNCIO_DUPLICADO` | Aprovado |
+| ANU-04 | 10 anúncios na última hora (ou 30 no dia) | 429 `MUITOS_ANUNCIOS` e ocorrência registrada | Aprovado |
+| ANU-05 | Duas fotos iguais no mesmo anúncio (também ao acrescentar) | 400 `FOTO_REPETIDA` | Aprovado |
+| ANU-06 | Foto igual à de um anúncio de outra pessoa (mesmo reduzida e comprimida) | O anúncio não vai ao ar: fica `verificacao`, com o código | Aprovado |
+| ANU-07 | Anúncio esperando verificação | Para os outros o anúncio, as fotos, o favorito e a conversa não existem; a dona vê o código | Aprovado |
+| ANU-08 | Foto de verificação: tem de ser nova (não uma que já está num anúncio); só a dona envia | 400 `FOTO_REPETIDA` / 403; com a foto nova a evidência vai para a pasta privada e o anúncio vai ao ar | Aprovado |
+| ANU-09 | Preço abaixo de 30% do preço do meio dos parecidos da região; e publicou limpo e depois baixou o preço ou acrescentou a foto copiada | Verificação de posse | Aprovado |
+| ANU-10 | Foto de anúncio fora do ar (rascunho, em análise, verificação) | Só a dona abre; os outros recebem 404, inclusive por caminho disfarçado (`%31%32`, `//`, `/./`, maiúscula); anúncio que não existe: 404 | Aprovado |
+| ANU-11 | Excluir o anúncio (pela dona ou pela equipe) e excluir a conta | A foto de evidência sai do disco | Aprovado |
+| REP-01 | Denúncia de anúncio com as 8 categorias (produto falso, possivelmente roubado, enganoso, foto de outra pessoa, golpe, comportamento suspeito, proibido, outro) | 201; as categorias antigas continuam aceitas | Aprovado |
+| REP-02 | Denúncia de perfil sem conversa: uma por pessoa, nunca o próprio, motivo conferido, sem login 401 | 201 / 409 / 400 / 401 / 404 | Aprovado |
+| REP-03 | 3 pessoas (contas com 7 dias ou mais) denunciando o perfil | Conta bloqueada por 3 dias até a revisão; 3 contas criadas na hora não bloqueiam sozinhas | Aprovado |
+
+Limites conhecidos:
+- a impressão digital da foto (dHash) reconhece a mesma foto com outro tamanho e compressão, mas não uma foto girada ou muito recortada;
+- a foto de verificação prova que a pessoa tinha o produto à mão na hora, não que é a dona legal dele;
+- o limite de anúncios conta os que existem: quem publica e apaga em seguida é segurado pelo limite de publicações por IP;
+- palavra disfarçada que começa com número ("4d14nt4do") ainda escapa da normalização do texto.
+
 ### 3.2 Autorização e IDOR
 
 Aqui a pergunta não é se o pedido é válido, e sim se quem pede é o dono. Em todos os cenários uma conta com login válido tenta ler, mudar ou apagar o que é de outra conta trocando o id.
@@ -1104,6 +1154,8 @@ Observações:
 | Defeito | Como aparecia | Correção |
 | --- | --- | --- |
 | O token continuava valendo depois de sair da conta | Quem tivesse copiado o cookie usava a conta até o token vencer | Cada conta tem um número de sessão. Sair da conta troca o número e os tokens antigos param de valer |
+| O chat em tempo real ignorava a saída da conta (29/11) | A conexão aberta com um cookie copiado continuava recebendo e mandando mensagens depois que a dona saía | Sessões no banco; sair, encerrar o aparelho ou o bloqueio derrubam a conexão na hora, o login vencido derruba no horário e a conexão confere a sessão de minuto em minuto e antes de cada mensagem |
+| Excluir a conta pedia só o texto EXCLUIR (29/11) | Quem pegasse o cookie apagava a conta de outra pessoa | Pede o Google de novo (mesma conta) quando o login tem mais de 10 minutos |
 | Um link em outro site marcava mensagens como lidas | Abrir a lista de mensagens por um link de fora mudava o estado da conversa | A API recusa navegação vinda de outro site (HTTP 403) |
 | Rotas sem limite de pedidos | Mensagens pela API, busca de anúncios por texto e gravações em geral aceitavam pedidos sem parar | Limite de 60 mensagens por minuto, 240 buscas por minuto e 120 gravações por minuto por conta |
 | Objeto no lugar de número dava erro interno | `{ "preco": { "a": 1 } }` respondia HTTP 500 | Os validadores conferem o tipo antes de converter. A resposta agora é HTTP 400 |
@@ -1126,7 +1178,7 @@ Nenhum cenário ficou reprovado. Mesmo assim, estes pontos não foram cobertos o
 10. **Carga medida em um computador só.** 30 pedidos ao mesmo tempo, com os dados de exemplo. Não representa a hospedagem nem um banco com milhares de anúncios.
 11. **Aparelhos reais.** O Safari foi testado pelo motor WebKit no Windows. iPhone e Mac de verdade, e o GPS de um celular na rua, ainda não foram testados.
 12. **Celular e tablet testados por simulação.** O menu do celular, o sininho e as mensagens foram testados em telas simuladas de celular e tablet nos navegadores da seção 5; no aparelho de verdade, foram conferidos à mão.
-13. **Sair da conta encerra a sessão em todos os aparelhos.** É o comportamento escolhido por segurança, mas o usuário pode estranhar.
+13. **(Resolvido em 29/11)** Sair da conta encerrava a sessão em todos os aparelhos. Agora cada login é um aparelho: sair encerra só este, e "Segurança da conta" no Perfil lista os aparelhos e encerra um por um ou todos os outros (seção 3.1.1).
 14. **Arquivar conversa fica só no navegador.** Em outro aparelho a conversa aparece de novo na lista.
 
 ## 10. Como repetir os testes

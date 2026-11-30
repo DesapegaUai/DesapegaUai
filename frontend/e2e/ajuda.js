@@ -94,6 +94,9 @@ export async function criarAnuncioPelaApi(page, campos = {}) {
       bairro_id: '1',
       condicao: 'usado',
       forma_entrega: 'retirada',
+      // desde 29/11 publicar pede a descrição (10 letras ou mais) e a declaração de que o produto é seu
+      descricao: 'Em bom estado, conferido antes de anunciar.',
+      declaracao_posse: 'true',
       ...campos,
       fotos: { name: 'foto.png', mimeType: 'image/png', buffer: FOTO_PNG },
     },

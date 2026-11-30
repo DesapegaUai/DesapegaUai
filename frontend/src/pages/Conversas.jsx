@@ -841,7 +841,8 @@ export default function Conversas() {
               <div className="conv-acoes">
                 {/* aqui ficam só segurança e denúncia; arquivar, avaliar e excluir estão nos três pontinhos da lista */}
                 <button type="button" className="conv-acao conv-seguranca" aria-label="Dicas de segurança" title="Dicas de segurança" onClick={() => navegar('/ajuda/dicas-de-seguranca')}>
-                  <Icone nome="escudo-simples" tamanho={22} cor="#3E8B22" />
+                  <span className="conv-acao-ic"><Icone nome="escudo-simples" tamanho={19} espessura={1.9} /></span>
+                  <span className="conv-acao-nome" aria-hidden="true">Segurança</span>
                 </button>
                 <DenunciarUsuario
                   key={selecionada.id}

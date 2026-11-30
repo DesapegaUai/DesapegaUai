@@ -67,14 +67,16 @@ export async function avisarMensagemNova(mensagem, participantes) {
     if (!destinatarios.length) return
     const nome = mensagem.remetente?.nome ?? null
     const foto = mensagem.remetente?.foto_url ?? null
-    const audio = mensagem.audio?.segundos ? `🎤 Áudio (${Math.floor(mensagem.audio.segundos / 60)}:${String(mensagem.audio.segundos % 60).padStart(2, '0')})` : null
-    const texto = String(mensagem.texto ?? '') || (mensagem.foto ? '📷 Foto' : mensagem.video ? '🎥 Vídeo' : audio ?? 'Mensagem nova')
+    // O conteúdo da mensagem NÃO vai na notificação (29/11): ela aparece na tela bloqueada, passa pelo serviço
+    // de push do navegador e, com a criptografia do chat, o servidor nem deve ler o texto. Vai só o tipo.
+    const texto = mensagem.foto ? '📷 Mandou uma foto' : mensagem.video ? '🎥 Mandou um vídeo' : mensagem.audio ? '🎤 Mandou um áudio' : 'Mandou uma mensagem'
     for (const id of destinatarios) {
       const preferencias = await repo.buscarPreferencias(id)
       if (!preferencias?.mensagens) continue
       const { enviados } = await push.enviarPara([id], {
         titulo: (nome ?? 'Nova mensagem').slice(0, 120),
-        texto: texto.length > 150 ? `${texto.slice(0, 150)}…` : texto,
+        texto,
+        mensagem_id: mensagem.id,
         icone: foto,
         iniciais: foto || !nome ? null : push.iniciaisDe(nome),
         url: `/conversas/${mensagem.conversa_id}`,
@@ -172,13 +174,13 @@ function lerInscricao(corpo) {
   return { endpoint, p256dh, auth }
 }
 
-export async function inscreverAparelho(usuarioId, corpo) {
+export async function inscreverAparelho(usuarioId, corpo, sessaoId = null) {
   if (!push.pushConfigurado) {
     const e = erroHttp(503, 'As notificações push ainda não foram configuradas no servidor.')
     e.codigo = 'PUSH_NAO_CONFIGURADO'
     throw e
   }
-  await repo.salvarInscricao(usuarioId, lerInscricao(corpo))
+  await repo.salvarInscricao(usuarioId, lerInscricao(corpo), sessaoId)
   registrar('push.aparelho_inscrito', { usuario_id: usuarioId })
 }
 

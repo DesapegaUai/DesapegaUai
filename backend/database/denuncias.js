@@ -12,11 +12,16 @@ import * as denunciaModel from '../src/models/denunciaAnuncioModel.js'
 import { PESSOAS_PARA_ANALISE, liberarAnuncio, removerAnuncio } from '../src/services/denunciaAnuncioService.js'
 
 const NOME_DO_MOTIVO = {
-  proibido: 'produto proibido ou ilegal',
-  golpe: 'parece golpe',
-  improprio: 'foto ou texto impróprio',
-  falso: 'anúncio falso ou enganoso',
+  falsificado: 'produto falso',
+  roubado: 'produto possivelmente roubado',
+  enganoso: 'anúncio enganoso',
+  foto_de_outro: 'foto de outra pessoa',
+  golpe: 'tentativa de golpe',
+  suspeito: 'comportamento suspeito',
+  proibido: 'produto proibido',
   outro: 'outro motivo',
+  improprio: 'foto ou texto impróprio (categoria antiga)',
+  falso: 'anúncio falso ou enganoso (categoria antiga)',
 }
 
 function lerAcao(argumentos) {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { Brilhos } from './CarinhaUai.jsx';
 import MenuLateral from './MenuLateral.jsx';
 import MenuQueDesce from './MenuQueDesce.jsx';
 import Rodape from './RodapeMarketplace.jsx';
@@ -16,6 +17,13 @@ import SeloMensagens from './SeloMensagens.jsx';
 import '../styles/marketplace-perfil.css';
 import '../styles/topo-do-site.css';
 
+// o menu da conta (a foto no topo do computador); o da página aberta fica verde-limão, como no ☰ do celular
+const ATALHOS_DA_CONTA = [
+  { para: '/', icone: 'inicio', titulo: 'Início', texto: 'Voltar para a página inicial', ativo: (p) => p === '/' },
+  { para: '/perfil', icone: 'perfil', titulo: 'Meu perfil', texto: 'Suas informações e avaliações', ativo: (p) => p.startsWith('/perfil') },
+  { para: '/meus-anuncios', icone: 'etiqueta', titulo: 'Meus anúncios', texto: 'Gerencie suas publicações', ativo: (p) => p.startsWith('/meus-anuncios') },
+  { para: '/ajuda/perguntas-frequentes', icone: 'ajuda', titulo: 'Ajuda e suporte', texto: 'Dúvidas frequentes', ativo: (p) => p.startsWith('/ajuda') },
+];
 
 /**
  * Moldura das telas da conta (Perfil, Meus anúncios, Cadastrar anúncio e Editar perfil):
@@ -23,6 +31,7 @@ import '../styles/topo-do-site.css';
  */
 export default function LayoutPainel({ classeMain = '', foto = null, children }) {
   const navegar = useNavigate();
+  const { pathname } = useLocation();
   const perfil = usePerfil();
   const atalhoAtivo = useAtalhoAtivo();
   // a cidade da busca, na cápsula do topo (igual à das outras páginas)
@@ -176,8 +185,11 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
               <Icone nome="seta-baixo" tamanho={18} cor="#6B726C" espessura={1.7} />
             </button>
             {menuPerfilAberto && (
+              // no visual novo (prévia de 29/11, opção A): o crachá verde-limão com a foto no balão e os brilhos
+              // do "Uai", igual ao ☰ do celular; as cores dos ícones vêm do CSS (currentColor)
               <div className="me-menu" id="menu-perfil-cabecalho" aria-label="Menu do perfil">
                 <div className="me-menu-conta">
+                  <Brilhos className="me-menu-brilho" />
                   <span className="me-menu-avatar">
                     {fotoPerfil ? <img src={fotoPerfil} alt="" /> : perfil.iniciais}
                   </span>
@@ -188,22 +200,19 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
                 </div>
                 <p className="me-menu-titulo">Minha conta</p>
                 <nav className="me-menu-links" aria-label="Atalhos da conta">
-                  <Link className="me-menu-item" to="/" onClick={() => setMenuPerfilAberto(false)}>
-                    <span className="me-menu-item-icone"><Icone nome="inicio" tamanho={19} cor="#3E8B22" /></span>
-                    <span><strong>Início</strong><small>Voltar para a página inicial</small></span>
-                  </Link>
-                  <Link className="me-menu-item" to="/perfil" onClick={() => setMenuPerfilAberto(false)}>
-                    <span className="me-menu-item-icone"><Icone nome="perfil" tamanho={19} cor="#3E8B22" /></span>
-                    <span><strong>Meu perfil</strong><small>Suas informações e avaliações</small></span>
-                  </Link>
-                  <Link className="me-menu-item" to="/meus-anuncios" onClick={() => setMenuPerfilAberto(false)}>
-                    <span className="me-menu-item-icone"><Icone nome="etiqueta" tamanho={19} cor="#3E8B22" /></span>
-                    <span><strong>Meus anúncios</strong><small>Gerencie suas publicações</small></span>
-                  </Link>
-                  <Link className="me-menu-item" to="/ajuda/perguntas-frequentes" onClick={() => setMenuPerfilAberto(false)}>
-                    <span className="me-menu-item-icone"><Icone nome="ajuda" tamanho={19} cor="#3E8B22" /></span>
-                    <span><strong>Ajuda e suporte</strong><small>Dúvidas frequentes</small></span>
-                  </Link>
+                  {ATALHOS_DA_CONTA.map((atalho) => (
+                    <Link
+                      key={atalho.para}
+                      className="me-menu-item"
+                      to={atalho.para}
+                      aria-current={atalho.ativo(pathname) ? 'page' : undefined}
+                      onClick={() => setMenuPerfilAberto(false)}
+                    >
+                      <span className="me-menu-item-icone"><Icone nome={atalho.icone} tamanho={20} cor="currentColor" espessura={1.8} /></span>
+                      <span><strong>{atalho.titulo}</strong><small>{atalho.texto}</small></span>
+                      <span className="me-menu-seta" aria-hidden="true"><Icone nome="seta-direita" tamanho={16} cor="currentColor" espessura={2.2} /></span>
+                    </Link>
+                  ))}
                 </nav>
                 <div className="me-menu-div" role="separator" />
                 <button
@@ -214,7 +223,7 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
                     sair();
                   }}
                 >
-                  <span className="me-menu-item-icone"><Icone nome="sair" tamanho={19} cor="#B42318" /></span>
+                  <span className="me-menu-item-icone"><Icone nome="sair" tamanho={19} cor="currentColor" espessura={1.8} /></span>
                   <span><strong>Sair da conta</strong><small>Encerrar sua sessão</small></span>
                 </button>
               </div>

@@ -26,6 +26,7 @@ test.describe('Moderação de conteúdo', () => {
     await page.getByRole('button', { name: 'Usar minha localização atual' }).click()
     await expect(page.getByLabel('Bairro ou localidade')).not.toHaveValue('')
     await page.getByText('Cabe em carro de app').click()
+    await page.getByText('Este produto é meu', { exact: true }).click() // a declaração de posse, obrigatória ao publicar
 
     await page.getByRole('button', { name: 'Publicar anúncio' }).click()
     await expect(page.locator('#cad-descricao-erro')).toHaveText(/armas de fogo, munição.*Revise a descrição\.$/)

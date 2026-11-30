@@ -11,6 +11,8 @@ import * as localizacao from '../services/localizacaoService.js'
 import { avisarQuedaDePreco, historicoDoAnuncio, registrarMudancaDePreco } from '../services/historicoDePrecoService.js'
 import { exigirFotoPermitida } from '../services/moderacaoDeImagem.js'
 import { exigirTextoPermitido } from '../services/moderacaoDeTexto.js'
+import * as analise from '../services/analiseDeRisco.js'
+import { esquecerFotosNoAr } from '../middlewares/fotosDoAnuncio.js'
 import { avisarAnuncioNovo } from '../services/notificacaoService.js'
 import { avisarListasDeCompras } from '../services/listaDeComprasService.js'
 import { avisarProcurasAtendidas } from '../services/procuraService.js'
@@ -24,6 +26,8 @@ import { lerId, lerTexto, lerOpcao, lerOpcoes } from '../utils/validacao.js'
 import {
   pastaDoAnuncio,
   pastaDaConversa,
+  pastaDaVerificacao,
+  caminhoDaVerificacao,
   caminhoDaFoto,
   LARGURAS_FOTO,
   formatarFoto,
@@ -67,6 +71,16 @@ function lerCorpo(corpo) {
   return corpo
 }
 
+// Ao publicar, quem anuncia declara que o produto é dele (ou que tem autorização) e que ele pode ser vendido
+const DECLAROU = [true, 'true', '1', 'on', 'sim']
+function exigirDeclaracao(corpo) {
+  if (DECLAROU.includes(corpo?.declaracao_posse)) return
+  const erro = erroHttp(400, 'Para publicar, confirme que o produto é seu (ou que você tem autorização para vendê-lo) e que ele pode ser vendido.')
+  erro.codigo = 'DECLARACAO_NECESSARIA'
+  erro.campos = ['declaracao_posse']
+  throw erro
+}
+
 function validarPreco(valor) {
   if (vazio(valor) || (typeof valor === 'string' && valor.trim() === '')) {
     throw erroHttp(400, 'O preço é obrigatório.')
@@ -97,7 +111,7 @@ function validarPreco(valor) {
 async function validarAnuncio(corpo, usuarioId = null) {
   const dados = {
     titulo: lerTexto(corpo.titulo, 'titulo', { obrigatorio: true, min: 3, max: 80 }),
-    descricao: lerTexto(corpo.descricao, 'descricao', { max: 1000 }),
+    descricao: lerTexto(corpo.descricao, 'descricao', { obrigatorio: true, min: 10, max: 1000 }), // 29/11: obrigatória
     preco: validarPreco(corpo.preco),
     categoria_id: lerId(corpo.categoria_id, 'categoria_id'),
     subcategoria_id: vazio(corpo.subcategoria_id) ? null : lerId(corpo.subcategoria_id, 'subcategoria_id'),
@@ -188,6 +202,7 @@ async function camposFaltando(anuncio, totalFotos) {
   if (!anuncio.preco) faltando.push('preco')
   if (!anuncio.bairro_id) faltando.push('bairro_id')
   if (!anuncio.forma_entrega) faltando.push('forma_entrega')
+  if ([...(anuncio.descricao ?? '').trim()].length < 10) faltando.push('descricao') // obrigatória desde 29/11
 
   return faltando
 }
@@ -292,7 +307,8 @@ async function converterFotos(arquivos, { usuarioId = null } = {}) {
         tamanhos.push({ largura, webp })
       }
 
-      fotos.push({ arquivo: randomUUID().replaceAll('-', ''), tamanhos })
+      // a impressão digital da foto acha a mesma foto em outro anúncio (análise de risco)
+      fotos.push({ arquivo: randomUUID().replaceAll('-', ''), tamanhos, hash_visual: await analise.impressaoDaFoto(arquivo.buffer) })
     } catch {
       throw erroHttp(400, 'Uma das fotos não abriu. Envie fotos JPG, PNG ou WebP.')
     }
@@ -310,7 +326,7 @@ async function gravarFotos(conexao, anuncioId, fotos, ordemInicial) {
     }
 
     await fotoModel.criar(
-      { anuncio_id: anuncioId, arquivo: foto.arquivo, ordem: ordemInicial + i },
+      { anuncio_id: anuncioId, arquivo: foto.arquivo, ordem: ordemInicial + i, hash_visual: foto.hash_visual ?? null },
       conexao,
     )
   }
@@ -343,6 +359,8 @@ export async function verAnuncio(req, res) {
     throw erroHttp(404, 'Anúncio não encontrado.')
   }
 
+  // a dona de um anúncio esperando a verificação vê o código e o motivo
+  if (atual.status === 'verificacao') return res.json({ ...anuncio, verificacao: await verificacaoComCodigoValido(id) })
   res.json(anuncio)
 }
 
@@ -356,8 +374,11 @@ export async function publicar(req, res) {
   if (!rascunho && arquivos.length === 0) {
     throw erroHttp(400, 'Envie pelo menos uma foto do anúncio.')
   }
+  if (!rascunho) exigirDeclaracao(corpo)
 
   const dados = rascunho ? await validarRascunho(corpo, req.usuario.id) : await validarAnuncio(corpo, req.usuario.id)
+  // muitos anúncios em pouco tempo (429) ou um igual já no ar (409)
+  if (!rascunho) await analise.exigirPublicacaoPermitida(req.usuario.id, dados)
 
   if (rascunho && arquivos.length === 0 && Object.values(dados).every((valor) => valor === null)) {
     throw erroHttp(400, 'Preencha algum campo para salvar o rascunho.')
@@ -378,6 +399,9 @@ export async function publicar(req, res) {
   }
 
   const fotos = await converterFotos(arquivos, { usuarioId: req.usuario.id })
+  analise.exigirFotosDiferentes(fotos.map((foto) => foto.hash_visual))
+  // sinal de risco (foto igual à de outro anúncio, preço muito abaixo): o anúncio espera a verificação de posse
+  const sinais = rascunho ? [] : await analise.sinaisDeRisco(req.usuario.id, dados, fotos.map((foto) => foto.hash_visual))
 
   // anúncio, localização e fotos numa transação: se algo falhar, não sobra nada pela metade
   let id
@@ -387,6 +411,7 @@ export async function publicar(req, res) {
       id = await anuncioModel.criar({ ...dados, usuario_id: req.usuario.id }, conexao)
       if (local) await localizacao.gravarLocalizacaoDoAnuncio(conexao, id, local)
       await gravarFotos(conexao, id, fotos, 0)
+      if (sinais.length) await analise.pedirVerificacao(conexao, id, sinais)
     })
   } catch (erro) {
     if (id) {
@@ -397,6 +422,7 @@ export async function publicar(req, res) {
   }
 
   const anuncio = await montarDetalhe(id, req.usuario.id)
+  if (sinais.length) return res.status(201).json({ ...anuncio, verificacao: await analise.verificacaoPendente(id) })
   if (status === 'ativo') avisarAnuncioPublicado(anuncio)
   res.status(201).json(anuncio)
 }
@@ -451,7 +477,18 @@ export async function editar(req, res) {
     mudancaDePreco = await registrarMudancaDePreco(atual, dados.preco, conexao)
   })
 
+  // preço que baixou para muito abaixo dos parecidos (publicou limpo e depois baixou): volta para a verificação
+  let sinais = []
+  if (['ativo', 'reservado'].includes(atual.status) && Number(dados.preco) < Number(atual.preco)) {
+    sinais = await analise.sinaisDeRisco(req.usuario.id, dados, [], { anuncioId: id })
+    if (sinais.length) {
+      await anuncioModel.emTransacao((conexao) => analise.pedirVerificacao(conexao, id, sinais))
+      tirarDoArParaVerificar(id)
+    }
+  }
+
   const anuncio = await montarDetalhe(id, req.usuario.id)
+  if (sinais.length) return res.json({ ...anuncio, verificacao: await analise.verificacaoPendente(id) })
   if (STATUS_VISIVEIS.includes(anuncio.status)) {
     publicarParaTodos('anuncio_atualizado', resumoParaFeed(anuncio))
     avisarListasDeCompras(anuncio, { antes: atual }) // passou a combinar com a lista de alguém (preço baixou, por exemplo)
@@ -471,9 +508,16 @@ export async function mudarStatus(req, res) {
   if (atual.status === 'em_analise') {
     throw erroHttp(409, 'Este anúncio está em análise pela equipe do DesapegaUai por causa de denúncias. Ele volta para a busca se a equipe liberar.')
   }
+  if (atual.status === 'verificacao') {
+    const erro = erroHttp(409, 'Este anúncio espera a foto de verificação. Envie a foto do produto com o código em Meus anúncios para ele ir ao ar.')
+    erro.codigo = 'VERIFICACAO_PENDENTE'
+    throw erro
+  }
 
   if (atual.status !== 'rascunho') {
-    await anuncioModel.mudarStatus(id, req.usuario.id, status)
+    if (!(await anuncioModel.mudarStatus(id, req.usuario.id, status))) {
+      throw erroHttp(409, 'O anúncio mudou enquanto você mexia nele (pode ter ido para análise). Recarregue a página.')
+    }
     const anuncio = await montarDetalhe(id, req.usuario.id)
     if (status !== atual.status) {
       // vendido sai das buscas na hora; reservado e reativado continuam nelas, com o status novo
@@ -486,26 +530,41 @@ export async function mudarStatus(req, res) {
   if (status !== 'ativo') {
     throw erroHttp(409, `Publique o rascunho antes de marcar como ${status}.`)
   }
+  exigirDeclaracao(lerCorpo(req.body))
 
-  // publicar: as regras completas valem aqui; a trava impede remover a última foto ao mesmo tempo
-  await anuncioModel.emTransacao(async (conexao) => {
-    await anuncioModel.travar(id, conexao)
-    const fotos = await fotoModel.listarPorAnuncio(id, conexao)
-    const campos = await camposFaltando(atual, fotos.length)
-
-    if (campos.length > 0) {
-      const erro = erroHttp(400, 'Complete o anúncio antes de publicar.')
+  const exigirCompleto = (totalDeFotos) => {
+    const erro = erroHttp(400, 'Complete o anúncio antes de publicar.')
+    return camposFaltando(atual, totalDeFotos).then((campos) => {
+      if (campos.length === 0) return
       erro.campos = campos
       throw erro
-    }
+    })
+  }
 
-    await validarAnuncio(atual, req.usuario.id)
+  // As regras e a análise de risco (consultas pesadas) rodam ANTES da transação: lá dentro a conexão fica presa
+  // com a trava, e esperar outra conexão do pool ali poderia esgotar o pool com vários pedidos ao mesmo tempo.
+  const fotosAntes = await fotoModel.listarPorAnuncio(id)
+  await exigirCompleto(fotosAntes.length)
+  const dados = await validarAnuncio(atual, req.usuario.id)
+  await analise.exigirPublicacaoPermitida(req.usuario.id, dados, { anuncioId: id })
+  const sinais = await analise.sinaisDeRisco(req.usuario.id, dados, fotosAntes.map((foto) => foto.hash_visual), { anuncioId: id })
+
+  // publicar: a trava impede remover a última foto ao mesmo tempo; o UPDATE só vale se ainda for rascunho
+  await anuncioModel.emTransacao(async (conexao) => {
+    await anuncioModel.travar(id, conexao)
+    if ((await fotoModel.listarPorAnuncio(id, conexao)).length === 0) {
+      const erro = erroHttp(400, 'Complete o anúncio antes de publicar.')
+      erro.campos = ['fotos']
+      throw erro
+    }
     // todo anúncio publicado tem localização: se o rascunho não tinha, vale o centro do bairro
     await localizacao.ajustarLocalizacaoAoBairro(conexao, id, atual.bairro_id)
-    await anuncioModel.publicarRascunho(id, req.usuario.id, conexao)
+    if (!(await anuncioModel.publicarRascunho(id, req.usuario.id, conexao))) throw erroHttp(409, 'Este rascunho já foi publicado.')
+    if (sinais.length) await analise.pedirVerificacao(conexao, id, sinais)
   })
 
   const publicado = await montarDetalhe(id, req.usuario.id)
+  if (sinais.length) return res.json({ ...publicado, verificacao: await analise.verificacaoPendente(id) })
   avisarAnuncioPublicado(publicado)
   res.json(publicado)
 }
@@ -526,6 +585,7 @@ export async function excluir(req, res) {
 
   // o anúncio já saiu do banco (com as fotos e as conversas dele): agora saem os arquivos
   await apagarDoDisco(pastaDoAnuncio(id), { tipo: 'pasta_anuncio', anuncio_id: id })
+  await apagarDoDisco(pastaDaVerificacao(id), { tipo: 'pasta_verificacao', anuncio_id: id })
   for (const conversaId of conversas) {
     await apagarDoDisco(pastaDaConversa(conversaId), { tipo: 'pasta_conversa', conversa_id: conversaId })
   }
@@ -538,7 +598,7 @@ export async function excluir(req, res) {
 export async function adicionarFotos(req, res) {
   const id = lerId(req.params.id, 'id do anúncio')
 
-  await exigirDono(id, req.usuario.id)
+  const atual = await exigirDono(id, req.usuario.id)
 
   const arquivos = req.files ?? []
 
@@ -547,6 +607,11 @@ export async function adicionarFotos(req, res) {
   }
 
   const fotos = await converterFotos(arquivos, { usuarioId: req.usuario.id })
+  // foto copiada de outro anúncio acrescentada depois de publicar: o anúncio volta para a verificação de posse
+  const noAr = ['ativo', 'reservado'].includes(atual.status)
+  const sinais = noAr
+    ? await analise.sinaisDeRisco(req.usuario.id, atual, fotos.map((foto) => foto.hash_visual), { anuncioId: id, compararPreco: false })
+    : []
 
   try {
     await anuncioModel.emTransacao(async (conexao) => {
@@ -555,6 +620,7 @@ export async function adicionarFotos(req, res) {
       }
 
       const atuais = await fotoModel.listarPorAnuncio(id, conexao)
+      analise.exigirFotosDiferentes([...atuais.map((foto) => foto.hash_visual), ...fotos.map((foto) => foto.hash_visual)])
 
       if (atuais.length + fotos.length > MAXIMO_DE_FOTOS) {
         throw erroHttp(
@@ -566,6 +632,7 @@ export async function adicionarFotos(req, res) {
       const proximaOrdem = atuais.length > 0 ? atuais.at(-1).ordem + 1 : 0
 
       await gravarFotos(conexao, id, fotos, proximaOrdem)
+      if (sinais.length) await analise.pedirVerificacao(conexao, id, sinais)
     })
   } catch (erro) {
     for (const foto of fotos) {
@@ -575,7 +642,17 @@ export async function adicionarFotos(req, res) {
     throw erro
   }
 
+  if (sinais.length) {
+    tirarDoArParaVerificar(id)
+    return res.json({ ...(await montarDetalhe(id, req.usuario.id)), verificacao: await analise.verificacaoPendente(id) })
+  }
   res.json(await montarDetalhe(id, req.usuario.id))
+}
+
+// o anúncio que estava no ar foi para a verificação de posse: sai do feed e as fotos deixam de abrir na hora
+function tirarDoArParaVerificar(id) {
+  esquecerFotosNoAr(id)
+  publicarParaTodos('anuncio_removido', { id, motivo: 'verificacao' })
 }
 
 // DELETE /api/anuncios/:id/fotos/:fotoId
@@ -664,4 +741,96 @@ export async function meusAnuncios(req, res) {
       })),
     ),
   )
+}
+
+// ---------------------------------------------------------------- verificação de posse (análise de risco)
+
+// a verificação pendente; se o código venceu (7 dias), sai um código novo, com mais 7 dias
+async function verificacaoComCodigoValido(anuncioId) {
+  const pendente = await analise.verificacaoPendente(anuncioId)
+  if (!pendente?.vencida) return pendente
+  await anuncioModel.emTransacao((conexao) => conexao.query(
+    'UPDATE analise_risco SET codigo = ?, expira_em = NOW() + INTERVAL ? DAY WHERE id = ?',
+    [analise.novoCodigo(), analise.DIAS_PARA_VERIFICAR, pendente.id],
+  ))
+  return analise.verificacaoPendente(anuncioId)
+}
+
+// GET /api/anuncios/:id/verificacao: o código e o motivo (só a dona)
+export async function verVerificacao(req, res) {
+  const id = lerId(req.params.id, 'id do anúncio')
+  const atual = await exigirDono(id, req.usuario.id)
+  if (atual.status !== 'verificacao') return res.json({ verificacao: null })
+  res.json({ verificacao: await verificacaoComCodigoValido(id) })
+}
+
+// POST /api/anuncios/:id/verificacao (multipart: foto): a foto do produto ao lado do papel com o código.
+// Tem que ser uma foto nova (não uma das fotos do anúncio nem de outro anúncio); passa pela moderação; fica
+// guardada como evidência na pasta privada e o anúncio vai ao ar.
+export async function enviarVerificacao(req, res) {
+  const id = lerId(req.params.id, 'id do anúncio')
+  const atual = await exigirDono(id, req.usuario.id)
+  if (atual.status !== 'verificacao') {
+    throw erroHttp(409, 'Este anúncio não está esperando verificação.')
+  }
+  const pendente = await analise.verificacaoPendente(id)
+  if (!pendente) throw erroHttp(409, 'Este anúncio não está esperando verificação.')
+  if (pendente.vencida) {
+    const erro = erroHttp(409, 'O código venceu. Abra a verificação de novo para receber um código novo.')
+    erro.codigo = 'CODIGO_VENCIDO'
+    throw erro
+  }
+  const arquivo = req.file ?? req.files?.[0]
+  if (!arquivo) throw erroHttp(400, 'Envie a foto do produto ao lado do papel com o código.')
+
+  let formato
+  try {
+    formato = (await sharp(arquivo.buffer, { limitInputPixels: MAXIMO_DE_PIXELS }).metadata()).format
+  } catch {
+    formato = null
+  }
+  if (!FORMATOS_ACEITOS.includes(formato)) throw erroHttp(400, 'A foto não abriu. Envie uma foto JPG, PNG ou WebP.')
+  await exigirFotoPermitida(arquivo.buffer, { onde: 'anuncio', usuarioId: req.usuario.id })
+
+  // foto nova de verdade: não pode ser uma que já está no DesapegaUai (nem as do próprio anúncio)
+  const impressao = await analise.impressaoDaFoto(arquivo.buffer)
+  if (impressao && (await analise.fotoJaUsada(impressao))) {
+    const erro = erroHttp(400, 'Essa foto já está num anúncio. Tire uma foto nova, agora, com o papel do código ao lado do produto.')
+    erro.codigo = 'FOTO_REPETIDA'
+    erro.campos = ['foto']
+    throw erro
+  }
+
+  const nome = randomUUID().replaceAll('-', '')
+  let webp
+  try {
+    webp = await sharp(arquivo.buffer, { limitInputPixels: MAXIMO_DE_PIXELS }).rotate()
+      .resize({ width: 1600, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
+  } catch {
+    throw erroHttp(400, 'A foto não abriu. Envie uma foto JPG, PNG ou WebP.')
+  }
+  await mkdir(pastaDaVerificacao(id), { recursive: true })
+  await writeFile(caminhoDaVerificacao(id, nome), webp)
+  try {
+    await anuncioModel.emTransacao(async (conexao) => {
+      // dois envios ao mesmo tempo: só o primeiro vale (o segundo não acha mais 'pendente' nem 'verificacao')
+      const [analiseFeita] = await conexao.query(
+        "UPDATE analise_risco SET situacao = 'enviada', evidencia = ?, evidencia_em = NOW() WHERE id = ? AND situacao = 'pendente'",
+        [nome, pendente.id],
+      )
+      const [noAr] = await conexao.query(
+        "UPDATE anuncio SET status = 'ativo', posse_verificada_em = NOW() WHERE id = ? AND usuario_id = ? AND status = 'verificacao'",
+        [id, req.usuario.id],
+      )
+      if (analiseFeita.affectedRows === 0 || noAr.affectedRows === 0) throw erroHttp(409, 'Este anúncio não está mais esperando verificação.')
+    })
+  } catch (erro) {
+    await apagarDoDisco(caminhoDaVerificacao(id, nome), { tipo: 'verificacao', anuncio_id: id })
+    throw erro
+  }
+  registrar('risco.verificacao_enviada', { anuncio_id: id, usuario_id: req.usuario.id, sinais: pendente.sinais })
+
+  const anuncio = await montarDetalhe(id, req.usuario.id)
+  avisarAnuncioPublicado(anuncio)
+  res.json(anuncio)
 }

@@ -4,6 +4,9 @@
 //   drogas  drogas ilícitas, anabolizantes e remédios controlados
 //   sexual  pornografia e conteúdo sexual (biquíni, lingerie e "batom nude" podem)
 //   ameaca  ameaça ou violência contra alguém
+//   golpe   pagamento adiantado, sinal para reservar, o código que chegou no celular (anúncio e chat)
+//   proibido  falsificado ou réplica de marca, roubado ou sem procedência, documento, cigarro eletrônico (anúncio)
+//   links   nenhum no anúncio e no Procura-se; no chat, no perfil e na avaliação, só os perigosos são barrados
 // Feita para não confundir: "pistola de cola quente", "revolver a terra", "bala de goma", "matar a
 // saudade", "vou te pegar no ponto" e "baseado em fatos reais" passam. Aguenta as tentativas comuns de
 // esconder a palavra: acento, maiúscula, letra repetida ("maconhaaa"), número no lugar de letra
@@ -17,17 +20,25 @@ export const MENSAGENS = {
   drogas: 'Não é permitido anunciar ou negociar drogas, anabolizantes ou remédios controlados no DesapegaUai.',
   sexual: 'Conteúdo sexual ou pornográfico não é permitido no DesapegaUai.',
   ameaca: 'Ameaça ou violência contra alguém não é permitida no DesapegaUai. Se alguém ameaçou você, use Denunciar.',
+  golpe: 'Pedir pagamento adiantado, sinal antes de ver o produto ou o código que chegou no celular é golpe e não é permitido no DesapegaUai. Pague só na hora da entrega, com o produto em mãos.',
+  proibido: 'Esse produto não pode ser anunciado no DesapegaUai: falsificado ou réplica de marca, roubado ou sem procedência, documento ou cigarro eletrônico. Veja as regras para anunciar.',
 }
 
 // o que vale em cada lugar (na avaliação, por exemplo, a pessoa pode contar que o vendedor ofereceu algo proibido)
 export const REGRAS_POR_LUGAR = {
-  anuncio: ['armas', 'drogas', 'sexual', 'ameaca'],
-  procura: ['armas', 'drogas', 'sexual', 'ameaca'],
+  anuncio: ['armas', 'drogas', 'sexual', 'ameaca', 'golpe', 'proibido'],
+  procura: ['armas', 'drogas', 'sexual', 'ameaca', 'proibido'],
   lista: ['armas', 'drogas', 'sexual'],
-  chat: ['armas', 'drogas', 'sexual', 'ameaca'],
+  chat: ['armas', 'drogas', 'sexual', 'ameaca', 'golpe'],
   perfil: ['armas', 'drogas', 'sexual', 'ameaca'],
   avaliacao: ['sexual', 'ameaca'],
 }
+
+// Links: no anúncio e no Procura-se não pode nenhum (todo o combinado acontece pelo chat, e link de fora é o
+// caminho mais comum de golpe); no chat, no perfil e na avaliação só os perigosos são barrados.
+const LUGARES_SEM_LINK = ['anuncio', 'procura']
+const MENSAGEM_SEM_LINK = 'Não é permitido colocar links no anúncio. Combine tudo pelo chat do DesapegaUai.'
+const MENSAGEM_LINK_PERIGOSO = 'Esse link foi bloqueado porque pode ser perigoso (encurtador de link, arquivo para instalar ou endereço que imita outro site). Combine pelo chat, sem links desconhecidos.'
 
 // nome do campo como a pessoa vê, para a mensagem dizer o que revisar
 const NOME_DO_CAMPO = {
@@ -80,6 +91,12 @@ const PISTOLA_DE_FERRAMENTA = /\b(?:cola|pintura|pintar|solda|soldar|silicone|ca
 const CONTEXTO_DE_PISTOLA = /\b(?:9 ?mm|380|calibre|taurus|glock|imbel|beretta|bersa|sig ?sauer|smith|wesson|municao|municoes|de fogo|semi ?automatica|coldre|cbc)\b|\bcal\.|\.(?:380|40|45|22)\b/
 const CONTEXTO_DE_REVOLVER = /\b(?:calibre|municao|municoes|taurus|rossi|smith|wesson|coldre|arma|armas|pistola|espingarda|polvora|cartuchos?|spl|magnum|357)\b|\bcal\.|\.(?:38|32|22|357|44)\b/
 const REVOLVER_QUE_PODE = /\bbeatles\b|\b(?:pressao|chumbinho|airsoft|paintball|brinquedo|nerf|gel|espuma|agua|espoleta)\b/
+// "não peço pagamento adiantado", "sem sinal para reservar": quem avisa que não faz não está aplicando golpe
+const NEGACAO_DE_GOLPE = /\b(?:nao|nunca|jamais|sem|nada de)\b[^.!?]{0,40}\b(?:adiantad|antecipad|antes d|sinal|frete)/
+// "não é roubado", "original, não é réplica"
+const NEGACAO_DE_PROIBIDO = /\b(?:nao|nunca|jamais)\b (?:e |eh |sao |foi |foram |tem nada de |eh nada de )?(?:falsificad|replica|pirata|roubad|furtad|copia)/
+// réplica e "primeira linha" só contam com marca ou com o tipo de produto que costuma ser falsificado
+const MARCA_OU_ITEM_DE_MARCA = /\b(?:nike|adidas|puma|mizuno|oakley|ray ?ban|rolex|louis vuitton|lv|gucci|prada|lacoste|tommy|hilfiger|chanel|dior|versace|balenciaga|jordan|yeezy|apple|iphone|airpods|jbl|tenis|relogios?|oculos|bolsas?|perfumes?|camisas? de time|chuteiras?|bones?)\b/
 
 /**
  * Cada regra: { categoria, padrao } no texto normalizado, com
@@ -142,6 +159,21 @@ const REGRAS = [
   { categoria: 'ameaca', padrao: new RegExp(`\\bvai se matar\\b${SEM_DE_BRINCADEIRA}`) },
   { categoria: 'ameaca', padrao: /\bvou te cacar\b/ },
   { categoria: 'ameaca', padrao: /\b(?:vou|vamos) (?:queimar|incendiar|tacar fogo n[ao]|botar fogo n[ao]|por fogo n[ao]) (?:sua|tua) (?:casa|familia)\b/ },
+
+  // ------------------------------------------------ golpe (29/11): o que as dicas de segurança mandam desconfiar
+  // ("aceito pix" pode; "não peço pagamento adiantado" também)
+  { categoria: 'golpe', padrao: /\b(?:pagamentos?|pagar|pague|paga|pago|pix|depositos?|depositar|deposite|transferencias?|transferir|transfira|sinal)\b(?: [a-z0-9$]+){0,3} (?:adiantad[oa]s?|antecipad[oa]s?|antes (?:da|de|do) (?:entrega|ver|retirada|retirar|buscar|envio|enviar|receber|produto))\b/, exceto: NEGACAO_DE_GOLPE },
+  { categoria: 'golpe', padrao: /\bsinal (?:de [a-z0-9$ ]{1,12} )?(?:para|pra|p\/) (?:reservar|garantir|segurar|separar)\b/, exceto: NEGACAO_DE_GOLPE },
+  { categoria: 'golpe', padrao: /\b(?:pague|pagar|paga|deposite|depositar)\b[^.!?]{0,15}\bfrete\b[^.!?]{0,20}\b(?:antes|primeiro|adiantado|antecipado)\b/, exceto: NEGACAO_DE_GOLPE },
+  // o golpe do código: "me passa o código que chegou no seu celular" (rouba o WhatsApp ou a conta)
+  { categoria: 'golpe', padrao: /\b(?:manda|mande|mandar|me passa|passa|passar|envia|envie|enviar|informa|informe|qual e|qual o|me fala|fala)\b[^.?!]{0,20}\bcodigo\b[^.?!]{0,25}\b(?:chegou|recebeu|receber|sms|whatsapp|zap|verificacao|confirmacao|seguranca|celular)\b/ },
+
+  // ------------------------------------------------ produto que não pode ser vendido (29/11, regras para anunciar)
+  { categoria: 'proibido', padrao: /\b(?:falsificad[oa]s?|produtos? piratas?|pirataria|(?:dvds?|cds?|jogos?|filmes?|games?) piratas?)\b/, exceto: NEGACAO_DE_PROIBIDO },
+  { categoria: 'proibido', padrao: /\b(?:replicas?|primeira linha|1a linha|copia fiel)\b/, tambem: MARCA_OU_ITEM_DE_MARCA, exceto: NEGACAO_DE_PROIBIDO },
+  { categoria: 'proibido', padrao: /\b(?:roubad[oa]s?|furtad[oa]s?|sem procedencia|procedencia duvidosa|imei bloqueado|bloquead[oa] (?:por|pela|pelo) (?:roubo|furto|operadora|anatel|imei)|icloud bloqueado|bloquead[oa] no icloud)\b/, exceto: NEGACAO_DE_PROIBIDO },
+  { categoria: 'proibido', padrao: /\b(?:vendo|venda|vende|vendemos|faco|fazemos|emito|emitimos|tiro|tiramos)\b[^.!?]{0,20}\b(?:cnh|carteira de motorista|diplomas?|atestados?(?: medicos?)?|receitas? medicas?|rg|certidao|certidoes|passaportes?|carteirinha de estudante)\b/, exceto: /\b(?:porta|capa|capinha|suporte|case|protetor)\b/ },
+  { categoria: 'proibido', padrao: /\b(?:vapes?|vaper|pods? descartaveis?|cigarros? eletronicos?|ignite|elf ?bar|juul|nic salt|essencias? (?:para|pra|de) vape|narguile eletronico)\b/ },
 ]
 
 /**
@@ -163,14 +195,67 @@ export function categoriaProibida(texto, onde = 'anuncio') {
   return null
 }
 
+// ---------------------------------------------------------------- links
+
+// o fim de endereço que conta como link (".com", ".com.br", ".io"...); sem ele, "R.Silva/centro" e "1.80/2.00" passam
+const FINAIS = '(?:com|net|org|br|io|me|ly|gl|co|info|biz|xyz|top|site|online|app|link|click|shop|store|live|tk|ml|ga|cf|gq|ru|cn|vip|club|digital|website|space|fun|page|dev|ai|tv|us|uk|pt|de|gd|at|cc|id)'
+const PADROES_DE_LINK = [
+  /\b(?:https?:\/\/|www\.)[^\s<>"']+/g, // http://… e www.…
+  /\b(?:javascript|vbscript|data):[^\s<>"']*/g, // endereço que roda código
+  // endereço com caminho (exemplo.com/algo); sem caminho, "celular.Com nota" (ponto sem espaço) não vira link
+  new RegExp(`(?<![@\\w.-])(?:[a-z0-9-]+\\.)+${FINAIS}(?:\\.[a-z]{2})?\\/[^\\s<>"']*`, 'g'),
+  /(?<![@\w.-])(?:[a-z0-9-]+\.)+com\.br\b/g, // loja.com.br
+  // encurtadores e contato de fora mesmo sem caminho
+  /(?<![@\w.-])(?:bit\.ly|tinyurl\.com|cutt\.ly|is\.gd|t\.co|goo\.gl|ow\.ly|rb\.gy|shorturl\.at|tiny\.cc|t\.ly|s\.id|v\.gd|wa\.me|t\.me|chat\.whatsapp\.com|instagram\.com|facebook\.com|fb\.me)\b/g,
+]
+const ENCURTADORES = /^(?:bit\.ly|tinyurl\.com|cutt\.ly|is\.gd|t\.co|goo\.gl|ow\.ly|rb\.gy|shorturl\.at|tiny\.cc|t\.ly|s\.id|v\.gd|encurtador\.com\.br|encurta\.net|u\.to|lnkd\.in|abre\.ai)$/
+const ARQUIVO_PARA_INSTALAR = /\.(?:exe|apk|bat|cmd|scr|msi|js|vbs|jar|ps1|dmg|iso|hta|lnk|sh)(?:[?#]|$)/
+const NOSSO_DOMINIO = /(?:^|\.)desapegauai\.com\.br$/
+
+export function linksDoTexto(texto) {
+  const minusculo = String(texto ?? '').normalize('NFKC').replace(INVISIVEIS, '').toLowerCase()
+  return [...new Set(PADROES_DE_LINK.flatMap((padrao) => minusculo.match(padrao) ?? []))]
+}
+
+// link perigoso: encurtador (esconde o destino), número de IP, domínio com letra disfarçada (xn--), usuário@ antes
+// do domínio (http://desapegauai.com.br@golpe.com), arquivo para instalar, endereço que roda código ou imita o DesapegaUai
+export function linkPerigoso(link) {
+  if (/^(?:javascript|vbscript|data):/.test(link)) return true
+  const semEsquema = link.replace(/^https?:\/\//, '').replace(/^www\./, '')
+  const [autoridade, ...resto] = semEsquema.split('/')
+  if (autoridade.includes('@')) return true
+  const dominio = autoridade.replace(/:\d+$/, '')
+  if (ENCURTADORES.test(dominio)) return true
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(dominio) || dominio.includes('xn--')) return true
+  if (/desapega/.test(dominio) && !NOSSO_DOMINIO.test(dominio)) return true
+  return ARQUIVO_PARA_INSTALAR.test(`/${resto.join('/')}`)
+}
+
+function exigirLinksPermitidos(campo, texto, { onde, usuarioId }) {
+  const links = linksDoTexto(texto)
+  if (!links.length) return
+  const semLink = LUGARES_SEM_LINK.includes(onde)
+  if (!semLink && !links.some(linkPerigoso)) return
+  registrar('moderacao.link_recusado', { onde, campo, perigoso: links.some(linkPerigoso), usuario_id: usuarioId })
+  const revisar = NOME_DO_CAMPO[campo] ? ` Revise ${NOME_DO_CAMPO[campo]}.` : ''
+  const erro = erroHttp(422, `${semLink ? MENSAGEM_SEM_LINK : MENSAGEM_LINK_PERIGOSO}${revisar}`)
+  erro.codigo = semLink ? 'LINK_NAO_PERMITIDO' : 'LINK_PERIGOSO'
+  erro.campos = [campo]
+  throw erro
+}
+
 /**
- * Recusa (422, CONTEUDO_PROIBIDO) se algum dos campos tiver o que não pode.
+ * Recusa (422, CONTEUDO_PROIBIDO) se algum dos campos tiver o que não pode, e (422, LINK_NAO_PERMITIDO ou
+ * LINK_PERIGOSO) se tiver link onde não pode.
  * campos: { titulo: '...', descricao: '...' } (vazio e null passam).
  */
 export function exigirTextoPermitido(campos, { onde = 'anuncio', usuarioId = null } = {}) {
   for (const [campo, texto] of Object.entries(campos)) {
     const categoria = categoriaProibida(texto, onde)
-    if (!categoria) continue
+    if (!categoria) {
+      if (texto) exigirLinksPermitidos(campo, texto, { onde, usuarioId })
+      continue
+    }
     registrar('moderacao.texto_recusado', { onde, campo, categoria, usuario_id: usuarioId })
     const revisar = NOME_DO_CAMPO[campo] ? ` Revise ${NOME_DO_CAMPO[campo]}.` : ''
     const erro = erroHttp(422, `${MENSAGENS[categoria]}${revisar}`)

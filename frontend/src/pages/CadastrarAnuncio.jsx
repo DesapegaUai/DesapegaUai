@@ -23,9 +23,19 @@ import '../styles/marketplace-acoes.css';
 import '../styles/marketplace-cadastro.css';
 
 const DICAS =['Use fotos reais e bem iluminadas', 'Descreva o produto com detalhes', 'Informe medidas e condições', 'Responda rápido às mensagens'];
-const ORDEM_DOS_ERROS = ['fotos', 'titulo', 'categoria', 'condicao', 'preco', 'cidade', 'bairro', 'entrega', 'transporte'];
+const ORDEM_DOS_ERROS = ['fotos', 'titulo', 'categoria', 'condicao', 'preco', 'descricao', 'cidade', 'bairro', 'entrega', 'transporte', 'declaracao'];
 // campo da API -> campo da tela
-const CAMPO_DA_API = { titulo: 'titulo', categoria_id: 'categoria', condicao: 'condicao', preco: 'preco', bairro_id: 'bairro', forma_entrega: 'entrega', transporte: 'transporte', fotos: 'fotos', latitude: 'local', cep: 'cep', rua: 'rua', descricao: 'descricao', localizacao: 'referencia' };
+const CAMPO_DA_API = { titulo: 'titulo', categoria_id: 'categoria', condicao: 'condicao', preco: 'preco', bairro_id: 'bairro', forma_entrega: 'entrega', transporte: 'transporte', fotos: 'fotos', latitude: 'local', cep: 'cep', rua: 'rua', descricao: 'descricao', localizacao: 'referencia', declaracao_posse: 'declaracao' };
+const ERRO_DA_DECLARACAO = 'Confirme que o produto é seu (ou que você pode vendê-lo) antes de publicar.';
+
+// "Faltam 3 letras" até a descrição ter o mínimo; depois, "Pronto"
+function etiquetaDaDescricao(texto) {
+  const letras = texto.trim().length;
+  if (!letras) return { texto: `Pelo menos ${LIMITES.descricaoMinima} letras`, pronto: false };
+  const faltam = LIMITES.descricaoMinima - letras;
+  if (faltam > 0) return { texto: `Faltam ${faltam} ${faltam === 1 ? 'letra' : 'letras'}`, pronto: false };
+  return { texto: 'Pronto', pronto: true };
+}
 
 const precoParaTexto = (preco) => (preco ? String(preco).replace('.', ',') : '');
 const formatarCep = (cep) => (cep ?? '').replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d{1,3})/, '$1-$2');
@@ -147,6 +157,8 @@ function Formulario({ existente }) {
   const continuarEditando = useCallback(() => setDescartando(false), []);
   const arquivoRef = useRef(null);
   const editandoPublicado = existente && existente.status !== 'rascunho';
+  // "Este produto é meu": obrigatória ao publicar (anúncio novo ou rascunho); a edição de publicado não pede
+  const [declarou, setDeclarou] = useState(false);
   const tituloDaTela = editandoPublicado ? 'Editar anúncio' : existente ? 'Continuar rascunho' : 'Cadastrar anúncio';
   const ehServico = form.categoria === 'servicos';
   const preco = textoParaPreco(form.preco);
@@ -326,6 +338,8 @@ function Formulario({ existente }) {
       precisao_m: form.ponto && form.origem === 'gps' && form.precisao ? String(form.precisao) : '',
     };
     if (status) dados.status = status;
+    // publicar pede a declaração de que o produto é da pessoa (o rascunho não)
+    if (status === 'ativo') dados.declaracao_posse = 'true';
     if (!form.bairroId) for (const c of ['rua', 'cep', 'origem_localizacao', 'latitude', 'longitude', 'precisao_m']) dados[c] = '';
     return dados;
   }
@@ -347,7 +361,8 @@ function Formulario({ existente }) {
     const id = existente.id;
     const dados = camposParaApi();
     for (const c of ['latitude', 'longitude', 'origem_localizacao', 'precisao_m']) if (dados[c] === '') delete dados[c];
-    await editarAnuncio(id, dados);
+    // o preço que baixou muito pode mandar o anúncio para a verificação de posse (a resposta diz)
+    const editado = await editarAnuncio(id, dados);
 
     // fotos: tira as removidas, envia as novas e ajusta a capa.
     // A API mantém o anúncio publicado com 1 a 8 fotos: tirar antes abre vaga para as novas,
@@ -376,16 +391,29 @@ function Formulario({ existente }) {
       const idDaCapa = capa.id ?? atual?.fotos.at(-novas.length)?.id;
       if (idDaCapa && (atual?.fotos[0]?.id ?? fotosOriginais.current[0]) !== idDaCapa) await definirCapa(id, idDaCapa);
     }
-    if (publicarRascunho) await mudarStatus(id, 'ativo');
-    return { id };
+    if (publicarRascunho) return mudarStatus(id, 'ativo', { declaracao_posse: true });
+    // a foto nova copiada de outro anúncio também manda para a verificação
+    const final = atual ?? editado;
+    return final?.status === 'verificacao' ? final : { id };
   }
 
   async function salvar(status, aviso, aba) {
     if (salvando) return;
     setSalvando(true);
     try {
-      if (existente) await salvarExistente(status === 'ativo' && existente.status === 'rascunho');
-      else await salvarNovo(status);
+      const salvo = existente
+        ? await salvarExistente(status === 'ativo' && existente.status === 'rascunho')
+        : await salvarNovo(status);
+      // sinal de risco (foto igual à de outro anúncio, preço muito abaixo do normal...): o anúncio espera a
+      // verificação de posse antes de ir ao ar
+      // a janela da verificação (o código e a foto) abre em Meus anúncios
+      if (salvo?.status === 'verificacao') {
+        navegar('/meus-anuncios?aba=todos', { state: { verificar: {
+          anuncio: { id: salvo.id ?? existente?.id, titulo: salvo.titulo ?? form.titulo.trim() },
+          verificacao: salvo.verificacao ?? null,
+        } } });
+        return;
+      }
       navegar(`/meus-anuncios?aba=${aba}`, { state: { aviso: { ...aviso, chave: Date.now() } } });
     } catch (erro) {
       mostrarErroDaApi(erro);
@@ -417,6 +445,7 @@ function Formulario({ existente }) {
   function publicar(e) {
     e.preventDefault();
     const encontrados = validarAnuncio({ ...form, preco });
+    if (!editandoPublicado && !declarou) encontrados.declaracao = ERRO_DA_DECLARACAO;
     setErros(encontrados);
     const primeiro = ORDEM_DOS_ERROS.find((c) => encontrados[c]);
     if (primeiro) {
@@ -431,6 +460,7 @@ function Formulario({ existente }) {
 
   const propsDoCampo = (campo) => ({ id: `cad-${campo}`, 'aria-invalid': Boolean(erros[campo]), 'aria-describedby': erros[campo] ? `cad-${campo}-erro` : undefined });
   const temDados = Boolean(form.titulo.trim() || preco || form.fotos.length);
+  const etiquetaDescricao = etiquetaDaDescricao(form.descricao);
   const centroDoMapa = form.ponto ?? (bairro ? { latitude: Number(bairro.latitude), longitude: Number(bairro.longitude) } : cidade ? { latitude: Number(cidade.latitude), longitude: Number(cidade.longitude) } : null);
 
   return (
@@ -517,12 +547,17 @@ function Formulario({ existente }) {
             )}
           </Secao>
 
-          <Secao numero={3} titulo="Descrição" descricao="Descreva o produto com detalhes para gerar mais confiança.">
+          <Secao numero={3} titulo={<>Descrição<em aria-hidden="true"> *</em></>} descricao="Descreva o produto com detalhes para gerar mais confiança.">
             <div className="cad-area">
-              <label htmlFor="cad-descricao" className="oculto">Descrição do anúncio</label>
+              <label htmlFor="cad-descricao" className="oculto">Descrição do anúncio (obrigatória, pelo menos {LIMITES.descricaoMinima} letras)</label>
               <textarea id="cad-descricao" rows={3} maxLength={LIMITES.descricao} placeholder="Estado de conservação, medidas, funcionalidades, motivo da venda…" value={form.descricao} onChange={(e) => mudar('descricao', e.target.value)}
-                aria-invalid={Boolean(erros.descricao)} aria-describedby={erros.descricao ? 'cad-descricao-erro' : undefined} />
-              <span>{form.descricao.length}/{LIMITES.descricao} caracteres</span>
+                aria-required="true" aria-invalid={Boolean(erros.descricao)} aria-describedby={erros.descricao ? 'cad-descricao-dica cad-descricao-erro' : 'cad-descricao-dica'} />
+              <div className="cad-area-pe">
+                <span id="cad-descricao-dica" className={`cad-falta${etiquetaDescricao.pronto ? ' pronto' : ''}`}>
+                  <Icone nome={etiquetaDescricao.pronto ? 'check' : 'relogio'} tamanho={14} cor="currentColor" espessura={etiquetaDescricao.pronto ? 2.6 : 2} />{etiquetaDescricao.texto}
+                </span>
+                <span className="cad-contador">{form.descricao.length}/{LIMITES.descricao}</span>
+              </div>
             </div>
             {/* a moderação da IA recusa o que não pode na plataforma e diz o que revisar */}
             {erros.descricao && <p className="cad-erro" id="cad-descricao-erro">{erros.descricao}</p>}
@@ -656,6 +691,28 @@ function Formulario({ existente }) {
           </section>
 
           <div className="cad-acoes">
+            {/* a declaração de posse (prévia de 29/11, opção A): o cartão com a caixinha, como a forma de entrega */}
+            {!editandoPublicado && (
+              <>
+                <label className={`cad-declaracao${declarou ? ' on' : ''}${erros.declaracao ? ' erro' : ''}`}>
+                  <input type="checkbox" id="cad-declaracao" checked={declarou}
+                    onChange={(e) => { setDeclarou(e.target.checked); setErros((er) => semCampos(er, 'declaracao')); }}
+                    aria-labelledby="cad-declaracao-titulo cad-declaracao-texto" aria-invalid={Boolean(erros.declaracao)}
+                    aria-describedby={erros.declaracao ? 'cad-declaracao-erro' : undefined} />
+                  <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#C6FE32" espessura={3} /></span>
+                  <span className="cad-declaracao-tx">
+                    <b id="cad-declaracao-titulo">Este produto é meu</b>
+                    <span id="cad-declaracao-texto">Declaro que este produto é meu (ou que tenho autorização para vendê-lo) e que ele pode ser vendido pelas regras do DesapegaUai.</span>
+                    <a href="/ajuda/regras-para-anunciar" target="_blank" rel="noopener noreferrer">Ver as regras para anunciar</a>
+                  </span>
+                </label>
+                {erros.declaracao && (
+                  <p className="cad-declaracao-erro" id="cad-declaracao-erro" role="alert">
+                    <Icone nome="alerta" tamanho={16} cor="currentColor" espessura={2} />{erros.declaracao}
+                  </p>
+                )}
+              </>
+            )}
             {!editandoPublicado && (
               <button type="button" className="cad-btn fantasma" onClick={salvarRascunho} disabled={salvando}>
                 <Icone nome="marcador" tamanho={20} cor="#16281C" />Salvar rascunho

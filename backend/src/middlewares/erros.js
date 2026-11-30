@@ -1,4 +1,5 @@
 import { env } from '../config/env.js'
+import { anotarRecusa } from '../services/comportamentoSuspeito.js'
 
 // Formato padrão de erro da API:
 //   { "erro": "mensagem em português", "codigo": "NAO_ENCONTRADO", "status": 404, "campos": ["..."] }
@@ -35,6 +36,10 @@ export function tratarErros(erro, req, res, next) {
   // 4xx não vai para o terminal; o 500 vai sem o corpo da requisição (pode ter dado pessoal)
   if (status >= 500) console.error(`[${req.method} ${req.path}]`, erro)
   if (erro.tentarDeNovoEm) res.set('Retry-After', String(erro.tentarDeNovoEm))
+  // texto ou foto recusados pela moderação contam para o bloqueio temporário (services/comportamentoSuspeito.js)
+  if (erro.codigo === 'CONTEUDO_PROIBIDO' && req.usuario?.id) {
+    anotarRecusa(req.usuario.id).catch((falha) => console.error('Não foi possível anotar a recusa:', falha.message))
+  }
 
   responder(res, status, status < 500 ? erro.message : 'Erro interno no servidor.', {
     ...(erro.codigo ? { codigo: erro.codigo } : {}),

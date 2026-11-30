@@ -31,7 +31,7 @@ before(async () => {
     { titulo: 'Sofá Zorbax de 3 lugares', preco: 600, descricao: 'Tecido cinza, sem rasgos.' },
   ]) {
     const form = new FormData()
-    for (const [campo, valor] of Object.entries({ categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', ...campos })) form.append(campo, String(valor))
+    for (const [campo, valor] of Object.entries({ categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada', ...campos })) form.append(campo, String(valor))
     form.append('fotos', new Blob([foto], { type: 'image/jpeg' }), 'foto.jpg')
     const r = await chamar('POST', '/anuncios', { cookie: vendedor, form })
     assert.equal(r.status, 201, r.texto)

@@ -13,6 +13,7 @@
     "banco": "node database/recriar-banco.js",
     "atualizar": "node database/atualizar-banco.js",
     "denuncias": "node database/denuncias.js",
+    "bloqueios": "node database/bloqueios.js",
     "locais": "node database/importar-locais.js",
     "fotos": "node database/conferir-fotos.js",
     "remover-demonstracao": "node database/remover-demonstracao.js",

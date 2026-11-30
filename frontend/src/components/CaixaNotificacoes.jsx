@@ -27,6 +27,15 @@ function quando(data) {
 const ICONE_DO_AVISO = {
   nova_avaliacao: 'estrela', procura_atendida: 'busca', lista_compras: 'sacola', queda_preco: 'seta-baixo',
   anuncio_em_analise: 'alerta', anuncio_liberado: 'check', anuncio_removido: 'lixeira',
+  novo_acesso: 'escudo', acesso_suspeito: 'alerta',
+};
+
+// para onde cada aviso leva; os de segurança abrem a lista de aparelhos no perfil
+const destinoDoAviso = (aviso) => {
+  if (aviso.anuncio_id) return `/anuncio/${aviso.anuncio_id}`;
+  if (aviso.tipo === 'anuncio_removido') return '/meus-anuncios';
+  if (aviso.tipo === 'novo_acesso' || aviso.tipo === 'acesso_suspeito') return '/perfil#aparelhos';
+  return '/perfil';
 };
 
 export default function CaixaNotificacoes() {
@@ -171,7 +180,7 @@ export default function CaixaNotificacoes() {
               )}
               {pendentes.map((aviso) => (
                 <li key={aviso.id} className={aviso.lida ? undefined : 'nova'}>
-                  <Link to={aviso.anuncio_id ? `/anuncio/${aviso.anuncio_id}` : aviso.tipo === 'anuncio_removido' ? '/meus-anuncios' : '/perfil'} onClick={() => { n.marcarLida(aviso.id); setAberta(false); }}>
+                  <Link to={destinoDoAviso(aviso)} onClick={() => { n.marcarLida(aviso.id); setAberta(false); }}>
                     {aviso.foto
                       ? <img className="notif-foto" src={urlDaApi(aviso.foto)} alt="" loading="lazy" />
                       : <Icone nome={ICONE_DO_AVISO[aviso.tipo] ?? 'etiqueta'} tamanho={18} cor="#3E8B22" />}

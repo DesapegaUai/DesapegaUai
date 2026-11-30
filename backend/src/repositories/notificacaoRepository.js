@@ -170,15 +170,21 @@ export async function marcarLidas(usuarioId, ids = null) {
 
 // ---------------------------------------------------------------- push (aparelhos)
 
-export async function salvarInscricao(usuarioId, { endpoint, p256dh, auth }) {
-  // o mesmo aparelho com outra conta: a inscrição passa para a conta atual
+export async function salvarInscricao(usuarioId, { endpoint, p256dh, auth }, sessaoId = null) {
+  // o mesmo aparelho com outra conta: a inscrição passa para a conta (e a sessão) atual
   await db.query(
-    `INSERT INTO inscricao_push (usuario_id, endpoint, endpoint_hash, p256dh, auth)
-     VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO inscricao_push (usuario_id, endpoint, endpoint_hash, p256dh, auth, sessao_id)
+     VALUES (?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE usuario_id = VALUES(usuario_id), endpoint = VALUES(endpoint),
-                             p256dh = VALUES(p256dh), auth = VALUES(auth)`,
-    [usuarioId, endpoint, hashDoEndpoint(endpoint), p256dh, auth],
+                             p256dh = VALUES(p256dh), auth = VALUES(auth), sessao_id = VALUES(sessao_id)`,
+    [usuarioId, endpoint, hashDoEndpoint(endpoint), p256dh, auth, sessaoId],
   )
+}
+
+// sessão encerrada: o aparelho dela para de receber notificação (com trecho de mensagem) desta conta
+export async function apagarInscricoesDasSessoes(usuarioId, sessaoIds) {
+  if (!sessaoIds.length) return
+  await db.query('DELETE FROM inscricao_push WHERE usuario_id = ? AND sessao_id IN (?)', [usuarioId, sessaoIds])
 }
 
 export async function apagarInscricao(usuarioId, endpoint) {

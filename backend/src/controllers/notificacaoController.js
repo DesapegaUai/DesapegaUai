@@ -23,7 +23,7 @@ export function chavePush(req, res) {
 }
 
 export async function inscreverAparelho(req, res) {
-  await notificacoes.inscreverAparelho(req.usuario.id, req.body ?? {})
+  await notificacoes.inscreverAparelho(req.usuario.id, req.body ?? {}, req.usuario.sessaoId)
   res.status(201).json({ inscrito: true })
 }
 

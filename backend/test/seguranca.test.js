@@ -67,7 +67,7 @@ before(async () => {
   outro = await entrarComo(1)
   const foto = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#3E8B22' } }).jpeg().toBuffer()
   const f = new FormData()
-  for (const [k, v] of Object.entries({ titulo: 'Anúncio do teste de segurança', preco: '99', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', ...VICOSA, origem_localizacao: 'gps', rua: 'Rua da Casa do Vendedor', cep: '36570087' })) f.append(k, String(v))
+  for (const [k, v] of Object.entries({ titulo: 'Anúncio do teste de segurança', preco: '99', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada', ...VICOSA, origem_localizacao: 'gps', rua: 'Rua da Casa do Vendedor', cep: '36570087' })) f.append(k, String(v))
   f.append('fotos', new Blob([foto], { type: 'image/jpeg' }), 'f.jpg')
   const r = await chamar('POST', '/anuncios', { cookie: dono, form: f })
   assert.equal(r.status, 201, JSON.stringify(r.dados))
@@ -106,10 +106,13 @@ describe('Autenticação', () => {
     const vencido = tokenCom(env.jwtSegredo, { expiresIn: -60 })
     const outroSegredo = tokenCom('um-segredo-qualquer-com-mais-de-32-caracteres!!')
     const semAssinatura = `token=${Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url')}.${Buffer.from('{"sub":"3"}').toString('base64url')}.`
-    for (const cookie of ['token=abc', 'token=', vencido, outroSegredo, semAssinatura]) {
+    // assinado com o segredo certo, mas sem uma sessão aberta no banco: também não vale (29/11: sessões por aparelho)
+    const semSessao = tokenCom(env.jwtSegredo, { expiresIn: 60 })
+    const sessaoInventada = `token=${jwt.sign({ v: 0, sid: 'a'.repeat(32) }, env.jwtSegredo, { subject: '3', algorithm: 'HS256', expiresIn: 60 })}`
+    for (const cookie of ['token=abc', 'token=', vencido, outroSegredo, semAssinatura, semSessao, sessaoInventada]) {
       assert.equal((await chamar('GET', '/localizacao/atual', { cookie })).status, 401, cookie.slice(0, 30))
     }
-    assert.equal((await chamar('GET', '/localizacao/atual', { cookie: tokenCom(env.jwtSegredo, { expiresIn: 60 }) })).status, 200, 'token bom funciona')
+    assert.equal((await chamar('GET', '/localizacao/atual', { cookie: dono })).status, 200, 'o login de verdade funciona')
   })
 })
 

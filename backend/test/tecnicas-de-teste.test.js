@@ -46,7 +46,7 @@ function formulario(campos, comFoto = true) {
 }
 
 async function publicar(campos) {
-  const tudo = { titulo: 'Anúncio das técnicas de teste', preco: '450', categoria_id: '4', subcategoria_id: '15', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', ...campos }
+  const tudo = { titulo: 'Anúncio das técnicas de teste', preco: '450', categoria_id: '4', subcategoria_id: '15', bairro_id: '1', condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada', ...campos }
   const r = await chamar('POST', '/anuncios', { cookie: vendedor, form: formulario(tudo) })
   if (r.status === 201) criados.push(r.dados.id)
   return r
@@ -170,14 +170,14 @@ describe('Transição de estados', () => {
   })
 
   test('anúncio: rascunho, publicado (ganha a localização do bairro), vendido e ativo de novo', async () => {
-    const campos = { status: 'rascunho', titulo: 'Rascunho que vai ser publicado', preco: '80', categoria_id: '1', subcategoria_id: '1', bairro_id: '2', condicao: 'usado', forma_entrega: 'retirada' }
+    const campos = { status: 'rascunho', titulo: 'Rascunho que vai ser publicado', descricao: 'Anúncio criado pelo teste automático.', preco: '80', categoria_id: '1', subcategoria_id: '1', bairro_id: '2', condicao: 'usado', forma_entrega: 'retirada' }
     const rascunho = await chamar('POST', '/anuncios', { cookie: vendedor, form: formulario(campos) })
     assert.equal(rascunho.status, 201)
     criados.push(rascunho.dados.id)
     const id = rascunho.dados.id
     const aparece = async () => (await proximos({ ...CENTRO, raio_km: 2 })).itens.some((a) => a.id === id)
     assert.equal(await aparece(), false, 'rascunho fica de fora')
-    const publicado = await chamar('PATCH', `/anuncios/${id}/status`, { cookie: vendedor, json: { status: 'ativo' } })
+    const publicado = await chamar('PATCH', `/anuncios/${id}/status`, { cookie: vendedor, json: { status: 'ativo', declaracao_posse: true } })
     assert.equal(publicado.dados.localizacao_anuncio.bairro.nome, 'Ramos')
     assert.equal(await aparece(), true, 'publicado entra')
     await chamar('PATCH', `/anuncios/${id}/status`, { cookie: vendedor, json: { status: 'vendido' } })

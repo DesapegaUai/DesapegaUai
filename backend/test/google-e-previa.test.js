@@ -32,7 +32,7 @@ const FOTO = await sharp({ create: { width: 900, height: 700, channels: 3, backg
 before(async () => {
   vendedor = (await fetch(`${origem}/api/auth/teste`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario_id: 3 }) })).headers.getSetCookie()[0].split(';')[0]
   const corpo = new FormData()
-  for (const [campo, valor] of Object.entries({ titulo: 'Bicicleta aro 29 do teste', preco: '850', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', descricao: 'Bicicleta <revisada> & pronta para rodar.' })) corpo.append(campo, valor)
+  for (const [campo, valor] of Object.entries({ titulo: 'Bicicleta aro 29 do teste', preco: '850', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', declaracao_posse: 'true', descricao: 'Bicicleta <revisada> & pronta para rodar.' })) corpo.append(campo, valor)
   corpo.append('fotos', new Blob([FOTO], { type: 'image/jpeg' }), 'bike.jpg')
   const r = await fetch(`${origem}/api/anuncios`, { method: 'POST', headers: { Cookie: vendedor }, body: corpo })
   assert.equal(r.status, 201, await r.clone().text())

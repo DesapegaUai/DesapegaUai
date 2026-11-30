@@ -2,26 +2,28 @@
   Rodapé (fundo escuro). As cores ficam declaradas aqui mesmo porque só o rodapé usa essa paleta.
   Computador: acima de 1024. Tablet: 601 a 1024. Celular: até 600.
 */
-/* No visual novo (prévia de 28/11): grafite (o mesmo da abertura do app no Android) com as ruas bem leves em
-   verde-limão, o "Anunciar grátis" verde-limão e o escudo da segurança no quadradinho verde-limão */
+/* "Verde floresta" (prévia de cores de 29/11, opção A), igual ao rodapé das telas internas (styles/marketplace-rodape.css):
+   o verde mais escuro da marca no lugar do grafite, as ruas em verde um pouco mais claro, os títulos em verde-limão e os
+   links em branco suave; o "Anunciar grátis" e o escudo continuam verde-limão e o logo é o mesmo */
 .rodape {
-  --rd-fundo: #2e3335;
-  --rd-base: #25292b;
-  --rd-caixa: rgba(255, 255, 255, 0.06);
-  --rd-borda: rgba(198, 254, 50, 0.16);
+  --rd-fundo: #1d3624;
+  --rd-base: #112017;
+  --rd-caixa: rgba(255, 255, 255, 0.05);
+  --rd-borda: rgba(198, 254, 50, 0.2);
   --rd-icone: #c6fe32;
   --rd-linha: rgba(255, 255, 255, 0.1);
-  --rd-texto: #c9d0c2;
-  --rd-link: #b8c1b0;
-  --rd-mudo: #8e978a;
-  --rd-claro: #d4dace;
+  --rd-texto: #d3dfcd;
+  --rd-titulo: #c6fe32;
+  --rd-link: #eaf1e5;
+  --rd-mudo: #9fb39b;
+  --rd-claro: #e3ecdd;
   --rd-lima: #c6fe32;
   --rd-lima-tinta: #16281c;
   --rd-lima-hover: #d4fe5c; /* botão "Anunciar grátis" com o mouse em cima */
   --rd-lima-link-hover: #dcfe80; /* link "Ver dicas de segurança" com o mouse em cima */
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%23C6FE32' stroke-opacity='.06' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 420px 420px,
-    linear-gradient(170deg, #353b3d, #2e3335 45%, #25292b);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%234CA02B' stroke-opacity='.16' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 420px 420px,
+    linear-gradient(170deg, #24452d, #1d3624 45%, #16281c);
   border-radius: 28px 28px 0 0;
   color: var(--rd-texto);
 }
@@ -93,7 +95,7 @@
 .rodape-tit {
   margin: 0;
   font: 700 17px/1.2 var(--fonte);
-  color: var(--cor-texto-sobre-escuro);
+  color: var(--rd-titulo);
 }
 
 .rodape-tit label {
@@ -225,6 +227,16 @@
   color: var(--cor-texto-sobre-escuro);
 }
 
+
+/* Os botões azuis de acessibilidade e Libras ficam colados na borda direita da tela a partir de 1025 px (52 px de
+   largura). O conteúdo do rodapé tem no máximo 1548 px, centralizado: ele ganha 76 px a mais à direita só quando chega
+   perto da borda, e nada fica embaixo dos botões. */
+@media (min-width: 1025px) {
+  .rodape-in,
+  .rodape-base-in {
+    padding-right: max(24px, calc(100px - max(0px, (100vw - 1548px) / 2)));
+  }
+}
 
 /* Tablet: marca em cima (logo e texto à esquerda, botão à direita) e as 3 colunas embaixo */
 @media (max-width: 1024px) {

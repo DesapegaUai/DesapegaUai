@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import Acessibilidade from './components/Acessibilidade.jsx'
+import ConfirmarIdentidade from './components/ConfirmarIdentidade.jsx'
 import RotaPrivada from './components/RotaPrivada.jsx'
 import TelasMarketplace from './components/TelasMarketplace.jsx'
 import { NotificacoesAnunciosProvider } from './components/NotificacoesAnuncios.jsx'
@@ -90,6 +91,7 @@ export default function App() {
       {/* fora das páginas: fica montada de uma página para a outra, e a bolha dela desliza (só no celular) */}
       <BarraDeBaixo />
       <Acessibilidade />
+      <ConfirmarIdentidade />
       <PortaDoApp />
     </NotificacoesAnunciosProvider>
   )

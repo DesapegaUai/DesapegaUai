@@ -298,7 +298,7 @@ export const especificacao = {
     '/api/cidades/{id}/ruas': { get: { tags: ['Locais'], summary: 'Ruas da cidade com CEP (autocompletar)', parameters: [caminho('id', 'Id da cidade'), query('busca', { type: 'string' }, 'Parte do nome'), query('bairro_id', { type: 'integer' }, ''), query('limite', { type: 'integer', maximum: 50 }, '')], responses: { 200: ok('Ruas', { type: 'array', items: { type: 'object' } }), 404: E404 } } },
     '/api/anuncios': {
       get: { tags: ['Anúncios'], summary: 'Busca (com distância a partir da cidade ou das coordenadas)', parameters: [query('cidade_id', { type: 'integer' }, 'Padrão 1 (Viçosa)'), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, ''), query('distancia_max', { type: 'number' }, 'km'), query('ordenar', { type: 'string', enum: ['recentes', 'menor_preco', 'maior_preco', 'proximos'] }, ''), ...filtrosDaBusca], responses: { 200: ok('Página de anúncios', { type: 'object' }) } },
-      post: { tags: ['Anúncios'], summary: 'Publicar (multipart, fotos no campo fotos). Aceita forma_entrega (retirada, combinar) e transporte (mochila, carro, carreto) com uma ou mais opções separadas por vírgula, e latitude, longitude, origem_localizacao, rua, cep e precisao_m', security: login, responses: { 201: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401, 422: E422 } },
+      post: { tags: ['Anúncios'], summary: 'Publicar (multipart, fotos no campo fotos). Ao publicar: declaracao_posse=true (400 DECLARACAO_NECESSARIA sem ela), descrição de 10 a 1.000 letras, sem links (422 LINK_NAO_PERMITIDO), sem golpe nem produto proibido (422 CONTEUDO_PROIBIDO), sem duas fotos iguais (400 FOTO_REPETIDA), sem anúncio igual no ar (409 ANUNCIO_DUPLICADO) e até 10 por hora e 30 por dia (429 MUITOS_ANUNCIOS). Com sinal de risco (foto igual à de outro anúncio, preço muito abaixo dos parecidos), o anúncio volta com status verificacao e o objeto verificacao (código para a foto de verificação). Aceita forma_entrega (retirada, combinar) e transporte (mochila, carro, carreto) com uma ou mais opções separadas por vírgula, e latitude, longitude, origem_localizacao, rua, cep e precisao_m', security: login, responses: { 201: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401, 422: E422 } },
     },
     '/api/anuncios/{id}': {
       get: { tags: ['Anúncios'], summary: 'Detalhe (com localizacao_anuncio aproximada; exata só para o dono). O vendedor vem com vinculo_academico (verdadeiro ou falso), sem e-mail. historico_preco traz cada mudança de preço ({ preco, em }) e baixou ({ de, para, diferenca, em }) aparece por 30 dias depois de uma queda. Rascunho e anúncio em análise (denunciado) só existem para o dono', parameters: [caminho('id', 'Id')], responses: { 200: ok('Anúncio', { type: 'object' }), 404: E404 } },
@@ -339,12 +339,20 @@ export const especificacao = {
       get: { tags: ['Anúncios'], summary: 'A denúncia que eu fiz neste anúncio (ou null)', security: login, parameters: [caminho('id', 'Id do anúncio')], responses: { 200: ok('Denúncia', { type: 'object', properties: { denuncia: { type: 'object', nullable: true } } }), 400: E400, 401: E401 } },
       post: {
         tags: ['Anúncios'],
-        summary: 'Denunciar o anúncio (os três pontinhos da página): motivo proibido, golpe, improprio, falso ou outro (com descricao). Cada pessoa denuncia uma vez; com 3 pessoas diferentes, o anúncio sai da busca (em_analise) até a equipe revisar com npm run denuncias, e o vendedor é avisado sem saber quem denunciou',
+        summary: 'Denunciar o anúncio (os três pontinhos da página): motivo falsificado (produto falso), roubado, enganoso, foto_de_outro, golpe, suspeito, proibido ou outro (com descricao); improprio e falso, de antes, continuam aceitos. Cada pessoa denuncia uma vez; com 3 pessoas diferentes, o anúncio sai da busca (em_analise) até a equipe revisar com npm run denuncias, e o vendedor é avisado sem saber quem denunciou',
         security: login,
         parameters: [caminho('id', 'Id do anúncio')],
-        requestBody: corpo({ type: 'object', required: ['motivo'], properties: { motivo: { type: 'string', enum: ['proibido', 'golpe', 'improprio', 'falso', 'outro'] }, descricao: { type: 'string', maxLength: 500 } } }, { motivo: 'golpe', descricao: 'Pediu pagamento adiantado por Pix.' }),
+        requestBody: corpo({ type: 'object', required: ['motivo'], properties: { motivo: { type: 'string', enum: ['falsificado', 'roubado', 'enganoso', 'foto_de_outro', 'golpe', 'suspeito', 'proibido', 'outro', 'improprio', 'falso'] }, descricao: { type: 'string', maxLength: 500 } } }, { motivo: 'golpe', descricao: 'Pediu pagamento adiantado por Pix.' }),
         responses: { 201: ok('Denúncia registrada', { type: 'object' }), 400: E400, 401: E401, 404: E404, 409: erro('Já denunciou este anúncio', { erro: 'Você já denunciou este anúncio. A equipe do DesapegaUai vai analisar.', codigo: 'CONFLITO', status: 409 }), 429: E429 },
       },
+    },
+    '/api/anuncios/{id}/verificacao': {
+      get: { tags: ['Anúncios'], summary: 'Verificação de posse do meu anúncio (só a dona): o código (ex.: DU-4827), os motivos em linguagem simples e até quando vale. O código vencido (7 dias) é trocado por um novo. Anúncio que não espera verificação: { verificacao: null }', security: login, parameters: [caminho('id', 'Id do anúncio')], responses: { 200: ok('Verificação', { type: 'object', example: { verificacao: { codigo: 'DU-4827', sinais: ['foto_repetida'], motivos: ['uma das fotos é igual à de um anúncio de outra pessoa'], expira_em: '2026-12-06T22:00:00.000Z', vencida: false } } }), 401: E401, 403: E403, 404: E404 } },
+      post: { tags: ['Anúncios'], summary: 'Enviar a foto do produto ao lado de um papel com o código (multipart: foto, JPG, PNG ou WebP de até 10 MB). Tem que ser uma foto nova (não uma que já está em anúncio); passa pela moderação; fica guardada como evidência, só para a equipe, e o anúncio vai ao ar', security: login, parameters: [caminho('id', 'Id do anúncio')], responses: { 200: ok('Anúncio no ar', { type: 'object' }), 400: E400, 401: E401, 403: E403, 404: E404, 409: erro('Não espera verificação ou o código venceu') } },
+    },
+    '/api/usuarios/{id}/denuncia': {
+      get: { tags: ['Perfil e login'], summary: 'A denúncia que eu fiz neste perfil pelo perfil público (ou null)', security: login, parameters: [caminho('id', 'Id do perfil')], responses: { 200: ok('Denúncia', { type: 'object' }), 401: E401 } },
+      post: { tags: ['Perfil e login'], summary: 'Denunciar um perfil sem precisar de conversa: perfil_falso, foto_de_outro, golpe, suspeito, ofensa, spam, proibido, falsificado, roubado, enganoso ou outro (com descricao). A pessoa não é avisada; com 3 pessoas diferentes a conta fica bloqueada até a equipe revisar', security: login, parameters: [caminho('id', 'Id do perfil')], requestBody: corpo({ type: 'object', required: ['motivo'], properties: { motivo: { type: 'string' }, descricao: { type: 'string', maxLength: 500 } } }, { motivo: 'perfil_falso', descricao: 'Está usando o nome e a foto de outra pessoa.' }), responses: { 201: ok('Denúncia registrada', { type: 'object' }), 400: E400, 401: E401, 404: E404, 409: erro('Já denunciou este perfil') } },
     },
     '/api/comparacao': {
       get: { tags: ['Comparador e lista de compras'], summary: 'Compara de 2 a 4 anúncios escolhidos, na ordem pedida. Vendido ou excluído sai da conta (vem em fora)', parameters: [query('ids', { type: 'string', example: '3,7,9' }, 'Ids separados por vírgula'), query('cidade_id', { type: 'integer' }, 'Referência da distância (ou bairro_id, ou latitude e longitude)'), query('bairro_id', { type: 'integer' }, ''), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, '')], responses: { 200: ok('Comparação', { type: 'object' }), 400: E400, 404: E404 } },
@@ -417,11 +425,11 @@ export const especificacao = {
     '/api/perfil': {
       get: { tags: ['Perfil e login'], summary: 'Meu perfil (com membro desde e último acesso)', security: login, responses: { 200: ok('Perfil', { type: 'object' }) } },
       put: {
-        tags: ['Perfil e login'], summary: 'Editar nome (2 a 120 letras), telefone (com DDD, 10 ou 11 dígitos) e bio (até 300 letras); manda só o que mudou', security: login,
+        tags: ['Perfil e login'], summary: 'Editar nome (2 a 120 letras), telefone (com DDD, 10 ou 11 dígitos) e bio (até 300 letras); manda só o que mudou. Trocar o telefone pede a confirmação com o Google se faz mais de 10 minutos (403 CONFIRMACAO_NECESSARIA)', security: login,
         requestBody: corpo({ type: 'object', properties: { nome: { type: 'string' }, telefone: { type: 'string' }, bio: { type: 'string' } } }, { nome: 'Larissa Andrade', telefone: '31999999999', bio: 'Estudante da UFV.' }),
-        responses: { 200: ok('Perfil atualizado', { type: 'object' }), 400: E400, 401: E401 },
+        responses: { 200: ok('Perfil atualizado', { type: 'object' }), 400: E400, 401: E401, 403: E403 },
       },
-      delete: { tags: ['Perfil e login'], summary: 'Excluir a minha conta: saem a conta, os anúncios, as conversas, as avaliações e todas as fotos (do banco e do disco)', security: login, requestBody: corpo({ type: 'object', required: ['confirmar'], properties: { confirmar: { type: 'string', enum: ['EXCLUIR'] } } }), responses: { 204: { description: 'Conta excluída' }, 400: E400, 401: E401 } },
+      delete: { tags: ['Perfil e login'], summary: 'Excluir a minha conta: saem a conta, os anúncios, as conversas, as avaliações e todas as fotos (do banco e do disco). Além do EXCLUIR, pede a confirmação com o Google se faz mais de 10 minutos (403 CONFIRMACAO_NECESSARIA)', security: login, requestBody: corpo({ type: 'object', required: ['confirmar'], properties: { confirmar: { type: 'string', enum: ['EXCLUIR'] } } }), responses: { 204: { description: 'Conta excluída' }, 400: E400, 401: E401, 403: E403 } },
     },
     '/api/saude': {
       get: {
@@ -461,8 +469,22 @@ export const especificacao = {
       delete: { tags: ['Perfil e login'], summary: 'Tirar a foto de perfil (o arquivo sai do disco)', security: login, responses: { 200: ok('Perfil sem foto', { type: 'object' }), 401: E401 } },
     },
     '/api/auth/sessao': { get: { tags: ['Perfil e login'], summary: 'Sessão atual (registra o acesso ao entrar)', responses: { 200: ok('Usuário ou null', { type: 'object' }) } } },
-    '/api/auth/google': { post: { tags: ['Perfil e login'], summary: 'Login com Google', requestBody: corpo({ type: 'object', properties: { credential: { type: 'string' } } }), responses: { 200: ok('Usuário', { type: 'object' }) } } },
-    '/api/auth/logout': { post: { tags: ['Perfil e login'], summary: 'Sair (com { push_endpoint }, desinscreve este aparelho)', responses: { 204: { description: 'Saiu' } } } },
+    '/api/auth/google': { post: { tags: ['Perfil e login'], summary: 'Login com Google (o servidor confere assinatura, validade, client id, emissor e e-mail verificado; abre a sessão deste aparelho; aparelho novo gera o aviso "Novo acesso"; conta bloqueada recebe 403 CONTA_BLOQUEADA com até quando)', requestBody: corpo({ type: 'object', properties: { credential: { type: 'string' } } }), responses: { 200: ok('Usuário', { type: 'object' }), 400: E400, 403: { description: 'CONTA_BLOQUEADA: comportamento suspeito, com a data em que o bloqueio acaba (token do Google inválido ou e-mail não verificado: 401)' } } } },
+    '/api/auth/logout': { post: { tags: ['Perfil e login'], summary: 'Sair deste aparelho: a sessão fecha no servidor (o cookie e qualquer cópia dele param de valer) e o tempo real dele cai. Com { push_endpoint }, desinscreve o aparelho', responses: { 204: { description: 'Saiu' } } } },
+    '/api/auth/confirmar': {
+      post: {
+        tags: ['Perfil e login'], summary: 'Confirmar que é você (o Google de novo, com a mesma conta e uma credencial de agora). Libera por 10 minutos, nesta sessão, o que pede CONFIRMACAO_NECESSARIA: excluir a conta, trocar o telefone e encerrar aparelhos', security: login,
+        requestBody: corpo({ type: 'object', required: ['credential'], properties: { credential: { type: 'string', description: 'O credential do botão do Google' } } }),
+        responses: { 204: { description: 'Confirmado' }, 400: E400, 401: E401, 403: { description: 'A conta Google escolhida não é a deste perfil' } },
+      },
+    },
+    '/api/auth/sessoes': {
+      get: { tags: ['Perfil e login'], summary: 'Aparelhos conectados na minha conta (este primeiro, com "atual": true). Não mostra IP nem localização', security: login, responses: { 200: ok('Aparelhos', { type: 'object', example: { sessoes: [{ id: 12, aparelho: 'Chrome no Windows', criada_em: '2026-11-29T13:00:00.000Z', ultimo_uso: '2026-11-29T13:40:00.000Z', atual: true }] } }), 401: E401 } },
+      delete: { tags: ['Perfil e login'], summary: 'Encerrar todos os outros aparelhos (este continua). Pede a confirmação com o Google se faz mais de 10 minutos (403 CONFIRMACAO_NECESSARIA)', security: login, responses: { 200: ok('Quantos foram encerrados', { type: 'object', example: { encerradas: 2 } }), 401: E401, 403: E403 } },
+    },
+    '/api/auth/sessoes/{id}': {
+      delete: { tags: ['Perfil e login'], summary: 'Encerrar um aparelho (o login dele para de valer e o tempo real cai na hora). Só os da minha conta: o de outra pessoa dá 404. Pede a confirmação com o Google se faz mais de 10 minutos', security: login, parameters: [caminho('id', 'Id da sessão (da lista de aparelhos)')], responses: { 204: { description: 'Encerrado' }, 400: E400, 401: E401, 403: E403, 404: E404 } },
+    },
   },
 }
 

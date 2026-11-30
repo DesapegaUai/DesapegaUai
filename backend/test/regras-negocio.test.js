@@ -40,7 +40,7 @@ const entrarComo = async (id) => (await fetch(`${base}/auth/teste`, {
 
 async function publicar(campos) {
   const f = new FormData()
-  const tudo = { titulo: 'Bicicleta das regras de negócio', preco: '450', categoria_id: '4', subcategoria_id: '15', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', ...campos }
+  const tudo = { titulo: 'Bicicleta das regras de negócio', preco: '450', categoria_id: '4', subcategoria_id: '15', bairro_id: '1', condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada', ...campos }
   for (const [k, v] of Object.entries(tudo)) f.append(k, String(v))
   f.append('fotos', new Blob([foto], { type: 'image/jpeg' }), 'f.jpg')
   const r = await chamar('POST', '/anuncios', { cookie: vendedor, form: f })

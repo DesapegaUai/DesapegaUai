@@ -73,6 +73,8 @@ const ANUNCIO = {
   bairro_id: '1',
   condicao: 'usado',
   forma_entrega: 'retirada',
+  descricao: 'Bicicleta revisada, pronta para rodar.',
+  declaracao_posse: 'true',
 }
 
 async function publicar(campos = {}, cookie = dono) {

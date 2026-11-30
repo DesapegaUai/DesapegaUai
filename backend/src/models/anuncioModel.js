@@ -5,7 +5,8 @@ import { temVinculoAcademico } from '../utils/vinculo.js'
 // anúncio que aparece na busca, no mapa e no perfil público: ativo ou reservado
 export const STATUS_VISIVEIS = ['ativo', 'reservado']
 // rascunho e em análise (tirado da busca por denúncias) só existem para o dono: para os outros, 404
-export const STATUS_SO_DO_DONO = ['rascunho', 'em_analise']
+// rascunho, em análise (denúncias) e esperando a verificação de posse: para os outros, o anúncio não existe
+export const STATUS_SO_DO_DONO = ['rascunho', 'em_analise', 'verificacao']
 
 // Tudo o que roda dentro do fn grava junto, ou nada grava (M1: anúncio e fotos numa transação).
 export async function emTransacao(fn) {
@@ -160,8 +161,8 @@ export async function criar(dados, conexao = db) {
   const [resultado] = await conexao.query(
     `INSERT INTO anuncio
        (usuario_id, categoria_id, subcategoria_id, bairro_id,
-        titulo, descricao, preco, condicao, forma_entrega, transporte, localizacao, status, data_publicacao)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'ativo', NOW(), NULL))`,
+        titulo, descricao, preco, condicao, forma_entrega, transporte, localizacao, status, data_publicacao, declarou_posse_em)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'ativo', NOW(), NULL), IF(? = 'ativo', NOW(), NULL))`,
     [
       dados.usuario_id,
       dados.categoria_id,
@@ -176,6 +177,7 @@ export async function criar(dados, conexao = db) {
       dados.localizacao,
       dados.status,
       dados.status,
+      dados.status, // publicou: a declaração de posse foi feita agora (o controller exige)
     ],
   )
 
@@ -211,7 +213,7 @@ export async function atualizar(id, usuarioId, dados, conexao = db) {
 // rascunho completo vira anúncio: a data de publicação é a de agora
 export async function publicarRascunho(id, usuarioId, conexao = db) {
   const [resultado] = await conexao.query(
-    `UPDATE anuncio SET status = 'ativo', data_publicacao = NOW(), atualizado_em = NOW()
+    `UPDATE anuncio SET status = 'ativo', data_publicacao = NOW(), atualizado_em = NOW(), declarou_posse_em = NOW()
       WHERE id = ? AND usuario_id = ? AND status = 'rascunho'`,
     [id, usuarioId],
   )
@@ -221,7 +223,9 @@ export async function publicarRascunho(id, usuarioId, conexao = db) {
 
 export async function mudarStatus(id, usuarioId, status) {
   const [resultado] = await db.query(
-    'UPDATE anuncio SET status = ?, atualizado_em = NOW() WHERE id = ? AND usuario_id = ?',
+    // só entre os status da dona: se no mesmo instante o anúncio foi para análise (terceira denúncia) ou para a
+    // verificação, o UPDATE não pega e a dona não tira o anúncio de lá
+    "UPDATE anuncio SET status = ?, atualizado_em = NOW() WHERE id = ? AND usuario_id = ? AND status IN ('ativo', 'reservado', 'vendido')",
     [status, id, usuarioId],
   )
 

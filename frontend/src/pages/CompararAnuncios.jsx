@@ -184,12 +184,14 @@ export default function CompararAnuncios() {
             ))}
             {linha('perfil', 'Vendedor', (anuncio) => (
               <>
-                <Link className="cmp-vendedor" to={`/usuario/${anuncio.vendedor.id}`}>{anuncio.vendedor.nome}</Link>
+                <span className="nome-com-selo">
+                  <Link className="cmp-vendedor" to={`/usuario/${anuncio.vendedor.id}`}>{anuncio.vendedor.nome}</Link>
+                  {anuncio.vendedor.vinculo_academico && <SeloVinculo tamanho={16} />}
+                </span>
                 <br />
                 {anuncio.vendedor.avaliacao.total > 0
                   ? <span className="cmp-estrela"><Icone nome="estrela" tamanho={16} cor="#E0A100" preenchimento="#E0A100" />{textoDaNota(anuncio.vendedor.avaliacao.media)} ({anuncio.vendedor.avaliacao.total} {anuncio.vendedor.avaliacao.total === 1 ? 'avaliação' : 'avaliações'})</span>
                   : <span className="cmp-sem">Ainda sem avaliações</span>}
-                {anuncio.vendedor.vinculo_academico && <><br /><SeloVinculo /></>}
               </>
             ))}
             {linha('', '', (anuncio) => (

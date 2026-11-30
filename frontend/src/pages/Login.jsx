@@ -4,6 +4,7 @@ import LogoAnimado from '../components/LogoAnimado.jsx'
 import Toast from '../components/Toast.jsx'
 import useAvisoDaNavegacao from '../hooks/useAvisoDaNavegacao.js'
 import { api } from '../services/api.js'
+import { GOOGLE_CLIENT_ID, carregarGoogle, iniciarGoogle, receberCredencialCom } from '../services/google.js'
 import { emModoApp, lembrarContinuarSemEntrar } from '../services/modoApp.js'
 import { entrou } from '../services/sessao.js'
 import './Login.css'
@@ -14,7 +15,6 @@ import './Login.css'
 // mas por enquanto eles só mostram um aviso.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 // Textos que aparecem na tela. Ficam todos juntos aqui para ser fácil de mudar.
 // MSG são os erros, que aparecem embaixo do formulário.
@@ -41,44 +41,6 @@ const AVISO = {
     texto: 'É só entrar com o Google: sua conta é criada no primeiro acesso.',
   },
   saiu: { tipo: 'sucesso', titulo: 'Você saiu da sua conta' },
-}
-
-// Coloca o script do Google na página.
-// A variável scriptGoogle guarda o carregamento para o script não ser colocado duas vezes.
-// Em desenvolvimento o React roda os efeitos duas vezes de propósito (é o StrictMode),
-// então sem esse cuidado o script seria carregado em dobro.
-let scriptGoogle = null
-function carregarGoogle() {
-  if (window.google?.accounts?.id) return Promise.resolve()
-  if (!scriptGoogle) {
-    scriptGoogle = new Promise((resolve, reject) => {
-      const script = document.createElement('script')
-      script.src = 'https://accounts.google.com/gsi/client'
-      script.async = true
-      script.onload = resolve
-      script.onerror = () => {
-        script.remove()
-        scriptGoogle = null // se deu erro, deixa tentar de novo depois
-        reject(new Error('Não foi possível carregar o login do Google. Confira sua internet.'))
-      }
-      document.head.appendChild(script)
-    })
-  }
-  return scriptGoogle
-}
-
-// O Google só deixa chamar o initialize() uma vez por página.
-// Por isso ele é chamado uma vez só, e a resposta do Google vai para a função
-// guardada em repassarCredencial, que é a da tela de login aberta no momento.
-let repassarCredencial = null
-let googleIniciado = false
-function iniciarGoogle() {
-  if (googleIniciado) return
-  googleIniciado = true
-  window.google.accounts.id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
-    callback: (resposta) => repassarCredencial?.(resposta),
-  })
 }
 
 export default function Login() {
@@ -206,6 +168,7 @@ export default function Login() {
     let cancelado = false
     let observador
     let espera
+    let pararDeReceber
     let larguraDesenhada = 0
     const repassar = (resposta) => receberCredencial(resposta)
 
@@ -232,7 +195,7 @@ export default function Login() {
       .then(() => {
         if (cancelado) return
         iniciarGoogle()
-        repassarCredencial = repassar
+        pararDeReceber = receberCredencialCom(repassar)
         desenhar()
         observador = new ResizeObserver(() => {
           clearTimeout(espera)
@@ -248,7 +211,7 @@ export default function Login() {
       cancelado = true
       clearTimeout(espera)
       observador?.disconnect()
-      if (repassarCredencial === repassar) repassarCredencial = null
+      pararDeReceber?.()
     }
   }, [mostrarFormulario])
 
