@@ -24,7 +24,7 @@
   }
 }
 
-/* recarregar a página ou voltar não é abrir o app: sem a tela (html.sem-carregamento, do abertura-3.js) */
+/* recarregar a página ou voltar não é abrir o app: sem a tela (html.sem-carregamento, do abertura-4.js) */
 .sem-carregamento #carregamento {
   display: none;
 }
@@ -85,7 +85,7 @@
 .cg-b2 { animation-delay: 1.72s, 2.3s; }
 .cg-b3 { animation-delay: 1.84s, 2.5s; } /* o último brilho é a última peça: o telaDeCarregamento.js espera ele */
 
-/* Android, app acabou de abrir (html.carinha-pronta, marcado pelo public/assets/abertura-3.js): o próprio
+/* Android, app acabou de abrir (html.carinha-pronta, marcado pelo public/assets/abertura-4.js): o próprio
    Android já mostrou a carinha verde-limão no grafite (o ícone e o background_color do site.webmanifest; no
    verde-limão o Android deixava uma linha em volta da carinha). A nossa tela continua com ela pronta, no mesmo
    lugar, no mesmo fundo e nas mesmas cores, e a carinha só ganha vida. No iPhone continua tudo verde.
@@ -104,6 +104,17 @@
 .carinha-pronta .cg-brilho { animation: cg-piscar 1.6s ease-in-out 0.1s infinite; }
 .carinha-pronta .cg-b2 { animation-delay: 0.3s; }
 .carinha-pronta .cg-b3 { animation-delay: 0.5s; }
+
+/* Android 11 ou mais antigo (html.abertura-antiga, do abertura-4.js): a abertura do sistema é a do Chrome
+   antigo, com a carinha menor e o nome do app em letra simples bem embaixo. Medido no vídeo do celular da mãe
+   da Rhayane (30/11), usando os botões de baixo do celular como régua: a carinha do sistema tem metade do
+   tamanho da nossa e fica 5 px mais alta; o nome fica a uns 49 px do pé da página e tem uns 115 px de largura.
+   As medidas são fixas em px porque o Chrome antigo desenha a abertura dele em tamanhos fixos (dp), e não
+   proporcionais à tela. Assim a nossa tela entra igual à dele, e só o nome simples vira o letreiro. */
+.abertura-antiga .cg-carinha { width: 93px; transform: translateY(calc(-1 * (var(--carinha-sobe, 0px) + 5px))); }
+.abertura-antiga .cg-letreiro { width: 132px; bottom: 33px; }
+/* enquanto o Chrome ainda não contou a versão do Android (no máximo 300 ms), só o fundo grafite */
+.abertura-esperando .cg-carinha, .abertura-esperando .cg-letreiro { visibility: hidden; }
 
 @keyframes cg-desenhar { to { stroke-dashoffset: 0; } }
 @keyframes cg-surgir { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }

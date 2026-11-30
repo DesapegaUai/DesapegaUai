@@ -32,6 +32,12 @@ export function esconderTelaDeCarregamento() {
   const esperar = pronta ? sorriuUmaVez(tela) : desenhoTerminou(tela)
   esperar.then(() => {
     tela.classList.add('carregamento-saindo')
+    // as barras do celular, que ficaram grafite durante a tela (public/assets/abertura-4.js), voltam ao branco
+    const tema = document.querySelector('meta[name="theme-color"][data-depois]')
+    if (tema) {
+      tema.content = tema.dataset.depois
+      delete tema.dataset.depois
+    }
     setTimeout(() => tela.remove(), SAIDA_MS)
   })
 }

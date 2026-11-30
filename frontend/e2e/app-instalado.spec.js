@@ -142,6 +142,10 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
     const tela = pagina.locator('#carregamento')
     await expect(pagina.locator('html')).toHaveClass(/carinha-pronta/)
     await expect(tela).toBeVisible()
+    // Android novo (o Chrome do teste não diz que é Android 11 ou antes): a carinha grande, sem html.abertura-antiga
+    await expect(pagina.locator('html')).not.toHaveClass(/abertura-(antiga|esperando)/)
+    // as barras do celular ficam grafite enquanto a tela está aberta, como na abertura do Android (30/11)
+    expect(await temaDaPagina(pagina)).toBe('#2E3335')
     // grafite liso (o mesmo fundo da abertura do Android) e a carinha inteira: nenhuma peça se desenhando
     expect(await tela.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.animationName)
       .filter((nome) => ['cg-desenhar', 'cg-surgir', 'cg-cair'].includes(nome)))).toEqual([])
@@ -182,6 +186,7 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
 
     // fica até a carinha sorrir uma vez (1,7 s), mesmo com o site já pronto
     await expect(tela).toHaveCount(0, { timeout: 6000 })
+    expect(await temaDaPagina(pagina)).toBe('#FFFFFF') // e as barras voltam ao branco do app
     // (folga: o relógio da animação e o da página não batem no milésimo)
     expect(await pagina.evaluate((siteProntoEm) => window.carregamentoSaiuEm - siteProntoEm, siteProntoEm)).toBeGreaterThanOrEqual(1700 + 250 - 150)
 
@@ -194,6 +199,65 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
       return tela ? getComputedStyle(tela).display : 'já saiu'
     })).toMatch(/^(none|já saiu)$/)
     await expect(pagina.getByRole('heading', { level: 1 }).first()).toBeVisible() // o site aparece direto
+  } finally {
+    await contexto.close()
+  }
+})
+
+// o Chrome do celular conta a versão do Android; aqui ele finge ser o do celular pedido (a versão vai como
+// argumento do addInitScript: o script roda na página, sem as variáveis do teste)
+const androidDaVersao = (versao) => {
+  const dados = { brands: [], mobile: true, platform: 'Android' }
+  Object.defineProperty(navigator, 'userAgentData', {
+    configurable: true,
+    value: { ...dados, getHighEntropyValues: async () => ({ ...dados, platformVersion: versao }) },
+  })
+}
+
+test('no Android 11 ou antes (abertura do Chrome antigo), a carinha entra do tamanho da do sistema e o letreiro no lugar do nome simples', async ({ baseURL }) => {
+  const { contexto, pagina } = await abrirApp(baseURL, '/api/saude', { userAgent: CELULAR_ANDROID })
+  try {
+    await pagina.addInitScript(androidDaVersao, '11.0.0')
+    let avisarOSite
+    const fotoTirada = new Promise((pronto) => { avisarOSite = pronto })
+    await pagina.route('**/api/auth/sessao', async (rota) => {
+      await fotoTirada
+      await rota.continue()
+    })
+    await pagina.goto('/')
+    const tela = pagina.locator('#carregamento')
+    await expect(pagina.locator('html')).toHaveClass(/abertura-antiga/)
+    await expect(pagina.locator('html')).not.toHaveClass(/abertura-esperando/)
+    await expect(tela).toBeVisible()
+    expect(await temaDaPagina(pagina)).toBe('#2E3335')
+    // medidas fixas da abertura do Chrome antigo (medidas no vídeo do celular da mãe da Rhayane, 30/11)
+    const carinha = await tela.locator('.cg-carinha').boundingBox()
+    expect(Math.round(carinha.width)).toBe(93)
+    expect(Math.abs(carinha.x + carinha.width / 2 - TELA_DO_CELULAR.width / 2)).toBeLessThan(1)
+    const letreiro = await tela.locator('.cg-letreiro').boundingBox()
+    expect(Math.round(letreiro.width)).toBe(132)
+    expect(Math.round(TELA_DO_CELULAR.height - (letreiro.y + letreiro.height))).toBe(33)
+    await expect(tela.locator('.cg-letreiro')).toBeVisible()
+    avisarOSite()
+    await expect(tela).toHaveCount(0, { timeout: 6000 })
+    expect(await temaDaPagina(pagina)).toBe('#FFFFFF')
+  } finally {
+    await contexto.close()
+  }
+})
+
+test('no Android 12 ou mais novo, a carinha continua grande (a abertura do sistema mostra o ícone grande)', async ({ baseURL }) => {
+  const { contexto, pagina } = await abrirApp(baseURL, '/api/saude', { userAgent: CELULAR_ANDROID })
+  try {
+    await pagina.addInitScript(androidDaVersao, '14.0.0')
+    await pagina.route('**/api/auth/sessao', () => {}) // segura a tela aberta
+    await pagina.goto('/')
+    const tela = pagina.locator('#carregamento')
+    await expect(tela).toBeVisible()
+    await expect(pagina.locator('html')).toHaveClass(/carinha-pronta/)
+    await expect(pagina.locator('html')).not.toHaveClass(/abertura-(antiga|esperando)/)
+    const carinha = await tela.locator('.cg-carinha').boundingBox()
+    expect(carinha.width).toBeGreaterThan(200)
   } finally {
     await contexto.close()
   }
