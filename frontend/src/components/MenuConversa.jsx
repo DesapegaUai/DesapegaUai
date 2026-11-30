@@ -4,7 +4,7 @@ import Icone from './IconeMarketplace.jsx';
 import useFecharAoMexer from '../hooks/useFecharAoMexer.js';
 import '../styles/marketplace-acoes.css';
 
-const ALTURA_MENU = 220;
+const ALTURA_MENU = 250; // 4 itens de 52 px + o respiro
 
 /** Três pontinhos ao lado da conversa, na lista: fixar no topo (até 3), arquivar, avaliação e excluir. */
 export default function MenuConversa({ conversa, arquivada, onFixar, onArquivar, onAvaliar, onExcluir }) {

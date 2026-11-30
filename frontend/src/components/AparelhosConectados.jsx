@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import CaixaTopo from './CaixaTopo.jsx';
 import Icone from './IconeMarketplace.jsx';
 import { api } from '../services/api.js';
 import '../styles/marketplace-acoes.css';
@@ -68,13 +69,17 @@ export default function AparelhosConectados({ onFechar, onAviso }) {
 
   return createPortal(
     <div className="telas-marketplace">
-      <div className="acoes-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget && !ocupado) onFechar(); }}>
-        <div className="acoes-dialogo aparelhos" role="dialog" aria-modal="true" aria-labelledby="aparelhos-titulo" aria-describedby="aparelhos-texto">
-          <h2 id="aparelhos-titulo">Segurança da conta</h2>
-          <p id="aparelhos-texto">
-            Estes são os aparelhos conectados na sua conta. Se não reconhecer algum, encerre: o login dele para de valer na hora.
-            Quando um aparelho novo entra, você recebe um aviso no sininho.
-          </p>
+      <div className="caixa-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget && !ocupado) onFechar(); }}>
+        <div className="caixa-janela aparelhos" role="dialog" aria-modal="true" aria-labelledby="aparelhos-titulo" aria-describedby="aparelhos-texto">
+          <CaixaTopo
+            id="aparelhos-titulo"
+            titulo="Segurança da conta"
+            etiqueta="Segurança"
+            icone="escudo"
+            idSub="aparelhos-texto"
+            sub="Estes são os aparelhos conectados na sua conta. Se não reconhecer algum, encerre: o login dele para de valer na hora."
+          />
+          <div className="caixa-corpo" style={{ paddingTop: 8 }}>
           {sessoes === null && !erro && <p className="aparelhos-carregando">Carregando aparelhos…</p>}
           {sessoes && (
             <ul className="aparelhos-lista" aria-label="Aparelhos conectados">
@@ -88,7 +93,7 @@ export default function AparelhosConectados({ onFechar, onAviso }) {
                   {s.atual
                     ? <span className="ap-atual">Você está aqui</span>
                     : (
-                      <button type="button" className="acoes-btn" disabled={Boolean(ocupado)} onClick={() => encerrar(s)} aria-label={`Encerrar ${s.aparelho}`}>
+                      <button type="button" className="caixa-btn pequeno" disabled={Boolean(ocupado)} onClick={() => encerrar(s)} aria-label={`Encerrar ${s.aparelho}`}>
                         {ocupado === s.id ? 'Encerrando…' : 'Encerrar'}
                       </button>
                     )}
@@ -96,14 +101,17 @@ export default function AparelhosConectados({ onFechar, onAviso }) {
               ))}
             </ul>
           )}
-          {erro && <p className="aparelhos-erro" role="alert">{erro}</p>}
-          <div className="acoes-botoes">
-            <button ref={fecharRef} type="button" className="acoes-btn" disabled={ocupado === 'outros'} onClick={onFechar}>Fechar</button>
+          <p className="caixa-nota">Quando um aparelho novo entra, você recebe um aviso no sininho.</p>
+          {erro && <p className="caixa-erro" role="alert">{erro}</p>}
+          <div className="caixa-botoes">
+            <button ref={fecharRef} type="button" className="caixa-btn" disabled={ocupado === 'outros'} onClick={onFechar}>Fechar</button>
             {outros.length > 0 && (
-              <button type="button" className="acoes-btn perigo" disabled={Boolean(ocupado)} onClick={encerrarOutros}>
+              <button type="button" className="caixa-btn perigo" disabled={Boolean(ocupado)} onClick={encerrarOutros}>
+                <span className="caixa-bola" aria-hidden="true"><Icone nome="fechar" tamanho={18} cor="currentColor" espessura={2.2} /></span>
                 {ocupado === 'outros' ? 'Encerrando…' : 'Encerrar os outros aparelhos'}
               </button>
             )}
+          </div>
           </div>
         </div>
       </div>

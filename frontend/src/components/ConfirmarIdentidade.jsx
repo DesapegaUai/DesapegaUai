@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, registrarConfirmacao } from '../services/api.js';
 import { GOOGLE_CLIENT_ID, carregarGoogle, iniciarGoogle, receberCredencialCom } from '../services/google.js';
+import CaixaTopo from './CaixaTopo.jsx';
 import '../styles/marketplace-acoes.css';
 
 /**
@@ -85,22 +86,27 @@ export default function ConfirmarIdentidade() {
   if (!aberta) return null;
   return createPortal(
     <div className="telas-marketplace">
-      <div className="acoes-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget && !enviando) concluir(false); }}>
-        <div className="acoes-dialogo confirmar-identidade" role="dialog" aria-modal="true" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
-          <h2 id="confirmar-titulo">Confirme que é você</h2>
-          <p id="confirmar-texto">
-            Para sua segurança, entre com o Google de novo antes de continuar. Use a <b>mesma conta Google</b> com que você entra no DesapegaUai.
-          </p>
-          {GOOGLE_CLIENT_ID && <div ref={espacoRef} className="confirmar-google" aria-busy={enviando} />}
-          {import.meta.env.DEV && (
-            // só no npm run dev: as contas de exemplo (Diego, Larissa, Usuário Teste) não têm Google
-            <button type="button" className="acoes-btn" disabled={enviando} onClick={() => confirmar({ teste: true })}>
-              Confirmar (conta de teste)
-            </button>
-          )}
-          {erro && <p className="confirmar-erro" role="alert">{erro}</p>}
-          <div className="acoes-botoes">
-            <button ref={cancelarRef} type="button" className="acoes-btn" disabled={enviando} onClick={() => concluir(false)}>Cancelar</button>
+      <div className="caixa-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget && !enviando) concluir(false); }}>
+        <div className="caixa-janela confirmar-identidade" role="dialog" aria-modal="true" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
+          <CaixaTopo id="confirmar-titulo" titulo="Confirme que é você" etiqueta="Segurança" icone="escudo" />
+          <div className="caixa-corpo">
+            <p id="confirmar-texto" className="caixa-texto">
+              Para sua segurança, entre com o Google de novo antes de continuar. Use a <b>mesma conta Google</b> com que você entra no DesapegaUai.
+            </p>
+            {/* o botão do próprio Google é desenhado aqui dentro (só ele devolve a credencial que o servidor confere) */}
+            {GOOGLE_CLIENT_ID && <div ref={espacoRef} className="confirmar-google" aria-busy={enviando} />}
+            {import.meta.env.DEV && (
+              // só no npm run dev: as contas de exemplo (Diego, Larissa, Usuário Teste) não têm Google
+              <div className="caixa-botoes">
+                <button type="button" className="caixa-btn escuro" disabled={enviando} onClick={() => confirmar({ teste: true })}>
+                  Confirmar (conta de teste)
+                </button>
+              </div>
+            )}
+            {erro && <p className="caixa-erro" role="alert">{erro}</p>}
+            <div className="caixa-botoes" style={{ marginTop: 10 }}>
+              <button ref={cancelarRef} type="button" className="caixa-btn" disabled={enviando} onClick={() => concluir(false)}>Cancelar</button>
+            </div>
           </div>
         </div>
       </div>

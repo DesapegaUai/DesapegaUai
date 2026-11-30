@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
+import CaixaTopo from './CaixaTopo.jsx';
 import Icone from './IconeMarketplace.jsx';
 import Toast from './Toast.jsx';
 import useGaveta from '../hooks/useGaveta.js';
@@ -104,12 +105,15 @@ export default function DenunciarPerfil({ pessoa }) {
         <div className="telas-marketplace">
           <div className="denuncia-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) fechar(); }}>
             <form className="denuncia-janela" role="dialog" aria-modal="true" aria-labelledby="den-perfil-titulo" onSubmit={enviar}>
-              <div className="denuncia-topo">
-                <h2 id="den-perfil-titulo">{feita ? 'Denúncia enviada' : `Denunciar ${primeiroNome}`}</h2>
-                <button type="button" className="denuncia-fechar" aria-label="Fechar" onClick={fechar} ref={fecharRef}>
-                  <Icone nome="fechar" tamanho={20} cor="#16281C" />
-                </button>
-              </div>
+              <CaixaTopo
+                id="den-perfil-titulo"
+                titulo={feita ? 'Denúncia enviada' : `Denunciar ${primeiroNome}`}
+                etiqueta="Denúncia"
+                icone={feita ? 'check' : 'bandeira'}
+                sub={feita ? null : `O que há de errado com este perfil? ${primeiroNome} não fica sabendo que foi você.`}
+                onFechar={fechar}
+                fecharRef={fecharRef}
+              />
 
               {feita ? (
                 <div className="denuncia-corpo">
@@ -118,14 +122,16 @@ export default function DenunciarPerfil({ pessoa }) {
                     analisar, e {primeiroNome} não fica sabendo que foi você.
                   </p>
                   <div className="denuncia-botoes">
-                    <button type="button" className="denuncia-btn principal" onClick={fechar}>Entendi</button>
+                    <button type="button" className="denuncia-btn principal" onClick={fechar}>
+                      <span className="caixa-bola" aria-hidden="true"><Icone nome="check" tamanho={18} cor="currentColor" espessura={2.2} /></span>
+                      Entendi
+                    </button>
                   </div>
                 </div>
               ) : (
                 <div className="denuncia-corpo">
-                  <p className="denuncia-texto">O que há de errado com este perfil? {primeiroNome} não fica sabendo que foi você.</p>
 
-                  <fieldset className="denuncia-motivos">
+                  <fieldset className="denuncia-motivos" style={{ marginTop: 0 }}>
                     <legend className="oculto">Motivo da denúncia</legend>
                     {MOTIVOS.map((m) => (
                       <label key={m.valor} className={`denuncia-motivo${motivo === m.valor ? ' on' : ''}`}>
@@ -155,7 +161,10 @@ export default function DenunciarPerfil({ pessoa }) {
 
                   <div className="denuncia-botoes">
                     <button type="button" className="denuncia-btn" onClick={fechar}>Cancelar</button>
-                    <button type="submit" className="denuncia-btn perigo" disabled={!podeEnviar}>{enviando ? 'Enviando…' : 'Enviar denúncia'}</button>
+                    <button type="submit" className="denuncia-btn perigo" disabled={!podeEnviar}>
+                      <span className="caixa-bola" aria-hidden="true"><Icone nome="bandeira" tamanho={18} cor="currentColor" espessura={2} /></span>
+                      {enviando ? 'Enviando…' : 'Enviar denúncia'}
+                    </button>
                   </div>
                 </div>
               )}

@@ -7,7 +7,7 @@ import useFecharAoMexer from '../hooks/useFecharAoMexer.js';
 import { compartilharNoAparelho } from '../services/compartilhar.js';
 import '../styles/marketplace-acoes.css';
 
-const ALTURA_MENU = 112;
+const ALTURA_MENU = 130; // 2 itens de 52 px + o respiro
 
 /**
  * Os três pontinhos no alto do anúncio: Compartilhar e Denunciar anúncio (quem é dono só compartilha).

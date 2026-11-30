@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import CaixaTopo from './CaixaTopo.jsx';
 import Icone from './IconeMarketplace.jsx';
 import useGaveta from '../hooks/useGaveta.js';
 import { enderecoDoAnuncio, textoDoAnuncio } from '../services/compartilhar.js';
@@ -47,15 +48,10 @@ export default function CompartilharAnuncio({ anuncio, onAviso, onFechar }) {
   ];
 
   return (
-    <div className="acoes-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
-      <div className="acoes-dialogo comp-dialogo" role="dialog" aria-modal="true" aria-labelledby="comp-titulo">
-        <div className="comp-topo">
-          <h2 id="comp-titulo">Compartilhar</h2>
-          <button type="button" className="comp-fechar" aria-label="Fechar" onClick={onFechar}>
-            <Icone nome="fechar" tamanho={20} cor="#6B726C" />
-          </button>
-        </div>
-        <p>Escolha como deseja compartilhar</p>
+    <div className="caixa-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
+      <div className="caixa-janela" role="dialog" aria-modal="true" aria-labelledby="comp-titulo">
+        <CaixaTopo id="comp-titulo" titulo="Compartilhar" etiqueta={anuncio.titulo} icone="etiqueta" sub="Escolha como deseja compartilhar" onFechar={onFechar} />
+        <div className="caixa-corpo">
         <ul className="comp-opcoes">
           {redes.map((rede, i) => (
             <li key={rede.nome}>
@@ -66,11 +62,12 @@ export default function CompartilharAnuncio({ anuncio, onAviso, onFechar }) {
           ))}
           <li>
             <button type="button" onClick={copiarLink}>
-              <span className="comp-marca" style={{ background: 'var(--marca)' }} aria-hidden="true"><Icone nome="link" tamanho={20} cor="#fff" /></span>
+              <span className="comp-marca" style={{ background: '#16281C' }} aria-hidden="true"><Icone nome="link" tamanho={20} cor="#C6FE32" /></span>
               Copiar link
             </button>
           </li>
         </ul>
+        </div>
       </div>
     </div>
   );

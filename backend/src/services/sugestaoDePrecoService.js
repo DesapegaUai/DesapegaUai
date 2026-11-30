@@ -52,7 +52,9 @@ export async function sugerirPreco(query, usuarioId) {
   if (!entendido.tipo) return { tipo: null, total: 0, mesmo_estado: false, sugestao: null }
   const tipo = { nome: entendido.tipo.nome, plural: entendido.tipo.plural, genero: entendido.tipo.genero }
   // o título diz o produto; o estado e o preço vêm do formulário, não de palavras do título
-  const produto = { ...entendido, condicao: null, precoMax: null }
+  // e as outras palavras do título ("revisada", "aro 29") também não: parecido é pelo tipo e pela variação
+  // (na lista de compras, ao contrário, a marca que a pessoa escreveu vale)
+  const produto = { ...entendido, condicao: null, precoMax: null, termos: [] }
 
   const referencia = await referenciaDaBusca(query, usuarioId)
   const candidatos = await anunciosPerto(

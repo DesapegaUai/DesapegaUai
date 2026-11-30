@@ -123,6 +123,7 @@ export default function CartaoAvaliacao({ conversa, onAvaliado }) {
       <div className="aval-botoes">
         <button type="button" className="aval-btn" disabled={enviando} onClick={() => setDepois(true)}>Agora não</button>
         <button type="submit" className="aval-btn solido" disabled={!nota || enviando}>
+          <span className="caixa-bola" aria-hidden="true"><Icone nome="estrela" tamanho={18} cor="currentColor" espessura={2} /></span>
           {enviando ? 'Enviando…' : 'Enviar avaliação'}
         </button>
       </div>

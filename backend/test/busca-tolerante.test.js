@@ -29,6 +29,7 @@ before(async () => {
   for (const campos of [
     { titulo: 'Geladeira Zorbax frost free', preco: 900, descricao: 'Funcionando, 300 litros.' },
     { titulo: 'Sofá Zorbax de 3 lugares', preco: 600, descricao: 'Tecido cinza, sem rasgos.' },
+    { titulo: 'PlayStation 5 Zorbax', preco: 3000, descricao: 'Com dois controles e um jogo.' },
   ]) {
     const form = new FormData()
     for (const [campo, valor] of Object.entries({ categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada', ...campos })) form.append(campo, String(valor))
@@ -61,6 +62,19 @@ test('a frase que existe continua valendo como antes, sem acento e sem maiúscul
   const resposta = await buscar('sofa zorbax')
   assert.deepEqual(titulos(resposta), ['Sofá Zorbax de 3 lugares'])
   assert.equal(resposta.busca_corrigida, null)
+})
+
+// 29/11: "ps5" e "videogame" não achavam o "PlayStation 5", embora a IA de compras soubesse que é um videogame
+test('apelido do produto: "ps5" e "videogame" acham o PlayStation 5 pela IA, e a resposta diz o tipo', async () => {
+  for (const escrito of ['ps5', 'videogame', 'video game']) {
+    const resposta = await buscar(escrito)
+    assert.ok(titulos(resposta).includes('PlayStation 5 Zorbax'), `${escrito}: ${titulos(resposta)}`)
+    assert.equal(resposta.busca_corrigida, 'videogames', escrito)
+  }
+  // o que já aparece num anúncio continua valendo como foi escrito (a IA não troca a busca à toa)
+  const exato = await buscar('playstation zorbax')
+  assert.deepEqual(titulos(exato), ['PlayStation 5 Zorbax'])
+  assert.equal(exato.busca_corrigida, null)
 })
 
 test('o que não existe continua sem resultado: nada é inventado', async () => {

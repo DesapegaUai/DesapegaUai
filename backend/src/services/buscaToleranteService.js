@@ -9,6 +9,7 @@
 //    de 4 a 7 letras e 2 nas maiores. Palavra curta (até 3 letras) nunca é trocada.
 import { db } from '../config/db.js'
 import { escaparLike } from '../repositories/localRepository.js'
+import { entenderItem, termosDeBusca } from './assistenteDeCompras.js'
 
 const MAXIMO_DE_PALAVRAS = 8
 const ANUNCIOS_LIDOS = 5000 // de onde saem as palavras que existem (os mais novos)
@@ -97,5 +98,23 @@ export async function comBuscaTolerante(filtros) {
     if (parecida) { finais.push(parecida); trocou = true } else finais.push(palavra)
   }
   const texto = finais.join(' ')
+  if (!trocou) {
+    // Nenhuma palavra foi corrigida e as palavras não aparecem juntas em nenhum anúncio: se a IA de compras
+    // reconhece o produto ("ps5", "videogame", "geladeira"), a busca vale pelos termos do tipo ("playstation",
+    // "xbox"...), e a tela avisa "Mostrando resultados para videogames" (29/11: "ps5" não achava "PlayStation 5")
+    const entendido = entenderItem(escrito)
+    if (entendido.tipo && !(await algumAnuncioTemTodas(finais))) {
+      return { ...filtros, busca: null, buscaQualquer: termosDeBusca(entendido), buscaTexto: escrito, buscaCorrigida: entendido.tipo.plural }
+    }
+  }
   return { ...filtros, busca: null, buscaPalavras: finais, buscaTexto: texto, buscaCorrigida: trocou ? texto : null }
+}
+
+// as palavras, em qualquer ordem, aparecem juntas em algum anúncio no ar?
+async function algumAnuncioTemTodas(palavras) {
+  if (!palavras.length) return false
+  const condicoes = palavras.map(() => "(titulo LIKE ? ESCAPE '!' OR descricao LIKE ? ESCAPE '!')").join(' AND ')
+  const valores = palavras.flatMap((palavra) => [`%${escaparLike(palavra)}%`, `%${escaparLike(palavra)}%`])
+  const [linhas] = await db.query(`SELECT 1 FROM anuncio WHERE status IN ('ativo', 'reservado') AND ${condicoes} LIMIT 1`, valores)
+  return linhas.length > 0
 }
