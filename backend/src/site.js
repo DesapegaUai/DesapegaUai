@@ -77,8 +77,17 @@ export function entregarSite({ pasta = PASTA_DO_SITE, frontendUrl = env.frontend
       res.set('Cache-Control', 'no-cache')
       if (!metas) return res.sendFile(paginaInicial)
       // cada página já sai com o título, a descrição e a foto dela (Google e prévia do link no WhatsApp)
+      // atalho (/termos) vai para a página certa com 301, levando o ?... junto; o destino é sempre um caminho
+      // fixo do próprio site, então não vira redirecionamento para fora. Página que não existe sai com 404,
+      // mas com a tela do React ("não encontrada") do mesmo jeito.
       metas.daPagina(req.path, frontendUrl)
-        .then((m) => res.type('html').send(metas.aplicar(html, m, req.path, frontendUrl)))
+        .then((m) => {
+          if (m.redirecionar) {
+            const consulta = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''
+            return res.redirect(301, m.redirecionar + consulta)
+          }
+          res.status(m.status ?? 200).type('html').send(metas.aplicar(html, m, req.path, frontendUrl))
+        })
         .catch(() => res.type('html').send(html))
     })
   }

@@ -23,8 +23,16 @@ const PAGINAS_DE_AJUDA = {
   'termos-de-uso': 'Termos de uso',
   'politica-de-privacidade': 'Política de privacidade',
 }
-// telas da conta e páginas que não fazem sentido no Google (o perfil das pessoas fica de fora por privacidade)
-const FORA_DO_GOOGLE = /^\/(entrar|perfil|conversas|favoritos|meus-anuncios|anunciar|anuncios\/|usuario\/|busca)/
+// telas da conta e páginas que não fazem sentido no Google (o perfil das pessoas fica de fora por privacidade;
+// o comparador e a busca só repetem anúncios que já estão no Google, cada um na página dele)
+const FORA_DO_GOOGLE = /^\/(entrar|perfil|conversas|favoritos|meus-anuncios|anunciar|anuncios\/|usuario\/|busca|comparar)/
+// Endereços curtos que levam para a página certa. O React fazia isso só no navegador, então o Google recebia
+// a página com noindex e contava como "Excluída pela tag noindex" (Search Console, 29/11/2026).
+const ATALHOS = {
+  '/ajuda': '/ajuda/como-funciona',
+  '/termos': '/ajuda/termos-de-uso',
+  '/privacidade': '/ajuda/politica-de-privacidade',
+}
 const VISIVEIS = ['ativo', 'reservado', 'vendido']
 
 const escapar = (texto) => String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -50,15 +58,21 @@ async function dadosDoAnuncio(id) {
 }
 
 // título, descrição, imagem e o resto de cada página; base = endereço do site (https://desapegauai.com.br)
+// redirecionar: o endereço certo (301); status 404: a página não existe (anúncio apagado, em rascunho ou em
+// análise, categoria ou página inventada). O 404 avisa o Google para tirar o endereço da lista; o 200 com
+// noindex deixava o anúncio apagado aparecendo como "Excluída pela tag noindex".
 export async function metasDaPagina(caminho, base = env.frontendUrl) {
   const padrao = { titulo: `${NOME}: compre e venda usados em Viçosa e região`, descricao: DESCRICAO_PADRAO, imagem: `${base}${IMAGEM_PADRAO}`, tipo: 'website' }
+  const naoExiste = { ...padrao, foraDoGoogle: true, status: 404 }
+  const atalho = ATALHOS[caminho.replace(/\/$/, '')]
+  if (atalho) return { ...padrao, redirecionar: atalho }
   if (FORA_DO_GOOGLE.test(caminho)) return { ...padrao, foraDoGoogle: true }
   if (caminho === '/') return padrao
 
   let m = caminho.match(/^\/anuncio\/(\d+)\/?$/)
   if (m) {
     const anuncio = await dadosDoAnuncio(Number(m[1]))
-    if (!anuncio) return { ...padrao, foraDoGoogle: true }
+    if (!anuncio) return naoExiste
     const lugar = [anuncio.bairro, anuncio.cidade].filter(Boolean).join(', ')
     const vendido = anuncio.status === 'vendido'
     const titulo = `${anuncio.titulo} por ${reais(anuncio.preco)}${lugar ? ` em ${lugar}` : ''}${vendido ? ' (vendido)' : ''}`
@@ -102,7 +116,7 @@ export async function metasDaPagina(caminho, base = env.frontendUrl) {
   m = caminho.match(/^\/categoria\/([a-z-]+)\/?$/)
   if (m) {
     const [[categoria]] = await db.query('SELECT nome FROM categoria WHERE slug = ?', [m[1]])
-    if (!categoria) return { ...padrao, foraDoGoogle: true }
+    if (!categoria) return naoExiste
     return {
       ...padrao,
       titulo: `${categoria.nome}: usados em Viçosa e região | ${NOME}`,
@@ -119,7 +133,7 @@ export async function metasDaPagina(caminho, base = env.frontendUrl) {
     return { ...padrao, titulo: `Procura-se: pedidos de quem quer comprar em Viçosa e região | ${NOME}`, descricao: 'Veja o que as pessoas de Viçosa e região estão procurando e avise quando tiver para vender.' }
   }
   if (/^\/mapa\/?$/.test(caminho)) return { ...padrao, titulo: `Mapa de anúncios em Viçosa e região | ${NOME}` }
-  return { ...padrao, foraDoGoogle: true } // página que não existe
+  return naoExiste
 }
 
 // dado para o Google (não é código que roda): o "<" vira \u003c para nada fechar a tag antes da hora

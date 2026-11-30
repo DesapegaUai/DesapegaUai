@@ -105,11 +105,53 @@ test('categoria e páginas de ajuda têm título próprio; as telas da conta e o
   const todos = await (await fetch(`${origem}/anuncios`)).text()
   assert.match(todos, /<title>Todos os anúncios de usados em Viçosa e região \| DesapegaUai<\/title>/)
   assert.ok(todos.includes(`<link rel="canonical" href="${BASE}/anuncios" />`))
-  for (const caminho of ['/perfil', '/conversas/1', '/favoritos', '/usuario/2', '/anuncio/999999', '/pagina-que-nao-existe']) {
-    const html = await (await fetch(origem + caminho)).text()
+  for (const caminho of ['/perfil', '/conversas/1', '/favoritos', '/usuario/2', '/comparar?ids=1,2']) {
+    const r = await fetch(origem + caminho)
+    assert.equal(r.status, 200, caminho)
+    const html = await r.text()
     assert.ok(html.includes('<meta name="robots" content="noindex" />'), caminho)
     assert.equal(html.includes('rel="canonical"'), false, caminho)
   }
+})
+
+// Search Console, 29/11/2026: anúncio apagado e página inventada saíam com 200 + noindex ("Excluída pela tag
+// noindex"); o certo é 404, que tira o endereço do Google. A tela do React continua chegando.
+test('anúncio que não existe mais, categoria e página inventadas respondem 404 com a tela do site', async () => {
+  const [[rascunho]] = await db.query("SELECT id FROM anuncio WHERE status IN ('rascunho', 'em_analise') LIMIT 1")
+  const caminhos = ['/anuncio/999999', '/categoria/nao-existe', '/ajuda/nao-existe', '/pagina-que-nao-existe']
+  if (rascunho) caminhos.push(`/anuncio/${rascunho.id}`)
+  for (const caminho of caminhos) {
+    const r = await fetch(origem + caminho)
+    assert.equal(r.status, 404, caminho)
+    assert.match(r.headers.get('content-type'), /text\/html/, caminho)
+    const html = await r.text()
+    assert.ok(html.includes('<div id="root"></div>'), `${caminho}: o React mostra a página "não encontrada"`)
+    assert.ok(html.includes('<meta name="robots" content="noindex" />'), caminho)
+  }
+  // o anúncio que existe continua 200
+  assert.equal((await fetch(`${origem}/anuncio/${anuncioComFoto}`)).status, 200)
+})
+
+test('/ajuda, /termos e /privacidade levam para a página certa com 301 (antes saíam com noindex)', async () => {
+  const destinos = {
+    '/ajuda': '/ajuda/como-funciona',
+    '/ajuda/': '/ajuda/como-funciona',
+    '/termos': '/ajuda/termos-de-uso',
+    '/privacidade': '/ajuda/politica-de-privacidade',
+    '/termos?de=login': '/ajuda/termos-de-uso?de=login',
+  }
+  for (const [caminho, destino] of Object.entries(destinos)) {
+    const r = await fetch(origem + caminho, { redirect: 'manual' })
+    assert.equal(r.status, 301, caminho)
+    assert.equal(r.headers.get('location'), destino, caminho)
+  }
+  // o destino abre normal, sem noindex
+  const r = await fetch(`${origem}/termos`)
+  assert.equal(r.status, 200)
+  assert.equal((await r.text()).includes('name="robots"'), false)
+  // endereço que só parece um atalho não redireciona para fora do site
+  const estranho = await fetch(`${origem}//termos`, { redirect: 'manual' })
+  assert.notEqual(estranho.status, 301)
 })
 
 test('robots.txt deixa o Google ler o site (menos a conta e a API) e aponta o sitemap', async () => {
