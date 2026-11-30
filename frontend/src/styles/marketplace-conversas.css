@@ -94,8 +94,23 @@
 .conv-status { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
 .conv-status span { font-family: inherit; font-weight: 400; font-size: 14.5px; line-height: 1; color: var(--texto-3); }
 .pt-verde { width: 9px; height: 9px; border-radius: 5px; background: var(--marca-clara); display: block; }
-.conv-acoes { flex: none; display: flex; align-items: center; gap: 2px; }
-.conv-acao { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--r-pill); background: none; padding: 0; }
+/* Segurança e Denunciar (prévia de 29/11, opção A "Etiquetas com nome"): como as categorias do topo, o ícone
+   na bolinha branca e o nome ao lado; Segurança fica verde-limão ao passar o mouse e Denunciar fica num vermelho
+   calmo. Quando a conversa é estreita (celular, tablet, computador com a lista ao lado), ficam só as bolinhas:
+   o nome que o leitor de tela fala continua no aria-label. */
+.conversa:not(.painel-prosa) { container: conversa / inline-size; }
+.conv-acoes { flex: none; display: flex; align-items: center; gap: 8px; }
+.conv-acao { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 5px; border: 0; border-radius: var(--r-pill); background: #F1F4EC; font-family: inherit; cursor: pointer; transition: background-color .15s ease, box-shadow .15s ease; }
+.conv-acao-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--marca); transition: background-color .15s ease, color .15s ease; }
+.conv-acao-nome { font-weight: 700; font-size: 14.5px; line-height: 1; color: var(--tinta); white-space: nowrap; }
+.conv-denunciar { background: var(--erro-suave); }
+.conv-denunciar .conv-acao-ic, .conv-denunciar .conv-acao-nome { color: #B42318; }
+@container conversa (max-width: 620px) {
+  .conv-acoes { gap: 6px; }
+  .conv-acao { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .conv-acao-ic { width: 40px; height: 40px; background: transparent; }
+  .conv-acao-nome { display: none; }
+}
 .conv-anuncio { flex: none; background: #F7F9F5; border-bottom: 1px solid var(--linha); padding: 14px 26px; display: flex; align-items: center; gap: 14px; }
 .conv-anuncio .mini { flex: none; width: 56px; height: 56px; border-radius: var(--e3); background: #E4EADD; display: flex; align-items: center; justify-content: center; }
 .conv-anuncio .t { font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; color: var(--tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nome do produto numa linha só, com reticências */
@@ -177,7 +192,10 @@
   .prosa-contas button:hover { box-shadow: 0 0 0 1.5px #BFD9AE, 0 4px 12px rgba(20, 51, 31, .08); }
   .prosa-responder:hover, .prosa-ver-todas:hover { box-shadow: 0 8px 18px rgba(22, 40, 28, .22); }
   .chip-s:not(.on):hover, .rapida:hover { border-color: var(--linha-forte); }
-  .conv-acao:hover, .btn-emoji:hover, .item-conv-mais:hover { background: var(--sup-3); }
+  .btn-emoji:hover, .item-conv-mais:hover { background: var(--sup-3); }
+  .conv-seguranca:hover { background: var(--limao); box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
+  .conv-seguranca:hover .conv-acao-ic { background: var(--tinta); color: var(--limao); }
+  .conv-denunciar:not(.feita):hover { background: #FBE4E1; box-shadow: inset 0 0 0 1.5px #F2C4BE; }
   .circ:not(.enviar):hover { border-color: var(--linha-forte); }
   .circ.enviar:not(:disabled):hover { background: var(--marca-clara); }
   .btn-ver:hover { border-color: var(--marca-clara); color: var(--marca); }

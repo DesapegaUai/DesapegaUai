@@ -237,6 +237,19 @@ test.describe('Vendedor publicando pelo site', () => {
     await expect(page.getByRole('checkbox', { name: /Retirada em mãos/ })).toBeChecked()
     await expect(page.getByRole('checkbox', { name: /Combinar com o vendedor/ })).toBeChecked()
 
+    // a descrição é obrigatória (10 letras ou mais) e a declaração "Este produto é meu" também: sem elas, nada é enviado
+    await page.getByRole('button', { name: 'Publicar anúncio' }).click()
+    await expect(page.locator('#cad-descricao-erro')).toHaveText('A descrição precisa ter pelo menos 10 letras.')
+    await expect(page.locator('#cad-declaracao-erro')).toContainText('Confirme que o produto é seu')
+    await expect(page).toHaveURL(/\/anunciar/)
+    await page.locator('#cad-descricao').fill('Ventila')
+    await expect(page.locator('#cad-descricao-dica')).toHaveText('Faltam 3 letras')
+    await page.locator('#cad-descricao').fill('Ventilador de mesa, 3 velocidades.')
+    await expect(page.locator('#cad-descricao-dica')).toHaveText('Pronto')
+    await page.getByText('Este produto é meu', { exact: true }).click()
+    await expect(page.getByRole('checkbox', { name: /Este produto é meu/ })).toBeChecked()
+    await expect(page.locator('#cad-declaracao-erro')).toHaveCount(0)
+
     await page.getByRole('button', { name: 'Publicar anúncio' }).click()
     await expect(page).toHaveURL(/\/meus-anuncios/)
     await expect(page.getByText(titulo)).toBeVisible()

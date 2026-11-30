@@ -5,13 +5,21 @@ import useGaveta from '../hooks/useGaveta.js';
 import { denunciarAnuncio, minhaDenunciaDoAnuncio } from '../services/mercadoApi.js';
 import '../styles/marketplace-denuncia.css';
 
-// Os valores são os mesmos que o servidor aceita em POST /api/anuncios/:id/denuncia
+// Os valores são os mesmos que o servidor aceita em POST /api/anuncios/:id/denuncia (as categorias de 29/11)
 const MOTIVOS = [
-  { valor: 'proibido', rotulo: 'Produto proibido ou ilegal', dica: 'Arma, droga, remédio controlado ou outra coisa que não pode ser vendida.' },
-  { valor: 'golpe', rotulo: 'Parece golpe', dica: 'Preço bom demais, pede pagamento adiantado ou manda link estranho.' },
-  { valor: 'improprio', rotulo: 'Foto ou texto impróprio', dica: 'Nudez, violência, ofensa ou algo que não tem a ver com o produto.' },
-  { valor: 'falso', rotulo: 'Anúncio falso ou enganoso', dica: 'O produto não existe, as fotos são de outro ou a descrição engana.' },
+  { valor: 'golpe', rotulo: 'Tentativa de golpe', dica: 'Preço bom demais, pede pagamento adiantado, sinal ou o código que chegou no celular.' },
+  { valor: 'falsificado', rotulo: 'Produto falso', dica: 'Réplica, falsificado ou "primeira linha" vendido como original.' },
+  { valor: 'roubado', rotulo: 'Produto possivelmente roubado', dica: 'Sem procedência, com IMEI ou iCloud bloqueado, ou preço que não faz sentido.' },
+  { valor: 'enganoso', rotulo: 'Anúncio enganoso', dica: 'O produto não é o da foto, não existe ou a descrição engana.' },
+  { valor: 'foto_de_outro', rotulo: 'Foto de outra pessoa', dica: 'As fotos foram copiadas de outro anúncio ou da internet.' },
+  { valor: 'proibido', rotulo: 'Produto proibido', dica: 'Arma, droga, remédio controlado, documento, cigarro eletrônico ou outra coisa que não pode ser vendida.' },
+  { valor: 'suspeito', rotulo: 'Comportamento suspeito', dica: 'Pressa, pede para sair do chat ou para pagar fora do combinado.' },
   { valor: 'outro', rotulo: 'Outro motivo', dica: 'Conte o que há de errado no campo abaixo.' },
+];
+// as categorias de antes (denúncias já feitas): aparecem com o nome certo em "Você já denunciou"
+const MOTIVOS_ANTIGOS = [
+  { valor: 'improprio', rotulo: 'Foto ou texto impróprio' },
+  { valor: 'falso', rotulo: 'Anúncio falso ou enganoso' },
 ];
 const MAX_DESCRICAO = 500;
 
@@ -55,7 +63,7 @@ export default function DenunciarAnuncio({ anuncio, onFechar, onDenunciado }) {
     }
   }
 
-  const motivoFeito = feita && MOTIVOS.find((m) => m.valor === feita.motivo);
+  const motivoFeito = feita && [...MOTIVOS, ...MOTIVOS_ANTIGOS].find((m) => m.valor === feita.motivo);
 
   return createPortal(
     <div className="telas-marketplace">

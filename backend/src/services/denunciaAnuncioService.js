@@ -10,12 +10,14 @@ import * as repo from '../repositories/notificacaoRepository.js'
 import { avisarUsuarios, publicarParaTodos } from '../socket.js'
 import { apagarDoDisco } from '../utils/arquivos.js'
 import { erroHttp } from '../utils/erroHttp.js'
-import { formatarFoto, pastaDaConversa, pastaDoAnuncio } from '../utils/fotos.js'
+import { formatarFoto, pastaDaConversa, pastaDaVerificacao, pastaDoAnuncio } from '../utils/fotos.js'
 import { registrar } from '../utils/log.js'
 import { lerId, lerOpcao, lerTexto } from '../utils/validacao.js'
 import * as push from './pushService.js'
+import { esquecerFotosNoAr } from '../middlewares/fotosDoAnuncio.js'
 
-export const MOTIVOS = ['proibido', 'golpe', 'improprio', 'falso', 'outro']
+// as categorias de denúncia (29/11); improprio e falso são as de antes, aceitas para quem ainda manda
+export const MOTIVOS = ['falsificado', 'roubado', 'enganoso', 'foto_de_outro', 'golpe', 'suspeito', 'proibido', 'outro', 'improprio', 'falso']
 export const PESSOAS_PARA_ANALISE = 3
 
 // no celular o título é curto (no Android ele divide a linha com o nome do app e a hora) e o nome do anúncio
@@ -26,7 +28,8 @@ async function avisarVendedor(vendedorId, { tipo, anuncioId = null, anuncioTitul
   try {
     const aviso = await repo.criarAviso({ usuarioId: vendedorId, tipo, anuncioId, titulo: titulo.slice(0, 120), texto: texto.slice(0, 255) })
     avisarUsuarios([vendedorId], 'nova_notificacao', aviso)
-    const capa = anuncioId ? formatarFoto(anuncioId, (await fotoModel.listarPorAnuncio(anuncioId))[0]) : null
+    // em análise, a foto já não abre sem login (o aparelho busca o ícone sem cookie): vai o ícone do app
+    const capa = anuncioId && tipo !== 'anuncio_em_analise' ? formatarFoto(anuncioId, (await fotoModel.listarPorAnuncio(anuncioId))[0]) : null
     await push.enviarPara([vendedorId], {
       titulo: TITULO_NO_CELULAR[tipo] ?? titulo.slice(0, 120),
       texto: `${anuncioTitulo} · ${texto}`.slice(0, 255),
@@ -57,6 +60,7 @@ export async function denunciar(anuncioIdBruto, usuarioId, corpo) {
   // só quem faz a troca agora avisa (duas denúncias ao mesmo tempo não avisam duas vezes)
   if ((await denunciaModel.contarAbertas(anuncioId)) >= PESSOAS_PARA_ANALISE && (await denunciaModel.colocarEmAnalise(anuncioId))) {
     registrar('denuncia_anuncio.em_analise', { anuncio_id: anuncioId, vendedor_id: anuncio.usuario_id })
+    esquecerFotosNoAr(anuncioId) // as fotos deixam de abrir para os outros na hora
     publicarParaTodos('anuncio_removido', { id: anuncioId, motivo: 'em_analise' })
     await avisarVendedor(anuncio.usuario_id, {
       tipo: 'anuncio_em_analise',
@@ -107,6 +111,7 @@ export async function removerAnuncio(anuncioId) {
   if (!(await anuncioModel.excluir(anuncioId, anuncio.usuario_id))) throw erroHttp(404, 'Anúncio não encontrado.')
 
   await apagarDoDisco(pastaDoAnuncio(anuncioId), { tipo: 'pasta_anuncio', anuncio_id: anuncioId })
+  await apagarDoDisco(pastaDaVerificacao(anuncioId), { tipo: 'pasta_verificacao', anuncio_id: anuncioId })
   for (const conversaId of conversas) await apagarDoDisco(pastaDaConversa(conversaId), { tipo: 'pasta_conversa', conversa_id: conversaId })
   publicarParaTodos('anuncio_removido', { id: anuncioId, motivo: 'excluido' })
   registrar('denuncia_anuncio.removido', { anuncio_id: anuncioId, vendedor_id: anuncio.usuario_id })

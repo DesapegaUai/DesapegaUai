@@ -78,6 +78,15 @@ const NOME_DA_LARGURA_DO_CHAT = { 480: 'pequena', 1600: 'grande' }
 const FOTO_DO_CHAT = /^[a-f0-9]{32}$/
 const ARQUIVO_DO_CHAT = /^([a-f0-9]{32})-(480|1600)\.webp$/
 
+// foto da verificação de posse (o produto ao lado do código): evidência só para a equipe, nunca pública
+export function pastaDaVerificacao(anuncioId) {
+  return path.join(PASTA_PRIVADA, 'verificacoes', String(conferirId(anuncioId)))
+}
+
+export function caminhoDaVerificacao(anuncioId, arquivo) {
+  return path.join(pastaDaVerificacao(anuncioId), `${conferirArquivo(arquivo)}.webp`)
+}
+
 export function pastaDaConversa(conversaId) {
   return path.join(PASTA_PRIVADA, 'conversas', String(conferirId(conversaId)))
 }

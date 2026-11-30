@@ -28,6 +28,7 @@ export const NUMEROS = [
 export const LINKS_CONTA = [
   { icone: 'perfil', titulo: 'Informações pessoais', descricao: 'Nome, e-mail, telefone e mais', para: '/perfil/editar' },
   { icone: 'cadeado', titulo: 'Privacidade', descricao: 'Seus dados e exclusão da conta' },
+  { icone: 'escudo', titulo: 'Segurança da conta', descricao: 'Aparelhos conectados e acessos' },
   { icone: 'sino', titulo: 'Notificações', descricao: 'Preferências de alertas' },
   { icone: 'verificado', titulo: 'Verificação de conta', descricao: 'Selo de vínculo acadêmico' },
   { icone: 'local', titulo: 'Endereços', descricao: 'Gerencie seus endereços' },

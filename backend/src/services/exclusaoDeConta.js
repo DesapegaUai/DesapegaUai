@@ -5,7 +5,7 @@
 import * as usuarioModel from '../models/usuarioModel.js'
 import { publicarParaTodos } from '../socket.js'
 import { apagarDoDisco } from '../utils/arquivos.js'
-import { pastaDaConversa, pastaDoAnuncio, pastaDoPerfil } from '../utils/fotos.js'
+import { pastaDaConversa, pastaDaVerificacao, pastaDoAnuncio, pastaDoPerfil } from '../utils/fotos.js'
 import { registrar } from '../utils/log.js'
 
 export async function excluirContaComFotos(usuarioId, motivo = 'pedido_do_usuario') {
@@ -16,6 +16,7 @@ export async function excluirContaComFotos(usuarioId, motivo = 'pedido_do_usuari
   await apagarDoDisco(pastaDoPerfil(usuarioId), { tipo: 'pasta_perfil', usuario_id: usuarioId })
   for (const anuncioId of anuncios) {
     await apagarDoDisco(pastaDoAnuncio(anuncioId), { tipo: 'pasta_anuncio', anuncio_id: anuncioId })
+    await apagarDoDisco(pastaDaVerificacao(anuncioId), { tipo: 'pasta_verificacao', anuncio_id: anuncioId })
     publicarParaTodos('anuncio_removido', { id: anuncioId, motivo: 'excluido' })
   }
   for (const conversaId of conversas) {

@@ -48,3 +48,31 @@ export async function buscarDaConversa(conversaId, denuncianteId) {
   )
   return linhas[0] ?? null
 }
+
+// Denúncia pelo perfil público (29/11): qualquer pessoa logada denuncia um perfil, sem precisar de conversa
+// (perfil falso, foto de outra pessoa). Uma denúncia aberta por pessoa para cada perfil.
+export async function criarDePerfil({ denunciadoId, denuncianteId, motivo, descricao }) {
+  if (denunciadoId === denuncianteId) throw erroHttp(400, 'Você não pode denunciar o seu próprio perfil.')
+  const [existe] = await db.query('SELECT 1 FROM usuario WHERE id = ?', [denunciadoId])
+  if (!existe.length) throw erroHttp(404, 'Perfil não encontrado.')
+  const [jaFez] = await db.query(
+    "SELECT id FROM denuncia WHERE conversa_id IS NULL AND denunciante_id = ? AND denunciado_id = ? AND situacao = 'aberta'",
+    [denuncianteId, denunciadoId],
+  )
+  if (jaFez.length) throw erroHttp(409, 'Você já denunciou este perfil. A denúncia está em análise.')
+  const [resultado] = await db.query(
+    'INSERT INTO denuncia (conversa_id, denunciante_id, denunciado_id, motivo, descricao) VALUES (NULL, ?, ?, ?, ?)',
+    [denuncianteId, denunciadoId, motivo, descricao],
+  )
+  return buscarPorId(resultado.insertId)
+}
+
+// a denúncia aberta que esta pessoa fez neste perfil (pelo perfil público), ou null
+export async function buscarDoPerfil(denunciadoId, denuncianteId) {
+  const [linhas] = await db.query(
+    `SELECT id, conversa_id, denunciado_id, motivo, descricao, situacao, criada_em FROM denuncia
+      WHERE conversa_id IS NULL AND denunciado_id = ? AND denunciante_id = ? ORDER BY id DESC LIMIT 1`,
+    [denunciadoId, denuncianteId],
+  )
+  return linhas[0] ?? null
+}

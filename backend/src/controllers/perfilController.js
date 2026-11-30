@@ -13,7 +13,8 @@ import { erroHttp } from '../utils/erroHttp.js'
 import { apagarCookieDeLogin } from '../utils/token.js'
 import { lerTexto } from '../utils/validacao.js'
 import { caminhoDaFotoDePerfil, pastaDoPerfil } from '../utils/fotos.js'
-import { publicarParaTodos } from '../socket.js'
+import { derrubarConexoes, publicarParaTodos } from '../socket.js'
+import { exigirConfirmacaoRecente } from '../services/sessaoService.js'
 
 const FORMATOS_DE_FOTO = ['jpeg', 'png', 'webp']
 const MAXIMO_DE_PIXELS = 40_000_000
@@ -44,6 +45,9 @@ export async function editarPerfil(req, res) {
   const nome =
     'nome' in corpo ? lerTexto(corpo.nome, 'nome', { obrigatorio: true, min: 2, max: 120 }) : atual.nome
   const telefone = 'telefone' in corpo ? lerTelefone(corpo.telefone) : atual.telefone
+  // trocar o telefone (o contato que a pessoa passa na negociação) pede a confirmação com o Google; o
+  // formulário manda o telefone sempre, então só conta se ele mudou de verdade
+  if ((telefone ?? null) !== (atual.telefone ?? null)) exigirConfirmacaoRecente(req)
   const bio = 'bio' in corpo ? lerTexto(corpo.bio, 'bio', { max: 300 }) : atual.bio
   // só o que a pessoa mandou agora (o nome que veio da conta Google não é conferido de novo a cada edição)
   exigirTextoPermitido({ ...('nome' in corpo ? { nome } : {}), ...('bio' in corpo ? { bio } : {}) }, { onde: 'perfil', usuarioId: req.usuario.id })
@@ -133,12 +137,16 @@ export async function removerFoto(req, res) {
 // DELETE /api/perfil  { confirmar: "EXCLUIR" }
 // Excluir a conta (LGPD): saem do banco a conta, os anúncios, as fotos, as conversas, as avaliações e
 // os avisos da pessoa, e saem do disco a foto de perfil, as fotos dos anúncios e as fotos dos chats.
+// Além do EXCLUIR, pede o Google de novo (se o login ou a última confirmação foi há mais de 10 minutos):
+// quem pegou o cookie de outra pessoa não consegue apagar a conta dela.
 export async function excluirConta(req, res) {
   if (req.body?.confirmar !== 'EXCLUIR') {
     throw erroHttp(400, 'Para excluir a conta, envie o campo confirmar com o valor EXCLUIR.')
   }
+  exigirConfirmacaoRecente(req)
 
   await excluirContaComFotos(req.usuario.id)
+  derrubarConexoes({ usuarios: [req.usuario.id] }) // as sessões saíram junto com a conta (ON DELETE CASCADE)
   apagarCookieDeLogin(res)
   res.status(204).end()
 }

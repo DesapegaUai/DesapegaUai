@@ -14,6 +14,7 @@ const { conferirFotos } = await import('../src/services/conferenciaDeFotos.js')
 const { simularFalhaAoApagar } = await import('../src/utils/arquivos.js')
 const { PASTA_PRIVADA, PASTA_UPLOADS } = await import('../src/utils/fotos.js')
 const { gerarToken } = await import('../src/utils/token.js')
+const { criar: criarSessao } = await import('../src/models/sessaoModel.js')
 const servidor = await new Promise((ok) => { const s = app.listen(0, '127.0.0.1', () => ok(s)) })
 const raiz = `http://127.0.0.1:${servidor.address().port}`
 const base = `${raiz}/api`
@@ -37,7 +38,7 @@ function fotos(quantas, campo = 'fotos', campos = {}) {
   return f
 }
 async function publicar(cookie, quantas) {
-  const campos = { titulo: `Exclusão de imagens ${Date.now()}-${criados.length}`, preco: '40', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada' }
+  const campos = { titulo: `Exclusão de imagens ${Date.now()}-${criados.length}`, preco: '40', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada' }
   const r = await chamar('POST', '/anuncios', { cookie, form: fotos(quantas, 'fotos', campos) })
   assert.equal(r.status, 201, JSON.stringify(r.dados))
   criados.push([r.dados.id, cookie])
@@ -207,7 +208,9 @@ describe('Exclusão de conta', () => {
   test('a conta sai com os anúncios, as conversas e todas as fotos; as outras contas ficam inteiras', async () => {
     const [nova] = await db.query("INSERT INTO usuario (google_id, nome, email) VALUES (?, 'Conta Para Excluir', ?)", [`conta-do-teste-${Date.now()}`, `excluir-${Date.now()}@example.com`])
     const id = nova.insertId
-    const cookie = `token=${gerarToken(id)}`
+    // conta "de verdade" (não é do seed): a sessão é aberta direto no banco, como o login do Google faria
+    const sessao = await criarSessao({ usuarioId: id, aparelhoId: null, aparelho: 'Aparelho desconhecido', validadeEmSegundos: 600 })
+    const cookie = `token=${gerarToken(id, 0, sessao.chave)}`
 
     assert.equal((await chamar('PUT', '/perfil/foto', { cookie, form: fotos(1, 'foto') })).status, 200)
     const anuncio = await publicar(cookie, 2)

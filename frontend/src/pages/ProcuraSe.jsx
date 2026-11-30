@@ -218,7 +218,7 @@ export default function ProcuraSe() {
                     </span>
                     <span className="pro-quem">
                       <Link className="link-perfil" to={`/usuario/${p.usuario.id}`}>{p.usuario.nome}</Link>
-                      {p.usuario.vinculo_academico && <SeloVinculo />}
+                      {p.usuario.vinculo_academico && <SeloVinculo tamanho={16} />}
                       <span>· {formatoData.format(new Date(p.criada_em))}</span>
                     </span>
                   </div>

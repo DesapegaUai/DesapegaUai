@@ -104,7 +104,7 @@ test.describe('Denunciar anúncio', () => {
     await expect(enviar).toBeDisabled()
     await janela.getByText('Outro motivo').click()
     await expect(enviar).toBeDisabled() // "outro" precisa contar o que houve
-    await janela.getByText('Parece golpe').click()
+    await janela.getByText('Tentativa de golpe').click()
     await expect(enviar).toBeEnabled()
     await enviar.click()
     await expect(janela).toHaveCount(0)
@@ -114,7 +114,7 @@ test.describe('Denunciar anúncio', () => {
     await abrirMenu(page)
     await menu(page).getByRole('menuitem', { name: 'Denunciar anúncio' }).click()
     const feita = page.getByRole('dialog', { name: 'Denúncia enviada' })
-    await expect(feita).toContainText('Você já denunciou este anúncio (parece golpe)')
+    await expect(feita).toContainText('Você já denunciou este anúncio (tentativa de golpe)')
     await feita.getByRole('button', { name: 'Entendi' }).click()
 
     // o dono só compartilha

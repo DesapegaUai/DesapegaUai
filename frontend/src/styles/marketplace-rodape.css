@@ -2,8 +2,11 @@
    Rodapé (fundo escuro) — igual em todas as telas
    ========================================================= */
 
-/* visual novo (prévia de 28/11): grafite com as ruas bem leves em verde-limão, o "Anunciar grátis" verde-limão e o escudo no quadradinho verde-limão */
-.mkt-rodape { --rd-fundo: #2E3335; --rd-base: #25292B; --rd-caixa: rgba(255, 255, 255, .06); --rd-borda: rgba(198, 254, 50, .16); --rd-icone: #C6FE32; --rd-linha: rgba(255, 255, 255, .1); --rd-texto: #C9D0C2; --rd-link: #B8C1B0; --rd-mudo: #8E978A; --rd-claro: #D4DACE; --rd-lima: #C6FE32; --rd-lima-tinta: #16281C; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%23C6FE32' stroke-opacity='.06' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 420px 420px, linear-gradient(170deg, #353B3D, #2E3335 45%, #25292B); border-radius: 28px 28px 0 0; color: var(--rd-texto); font-family: inherit; }
+/* "Verde floresta" (prévia de cores de 29/11, opção A): o verde mais escuro da marca no lugar do grafite, as ruas em
+   verde um pouco mais claro, os títulos das colunas em verde-limão e os links em branco suave. O conteúdo e a organização
+   são os mesmos de antes; o "Anunciar grátis" e o escudo continuam verde-limão. Contraste (pior ponto do degradê):
+   frase 7,7:1, títulos 9,0:1, links 9,3:1, faixa 6,7:1, © 7,6:1. O logo é o mesmo (logo-negativo.svg). */
+.mkt-rodape { --rd-fundo: #1D3624; --rd-base: #112017; --rd-caixa: rgba(255, 255, 255, .05); --rd-borda: rgba(198, 254, 50, .2); --rd-icone: #C6FE32; --rd-linha: rgba(255, 255, 255, .1); --rd-texto: #D3DFCD; --rd-titulo: #C6FE32; --rd-link: #EAF1E5; --rd-mudo: #9FB39B; --rd-claro: #E3ECDD; --rd-lima: #C6FE32; --rd-lima-tinta: #16281C; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%234CA02B' stroke-opacity='.16' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 420px 420px, linear-gradient(170deg, #24452D, #1D3624 45%, #16281C); border-radius: 28px 28px 0 0; color: var(--rd-texto); font-family: inherit; }
 .mkt-rodape :focus-visible { outline-color: var(--rd-lima); }
 .mkt-rodape-in { padding: 64px var(--rd-pad, 40px) 44px; }
 .mkt-rodape-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
@@ -13,7 +16,7 @@
 .mkt-rodape-cta { display: flex; width: fit-content; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 30px; padding: 0 26px; border-radius: 999px; background: var(--rd-lima); color: var(--rd-lima-tinta); font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1; white-space: nowrap; text-decoration: none; }
 .mkt-rodape-cta:hover { background: #D4FE5C; color: var(--rd-lima-tinta); }
 .mkt-rodape-col { position: relative; min-width: 0; padding-top: 8px; }
-.mkt-rodape-tit { margin: 0; font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; color: #FFFFFF; }
+.mkt-rodape-tit { margin: 0; font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; color: var(--rd-titulo); }
 .mkt-rodape-tit-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
 .mkt-rodape-tit-btn svg { flex: none; transition: transform .2s ease; }
 .mkt-rodape-col.aberta .mkt-rodape-tit-btn svg { transform: rotate(180deg); }
@@ -33,6 +36,14 @@
 .mkt-rodape-links { display: flex; flex-wrap: wrap; gap: 6px 24px; min-width: 0; }
 .mkt-rodape-links a { font-family: inherit; font-weight: 500; font-size: 15px; line-height: 1.4; color: var(--rd-claro); text-decoration: none; white-space: nowrap; }
 .mkt-rodape-links a:hover { color: #FFFFFF; text-decoration: underline; }
+
+/* Os botões azuis de acessibilidade e Libras (components/Acessibilidade.css) ficam colados na borda direita da tela, com
+   52 px de largura, a partir de 1025 px. O rodapé deixa 76 px a mais à direita, só o que falta quando a moldura (1440 px;
+   1680 px nas telas da conta) chega perto da borda: assim nada do rodapé fica embaixo deles. */
+.painel .mkt-rodape { --rd-largura: 1680px; }
+@media (min-width: 1025px) {
+  .mkt-rodape-in, .mkt-rodape-base-in { padding-right: max(var(--rd-pad, 40px), calc(var(--rd-pad, 40px) + 76px - max(0px, (100vw - var(--rd-largura, 1440px)) / 2))); }
+}
 
 /* Telas acima de 1440: o fundo do rodapé vai de ponta a ponta, o conteúdo segue alinhado à página */
 @media (min-width: 1441px) {

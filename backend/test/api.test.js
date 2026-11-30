@@ -342,16 +342,27 @@ describe('Perfil', () => {
 })
 
 describe('Fotos (/api/uploads)', () => {
-  test('serve a foto com o cabeçalho que libera para o front', async () => {
-    const pasta = path.join(PASTA_UPLOADS, 'anuncios', '999999')
+  test('serve a foto de anúncio no ar com o cabeçalho que libera para o front; a de anúncio que não existe dá 404', async () => {
+    const [[noAr]] = await db.query("SELECT id FROM anuncio WHERE status = 'ativo' ORDER BY id LIMIT 1")
+    const pasta = path.join(PASTA_UPLOADS, 'anuncios', String(noAr.id))
+    const arquivo = path.join(pasta, 'teste-da-api-400.webp')
     await fs.mkdir(pasta, { recursive: true })
     try {
-      await fs.writeFile(path.join(pasta, 'teste-400.webp'), 'imagem')
-      const { status, headers } = await chamar('GET', '/uploads/anuncios/999999/teste-400.webp')
+      await fs.writeFile(arquivo, 'imagem')
+      const { status, headers } = await chamar('GET', `/uploads/anuncios/${noAr.id}/teste-da-api-400.webp`)
       assert.equal(status, 200)
       assert.equal(headers.get('cross-origin-resource-policy'), 'cross-origin')
     } finally {
-      await fs.rm(pasta, { recursive: true, force: true })
+      await fs.rm(arquivo, { force: true })
+    }
+    // foto que sobrou no disco de um anúncio que não existe mais não abre (29/11)
+    const orfa = path.join(PASTA_UPLOADS, 'anuncios', '99999999')
+    await fs.mkdir(orfa, { recursive: true })
+    try {
+      await fs.writeFile(path.join(orfa, 'teste-400.webp'), 'imagem')
+      assert.equal((await chamar('GET', '/uploads/anuncios/99999999/teste-400.webp')).status, 404)
+    } finally {
+      await fs.rm(orfa, { recursive: true, force: true })
     }
   })
 

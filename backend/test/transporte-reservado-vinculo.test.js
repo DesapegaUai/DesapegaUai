@@ -28,7 +28,7 @@ function formulario(campos, fotos = 1) {
 }
 const anuncio = (extras = {}) => ({
   titulo: `Teste das novidades ${Date.now()}-${criados.length}`, preco: '90', categoria_id: '1', subcategoria_id: '1',
-  bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', ...extras,
+  bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', ...extras,
 })
 async function publicar(extras) {
   const r = await chamar('POST', '/anuncios', { cookie: dono, form: formulario(anuncio(extras)) })

@@ -53,6 +53,18 @@ window.addEventListener('desapegauai:nao-autenticado', () => {
   if (estado.usuario) mudar({ carregando: false, usuario: null })
 })
 
+// o servidor derrubou o tempo real (sessão encerrada): confere quem está logado agora; se mudou, o mudar
+// reconecta com o cookie novo; se é a mesma conta (queda por outro motivo), só reconecta
+// (API fora do ar, como num deploy: não desloga ninguém; tenta reconectar daqui a pouco)
+window.addEventListener('desapegauai:tempo-real-encerrado', () => {
+  api.get('/auth/sessao')
+    .then(({ usuario }) => {
+      if (usuario?.id !== estado.usuario?.id) mudar({ carregando: false, usuario })
+      else setTimeout(reconectarTempoReal, 1000)
+    })
+    .catch(() => setTimeout(reconectarTempoReal, 3000))
+})
+
 const assinar = (avisar) => {
   ouvintes.add(avisar)
   return () => ouvintes.delete(avisar)

@@ -156,3 +156,22 @@ export function receberFotoPerfil(req, res, next) {
     next(erro)
   })
 }
+
+// foto da verificação de posse (o produto ao lado do papel com o código): uma só, no campo foto, até 10 MB
+// (foto tirada na hora pela câmera do celular costuma ser maior que as do anúncio)
+const uploadFotoDeVerificacao = multer({
+  storage: armazenamentoEmMemoria,
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  fileFilter: filtroDeImagem,
+}).single('foto')
+
+export function receberFotoDeVerificacao(req, res, next) {
+  uploadFotoDeVerificacao(req, res, (erro) => {
+    if (!erro) return next()
+    if (!erro.status) {
+      const mensagem = erro.code === 'LIMIT_FILE_SIZE' ? 'A foto pode ter no máximo 10 MB.' : 'Envie uma foto no campo foto, em JPG, PNG ou WebP.'
+      return next(erroHttp(400, mensagem))
+    }
+    next(erro)
+  })
+}

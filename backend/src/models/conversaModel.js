@@ -15,7 +15,7 @@ export async function abrirConversa(anuncioId, compradorId) {
     )
 
     // rascunho (e anúncio em análise por denúncias) só existe para o dono: para os outros, nem existe
-    if (anuncios.length === 0 || ['rascunho', 'em_analise'].includes(anuncios[0].status)) {
+    if (anuncios.length === 0 || ['rascunho', 'em_analise', 'verificacao'].includes(anuncios[0].status)) {
       throw erroHttp(404, 'Anúncio não encontrado.')
     }
 

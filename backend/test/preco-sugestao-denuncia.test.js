@@ -42,7 +42,7 @@ async function chamar(metodo, caminho, { cookie, json, form } = {}) {
 const entrar = async (id) => (await fetch(`${base}/auth/teste`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario_id: id }) })).headers.getSetCookie()[0].split(';')[0]
 async function publicar(campos, { status } = {}) {
   const f = new FormData()
-  const dados = { categoria_id: '1', subcategoria_id: '1', bairro_id: '1', forma_entrega: 'retirada', condicao: 'usado', ...campos, ...(status ? { status } : {}) }
+  const dados = { categoria_id: '1', subcategoria_id: '1', bairro_id: '1', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada', condicao: 'usado', ...campos, ...(status ? { status } : {}) }
   for (const [k, v] of Object.entries(dados)) f.append(k, String(v))
   if (!status) f.append('fotos', new Blob([foto], { type: 'image/jpeg' }), 'f.jpg')
   const r = await chamar('POST', '/anuncios', { cookie: vendedor, form: f })
@@ -282,7 +282,7 @@ describe('Denúncia de anúncio', () => {
     const rodar = (args) => promisify(execFile)(process.execPath, ['database/denuncias.js', ...args], { cwd: new URL('..', import.meta.url), env: process.env })
     const { stdout } = await rodar([])
     assert.match(stdout, new RegExp(`#${id}\\s+Ventilador Zorbix de mesa`))
-    assert.match(stdout, /parece golpe \(1\)/)
+    assert.match(stdout, /tentativa de golpe \(1\)/)
     assert.match(stdout, /Pediu o pagamento antes de mostrar\./)
     assert.doesNotMatch(stdout, /Diego/) // quem denunciou não aparece
     await assert.rejects(rodar(['--liberar', 'abc']), (erro) => erro.code === 1 && /npm run denuncias -- --liberar <id>/.test(erro.stderr))

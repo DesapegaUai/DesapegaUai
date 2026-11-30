@@ -18,9 +18,25 @@ export async function versaoDaSessao(id) {
   return linhas[0] ? Number(linhas[0].versao_sessao) : null
 }
 
-// sair da conta: os tokens emitidos até agora deixam de valer, em todos os aparelhos
-export async function encerrarSessoes(id) {
-  await db.query('UPDATE usuario SET versao_sessao = versao_sessao + 1 WHERE id = ?', [id])
+// bloqueio em vigor agora: { ate, motivo } ou null
+export async function bloqueioAtivo(id) {
+  const [linhas] = await db.query(
+    'SELECT bloqueado_ate AS ate, motivo_bloqueio AS motivo FROM usuario WHERE id = ? AND bloqueado_ate > NOW()',
+    [id],
+  )
+  return linhas[0] ? { ate: linhas[0].ate, motivo: linhas[0].motivo || 'houve comportamento suspeito na conta' } : null
+}
+
+// só para confirmar a identidade (o "sub" do Google); nunca sai na API
+export async function buscarGoogleId(id) {
+  const [linhas] = await db.query('SELECT google_id FROM usuario WHERE id = ?', [id])
+  return linhas[0] ?? null
+}
+
+// conta de exemplo do seed (entra só pelo login de teste, que não existe no site publicado)
+export async function ehContaDeTeste(id) {
+  const [linhas] = await db.query("SELECT 1 FROM usuario WHERE id = ? AND google_id LIKE 'teste-%'", [id])
+  return linhas.length > 0
 }
 
 export async function buscarUsuarioDeTeste(id) {

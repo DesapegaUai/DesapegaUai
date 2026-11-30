@@ -13,7 +13,18 @@ export class ErroApi extends Error {
   }
 }
 
-async function requisicao(metodo, caminho, corpo, { sinal } = {}) {
+// Para o que é importante (excluir a conta, trocar o telefone, encerrar aparelhos), o servidor pode pedir
+// "confirme que é você" (403 CONFIRMACAO_NECESSARIA). A janela do Google (ConfirmarIdentidade.jsx) se registra
+// aqui; o pedido espera a pessoa confirmar e é repetido uma vez, sozinho.
+let pedirConfirmacao = null
+export function registrarConfirmacao(funcao) {
+  pedirConfirmacao = funcao
+  return () => {
+    if (pedirConfirmacao === funcao) pedirConfirmacao = null
+  }
+}
+
+async function requisicao(metodo, caminho, corpo, { sinal, jaConfirmou = false } = {}) {
   const opcoes = { method: metodo, credentials: 'include', headers: {}, signal: sinal }
 
   if (corpo instanceof FormData) {
@@ -41,6 +52,10 @@ async function requisicao(metodo, caminho, corpo, { sinal } = {}) {
     chegouInteira = false
   }
   if (!resposta.ok) {
+    if (resposta.status === 403 && dados?.codigo === 'CONFIRMACAO_NECESSARIA' && !jaConfirmou && pedirConfirmacao) {
+      if (await pedirConfirmacao()) return requisicao(metodo, caminho, corpo, { sinal, jaConfirmou: true })
+      throw new ErroApi('Confirmação cancelada. Nada foi alterado.', { status: 403, codigo: 'CONFIRMACAO_CANCELADA' })
+    }
     if (resposta.status === 401) window.dispatchEvent(new Event('desapegauai:nao-autenticado'))
     throw new ErroApi(dados?.erro ?? `Erro ${resposta.status} no servidor.`, {
       status: resposta.status,

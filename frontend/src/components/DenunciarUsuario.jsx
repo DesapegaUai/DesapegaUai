@@ -11,6 +11,8 @@ const MOTIVOS = [
   { valor: 'ofensa', rotulo: 'Ofensa, ameaça ou assédio', dica: 'Xingou, ameaçou ou insistiu depois de você dizer não.' },
   { valor: 'proibido', rotulo: 'Produto proibido ou ilegal', dica: 'Está vendendo algo que não pode ser vendido.' },
   { valor: 'perfil_falso', rotulo: 'Perfil falso', dica: 'Está se passando por outra pessoa ou empresa.' },
+  { valor: 'foto_de_outro', rotulo: 'Foto de outra pessoa', dica: 'Usa a foto de outra pessoa no perfil ou nos anúncios.' },
+  { valor: 'suspeito', rotulo: 'Comportamento suspeito', dica: 'Pressa, pede para conversar fora do chat ou para pagar fora do combinado.' },
   { valor: 'spam', rotulo: 'Spam ou propaganda', dica: 'Manda a mesma mensagem ou propaganda sem relação com o anúncio.' },
   { valor: 'outro', rotulo: 'Outro motivo', dica: 'Conte o que aconteceu no campo abaixo.' },
 ];
@@ -73,7 +75,10 @@ export default function DenunciarUsuario({ conversa, onDenunciado }) {
         title={feita ? 'Denúncia enviada' : 'Denunciar usuário'}
         onClick={() => setAberta(true)}
       >
-        <Icone nome="bandeira" tamanho={22} cor={feita ? '#9AA39B' : '#B42318'} />
+        <span className="conv-acao-ic">
+          {feita ? <Icone nome="check" tamanho={18} espessura={2.2} /> : <Icone nome="bandeira" tamanho={18} espessura={1.9} />}
+        </span>
+        <span className="conv-acao-nome" aria-hidden="true">{feita ? 'Denunciado' : 'Denunciar'}</span>
       </button>
 
       {aberta && createPortal(

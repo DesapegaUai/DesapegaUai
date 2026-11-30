@@ -52,21 +52,21 @@ describe('Rascunho', () => {
   test('Meus anúncios mostra o que falta e o perfil não conta', async () => {
     const antes = (await chamar('GET', '/perfil', { cookie: dono })).dados.total_anuncios_ativos
     const card = (await chamar('GET', '/meus-anuncios', { cookie: dono })).dados.find((a) => a.id === id)
-    assert.deepEqual(card.campos_faltando, ['fotos', 'titulo', 'categoria_id', 'condicao', 'preco', 'bairro_id', 'forma_entrega'])
+    assert.deepEqual(card.campos_faltando, ['fotos', 'titulo', 'categoria_id', 'condicao', 'preco', 'bairro_id', 'forma_entrega', 'descricao'])
     assert.equal(card.bairro, null); assert.equal(card.foto_capa, null); assert.ok(card.atualizado_em)
     assert.equal((await chamar('GET', '/perfil', { cookie: dono })).dados.total_anuncios_ativos, antes)
   })
   test('publicar incompleto é 400 com a lista de campos; vendido é 409', async () => {
-    const r = await chamar('PATCH', `/anuncios/${id}/status`, { cookie: dono, json: { status: 'ativo' } })
+    const r = await chamar('PATCH', `/anuncios/${id}/status`, { cookie: dono, json: { status: 'ativo', declaracao_posse: true } })
     assert.equal(r.status, 400); assert.ok(r.dados.campos.includes('fotos'))
     assert.equal((await chamar('PATCH', `/anuncios/${id}/status`, { cookie: dono, json: { status: 'vendido' } })).status, 409)
     assert.equal((await chamar('PATCH', `/anuncios/${id}/status`, { cookie: dono, json: { status: 'rascunho' } })).status, 400)
   })
   test('completa, publica e passa a ser público', async () => {
-    const e = await chamar('PUT', `/anuncios/${id}`, { cookie: dono, json: { titulo: 'Mesa de estudos', preco: 120, categoria_id: 1, condicao: 'usado', bairro_id: 1, forma_entrega: 'retirada' } })
+    const e = await chamar('PUT', `/anuncios/${id}`, { cookie: dono, json: { titulo: 'Mesa de estudos', descricao: 'Mesa de estudos com duas gavetas.', preco: 120, categoria_id: 1, condicao: 'usado', bairro_id: 1, forma_entrega: 'retirada' } })
     assert.equal(e.status, 200); assert.equal(e.dados.status, 'rascunho')
     assert.equal((await chamar('POST', `/anuncios/${id}/fotos`, { cookie: dono, form: formulario({}, 1) })).status, 200)
-    const p = await chamar('PATCH', `/anuncios/${id}/status`, { cookie: dono, json: { status: 'ativo' } })
+    const p = await chamar('PATCH', `/anuncios/${id}/status`, { cookie: dono, json: { status: 'ativo', declaracao_posse: true } })
     assert.equal(p.status, 200); assert.equal(p.dados.status, 'ativo'); assert.ok(p.dados.data_publicacao)
     assert.equal((await chamar('GET', `/anuncios/${id}`)).status, 200)
     assert.ok(Math.abs(new Date(p.dados.data_publicacao) - Date.now()) < 60000, 'data em UTC correta')
@@ -79,12 +79,12 @@ describe('Rascunho', () => {
     assert.equal((await chamar('DELETE', `/anuncios/${id}/fotos/${d.fotos[0].id}`, { cookie: dono })).status, 400)
   })
   test('publicar direto continua igual; categoria Serviços nunca guarda condição', async () => {
-    const r = await chamar('POST', '/anuncios', { cookie: dono, form: formulario({ titulo: 'Aula de cálculo', preco: '50', categoria_id: '7', condicao: 'novo', bairro_id: '1', forma_entrega: 'combinar' }, 1) })
+    const r = await chamar('POST', '/anuncios', { cookie: dono, form: formulario({ titulo: 'Aula de cálculo', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', preco: '50', categoria_id: '7', condicao: 'novo', bairro_id: '1', forma_entrega: 'combinar' }, 1) })
     criados.push(r.dados.id); assert.equal(r.status, 201); assert.equal(r.dados.status, 'ativo'); assert.equal(r.dados.condicao, null); assert.equal(r.dados.categoria_slug, 'servicos')
   })
   test('preço estranho e título invisível são 400, nunca 500', async () => {
     for (const campos of [{ preco: '1e3' }, { preco: '0x10' }, { titulo: '​​​' }]) {
-      const r = await chamar('POST', '/anuncios', { cookie: dono, form: formulario({ titulo: 'Título ok', preco: '10', categoria_id: '1', condicao: 'usado', bairro_id: '1', forma_entrega: 'retirada', ...campos }, 1) })
+      const r = await chamar('POST', '/anuncios', { cookie: dono, form: formulario({ titulo: 'Título ok', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', preco: '10', categoria_id: '1', condicao: 'usado', bairro_id: '1', forma_entrega: 'retirada', ...campos }, 1) })
       assert.equal(r.status, 400, JSON.stringify(campos))
     }
   })

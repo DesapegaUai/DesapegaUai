@@ -4,6 +4,7 @@ import CardAnuncio from '../components/CardAnuncioMarketplace.jsx';
 import LayoutMarketplace from '../components/LayoutMarketplace.jsx';
 import Icone from '../components/IconeMarketplace.jsx';
 import { Estrelas } from '../components/Estrelas.jsx';
+import DenunciarPerfil from '../components/DenunciarPerfil.jsx';
 import SeloVinculo from '../components/SeloVinculo.jsx';
 import { carregarAvaliacoesUsuario, reputacao, resumoDe, rotuloDaQualidade, textoDaMedia, useAvaliacoes } from '../services/avaliacoes.js';
 import { textoDoUltimoAcesso, verPerfilPublico } from '../services/mercadoApi.js';
@@ -83,12 +84,12 @@ export default function PerfilPublico() {
           </div>
         )}
         <section className="pub-topo" aria-label={`Perfil de ${pessoa.nome}`}>
+          {!souEu && <DenunciarPerfil pessoa={{ id: usuarioId, nome: pessoa.nome }} />}
           {pessoa.foto
             ? <img className="pub-avatar" src={pessoa.foto} alt="" referrerPolicy="no-referrer" />
             : <span className="pub-avatar" aria-hidden="true">{pessoa.iniciais}</span>}
           <div className="pub-quem">
-            <h1>{pessoa.nome}</h1>
-            {pessoa.vinculo_academico && <p className="pub-vinculo"><SeloVinculo /></p>}
+            <h1><span className="nome-com-selo">{pessoa.nome}{pessoa.vinculo_academico && <SeloVinculo tamanho={24} anel />}</span></h1>
             <p className="pub-status">
               {pessoa.online && <span className="pub-online" />}
               {pessoa.online ? 'Online agora' : textoDoUltimoAcesso(pessoa.ultimo_acesso)}

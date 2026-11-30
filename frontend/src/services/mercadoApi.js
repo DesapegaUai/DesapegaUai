@@ -87,7 +87,8 @@ export async function listarMeusAnuncios() {
 
 export const publicarAnuncio = (formulario) => api.post('/anuncios', formulario)
 export const editarAnuncio = (id, dados) => api.put(`/anuncios/${id}`, dados)
-export const mudarStatus = (id, status) => api.patch(`/anuncios/${id}/status`, { status })
+// extras: ao publicar um rascunho vai junto { declaracao_posse: true } (a declaração do Anunciar)
+export const mudarStatus = (id, status, extras = {}) => api.patch(`/anuncios/${id}/status`, { status, ...extras })
 export const excluirAnuncio = (id) => api.delete(`/anuncios/${id}`)
 export const adicionarFotos = (id, formulario) => api.post(`/anuncios/${id}/fotos`, formulario)
 export const removerFoto = (id, fotoId) => api.delete(`/anuncios/${id}/fotos/${fotoId}`)
@@ -273,6 +274,16 @@ export const apagarProgramada = (conversaId, programadaId) => api.delete(`/conve
 // os três pontinhos da página do anúncio: com 3 pessoas diferentes, o anúncio sai da busca até a equipe revisar
 export const denunciarAnuncio = (anuncioId, dados) => api.post(`/anuncios/${anuncioId}/denuncia`, dados)
 export const minhaDenunciaDoAnuncio = (anuncioId) => api.get(`/anuncios/${anuncioId}/denuncia`)
+// denunciar um perfil pelo perfil público (sem precisar de conversa)
+export const denunciarPerfil = (usuarioId, dados) => api.post(`/usuarios/${usuarioId}/denuncia`, dados)
+export const minhaDenunciaDoPerfil = (usuarioId) => api.get(`/usuarios/${usuarioId}/denuncia`)
+// verificação de posse (anúncio com sinal de risco): o código e o envio da foto do produto ao lado dele
+export const verificacaoDoAnuncio = (anuncioId) => api.get(`/anuncios/${anuncioId}/verificacao`)
+export function enviarFotoDeVerificacao(anuncioId, arquivo) {
+  const corpo = new FormData()
+  corpo.append('foto', arquivo)
+  return api.post(`/anuncios/${anuncioId}/verificacao`, corpo)
+}
 // ao anunciar: a IA sugere a faixa de preço dos parecidos perto de onde o produto está
 export const sugerirPreco = (consulta, { sinal } = {}) => api.get(`/comparacao/sugestao-de-preco${parametros(consulta)}`, { sinal })
 

@@ -8,7 +8,9 @@ import { listarParceirosDeConversa, marcarComoLidas, participantesDaConversa, sa
 import * as usuarioModel from './models/usuarioModel.js'
 import { avisarMensagemNova } from './services/notificacaoService.js'
 import { registrar } from './utils/log.js'
-import { usuarioDoCookie } from './middlewares/autenticacao.js'
+import { sessaoDoCookie } from './middlewares/autenticacao.js'
+import * as sessaoModel from './models/sessaoModel.js'
+import { anotarRecusa } from './services/comportamentoSuspeito.js'
 import { lerId } from './utils/validacao.js'
 
 let io = null
@@ -70,10 +72,13 @@ export function iniciarSocket(servidor) {
     },
   })
 
-  // identifica quem conectou; sem login também entra (só ouve o feed público)
+  // identifica quem conectou (a mesma sessão do cookie do site); sem login também entra (só ouve o feed público)
   io.use(async (socket, next) => {
     try {
-      socket.data.usuarioId = await usuarioDoCookie(socket.handshake.headers.cookie)
+      const sessao = await sessaoDoCookie(socket.handshake.headers.cookie, socket.handshake.headers['user-agent'])
+      socket.data.usuarioId = sessao?.usuarioId ?? null
+      socket.data.sessaoId = sessao?.sessaoId ?? null
+      socket.data.expiraEm = sessao?.expiraEm ?? null
       next()
     } catch (erro) {
       next(new Error('Não foi possível conectar ao tempo real.'))
@@ -82,8 +87,33 @@ export function iniciarSocket(servidor) {
 
   io.on('connection', (socket) => {
     const usuarioId = socket.data.usuarioId
+    const sessaoId = socket.data.sessaoId
     socket.join('publico')
     if (!usuarioId) return
+
+    // A sessão é conferida a vida toda da conexão, não só ao conectar: sair da conta, encerrar o aparelho
+    // ou o bloqueio derrubam a conexão na hora (derrubarConexoes); o login que vence derruba no horário; e,
+    // de minuto em minuto, ela confere no banco (pega o bloqueio feito pelo script da equipe, em outro processo).
+    socket.join(`sessao:${sessaoId}`)
+    const derrubar = () => socket.disconnect(true)
+    const msAteVencer = socket.data.expiraEm ? socket.data.expiraEm.getTime() - Date.now() : 0
+    const vencimento = setTimeout(derrubar, Math.max(0, Math.min(msAteVencer, 2 ** 31 - 1)))
+    let conferidaEm = Date.now()
+    const sessaoValida = async () => {
+      if (Date.now() - conferidaEm < 15_000) return true
+      const valida = await sessaoModel.continuaAberta(sessaoId).catch(() => true) // banco fora: não derruba por isso
+      conferidaEm = Date.now()
+      if (!valida) derrubar()
+      return valida
+    }
+    const conferencia = setInterval(() => { conferidaEm = 0; sessaoValida() }, 60_000)
+    vencimento.unref?.()
+    conferencia.unref?.()
+    socket.on('disconnect', () => { clearTimeout(vencimento); clearInterval(conferencia) })
+    // a sessão pode ter sido encerrada entre a conferência da conexão e a entrada na sala dela (o derrubar não
+    // pegaria esta conexão): confere de novo agora
+    conferidaEm = 0
+    sessaoValida()
 
     socket.join(`usuario:${usuarioId}`)
     const antes = conexoesPorUsuario.get(usuarioId) ?? 0
@@ -113,6 +143,7 @@ export function iniciarSocket(servidor) {
     socket.on('enviar_mensagem', async (dados, responder) => {
       if (typeof responder !== 'function') return
       if (!podeMandarMensagem()) return responder({ ok: false, erro: 'Muitas mensagens em pouco tempo. Aguarde alguns segundos.' })
+      if (!(await sessaoValida())) return responder({ ok: false, erro: 'Sua sessão foi encerrada. Entre de novo.' })
       try {
         const resultado = await salvarMensagem(dados?.conversa_id, usuarioId, dados?.texto)
         await marcarEntregueSeOnline(resultado.mensagem, resultado.participantes)
@@ -121,6 +152,7 @@ export function iniciarSocket(servidor) {
         responder({ ok: true, mensagem: resultado.mensagem })
       } catch (erro) {
         if (!(erro.status < 500)) console.error('Erro ao enviar mensagem pelo socket:', erro)
+        if (erro.codigo === 'CONTEUDO_PROIBIDO') anotarRecusa(usuarioId).catch(() => {})
         responder({ ok: false, erro: erroDoSocket(erro, 'Não foi possível enviar a mensagem.') })
       }
     })
@@ -129,6 +161,7 @@ export function iniciarSocket(servidor) {
     socket.on('marcar_lidas', async (dados, responder) => {
       const responda = typeof responder === 'function' ? responder : () => {}
       if (!podeMarcarLidas()) return responda({ ok: false, erro: 'Muitos pedidos em pouco tempo.' })
+      if (!(await sessaoValida())) return responda({ ok: false, erro: 'Sua sessão foi encerrada. Entre de novo.' })
       try {
         const resultado = await marcarComoLidas(dados?.conversa_id, usuarioId)
         if (resultado.marcadas > 0) {
@@ -142,6 +175,7 @@ export function iniciarSocket(servidor) {
 
     socket.on('digitando', async (dados) => {
       if (!podeAvisarDigitando()) return
+      if (!(await sessaoValida())) return
       try {
         const conversaId = lerId(dados?.conversa_id, 'id da conversa')
         const participantes = await participantesDaConversa(conversaId)
@@ -182,6 +216,14 @@ export async function marcarEntregueSeOnline(mensagem, participantes) {
     mensagem.entregue = true
   }
   return mensagem
+}
+
+// Derruba as conexões em tempo real dessas sessões ou de todas as sessões dessas contas (saiu, encerrou o
+// aparelho, foi bloqueada, excluiu a conta). O site do outro lado volta a conectar como visitante.
+export function derrubarConexoes({ sessoes = [], usuarios = [] } = {}) {
+  if (!io) return
+  const salas = [...sessoes.map((id) => `sessao:${id}`), ...usuarios.map((id) => `usuario:${id}`)]
+  if (salas.length) io.in(salas).disconnectSockets(true)
 }
 
 export function avisarUsuarios(ids, evento, dados) {

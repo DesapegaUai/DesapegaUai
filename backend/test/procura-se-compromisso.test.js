@@ -23,7 +23,7 @@ async function chamar(metodo, caminho, { cookie, json, form } = {}) {
 const entrar = async (id) => (await fetch(`${base}/auth/teste`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario_id: id }) })).headers.getSetCookie()[0].split(';')[0]
 async function publicar(campos) {
   const f = new FormData()
-  const dados = { preco: '90', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', forma_entrega: 'retirada', ...campos }
+  const dados = { preco: '90', categoria_id: '1', subcategoria_id: '1', bairro_id: '1', condicao: 'usado', descricao: 'Anúncio criado pelo teste automático.', declaracao_posse: 'true', forma_entrega: 'retirada', ...campos }
   for (const [k, v] of Object.entries(dados)) f.append(k, v)
   f.append('fotos', new Blob([foto], { type: 'image/jpeg' }), 'f.jpg')
   const r = await chamar('POST', '/anuncios', { cookie: vendedor, form: f })

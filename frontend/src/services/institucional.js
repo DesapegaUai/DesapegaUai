@@ -70,11 +70,26 @@ export const PAGINAS_INSTITUCIONAIS = [
             ['Categoria', 'Sim', 'Uma das 8 categorias.'],
             ['Condição', 'Sim, exceto em Serviços', 'Novo, Seminovo ou Usado.'],
             ['Preço', 'Sim', 'Valor maior que zero.'],
-            ['Descrição', 'Não', 'Até 1.000 caracteres.'],
+            ['Descrição', 'Sim', 'De 10 a 1.000 caracteres.'],
             ['Cidade e bairro', 'Sim', 'Escolha nas listas disponíveis.'],
             ['Forma de entrega', 'Sim', 'Retirada em mãos ou Combinar com o vendedor.'],
+            ['Declaração', 'Sim', 'Confirmar que o produto é seu (ou que você tem autorização) e que pode ser vendido.'],
           ],
         },
+      },
+      {
+        titulo: 'O que não pode',
+        lista: [
+          'Armas de fogo, munição, explosivos e simulacros.',
+          'Drogas, anabolizantes e remédios controlados.',
+          'Conteúdo sexual.',
+          'Produto falsificado ou réplica de marca.',
+          'Produto roubado ou sem procedência.',
+          'Documentos (RG, CNH, diplomas, carteirinhas e afins).',
+          'Cigarro eletrônico (vape).',
+          'Links no anúncio: combine tudo pelo chat do DesapegaUai.',
+          'Pedir pagamento adiantado.',
+        ],
       },
       {
         titulo: 'Rascunho',
@@ -218,6 +233,15 @@ export const PAGINAS_INSTITUCIONAIS = [
         paragrafos: ['O contato entre as pessoas é feito pelo chat da plataforma. Use o chat com respeito e siga as dicas de segurança.'],
       },
       {
+        titulo: 'Segurança e denúncias',
+        lista: [
+          'Ao publicar, você declara que o produto é seu (ou que tem autorização para vendê-lo) e que ele pode ser vendido.',
+          'Quando o anúncio tem sinal de risco, como foto igual à de outro anúncio ou preço muito abaixo do normal, ele só vai ao ar depois da verificação de posse: uma foto do produto ao lado de um código.',
+          'Qualquer pessoa pode denunciar um anúncio ou um perfil. A equipe revisa, e o anúncio ou a conta podem ficar fora do ar até a revisão.',
+          'Se o seu anúncio ou a sua conta forem suspensos e você achar que foi engano, explique em Fale conosco.',
+        ],
+      },
+      {
         titulo: 'Exclusão',
         paragrafos: ['Você pode excluir os seus anúncios a qualquer momento. A exclusão apaga o anúncio, as fotos, os favoritos e as conversas ligadas a ele.'],
       },
@@ -236,6 +260,17 @@ export const PAGINAS_INSTITUCIONAIS = [
           'Do seu perfil: telefone e bio, os dois opcionais.',
           'Dos seus anúncios: fotos, descrição, preço, cidade e bairro.',
           'Das conversas: as mensagens trocadas pelo chat.',
+          'Dos aparelhos em que você entra: o nome do navegador e do sistema (por exemplo, "Chrome no Windows"), quando entrou e quando usou por último. Não guardamos o seu IP nem a sua localização para isso.',
+          'Da verificação de posse, só quando o anúncio tem sinal de risco: a foto do produto ao lado do código. Ela não aparece no anúncio, só a equipe vê, e sai junto com o anúncio.',
+          'Das denúncias: o motivo e o que você escrever. A pessoa denunciada não fica sabendo quem denunciou.',
+        ],
+      },
+      {
+        titulo: 'Para que usamos',
+        lista: [
+          'Conta e perfil: identificar você e mostrar o seu nome e a sua foto nos anúncios e no chat.',
+          'Anúncios e localização: mostrar o que está perto, com o ponto do anúncio aproximado para os outros.',
+          'Aparelhos, avisos de acesso, moderação, verificação de posse e denúncias: proteger a sua conta e as negociações contra golpe.',
         ],
       },
       {
@@ -248,6 +283,30 @@ export const PAGINAS_INSTITUCIONAIS = [
       {
         titulo: 'Acesso salvo no navegador',
         paragrafos: ['Seu acesso fica salvo no navegador por até 7 dias. Em computadores compartilhados, saia da conta ao terminar.'],
+      },
+      {
+        titulo: 'Segurança da sua conta',
+        lista: [
+          'Cada aparelho em que você entra aparece em Perfil > Segurança da conta, e você pode encerrar qualquer um.',
+          'Quando um aparelho novo entra na sua conta, você recebe um aviso no sininho e no celular.',
+          'Para excluir a conta, trocar o telefone ou encerrar aparelhos, pedimos que você entre com o Google de novo.',
+          'Se muitos textos ou fotos forem recusados pela moderação, ou se várias pessoas denunciarem a conta, ela pode ser bloqueada por um tempo até a equipe revisar. Se achar que foi engano, escreva em Fale conosco.',
+        ],
+      },
+      {
+        titulo: 'Por quanto tempo guardamos',
+        paragrafos: [
+          'Os seus dados ficam enquanto a conta existir. Ao excluir a conta, saem a conta, os anúncios, as fotos, as conversas, as avaliações, os avisos e os aparelhos. Os registros de aparelhos encerrados há mais de 90 dias são apagados no seu próximo acesso.',
+        ],
+      },
+      {
+        titulo: 'Quem mais recebe dados',
+        lista: [
+          'Google: o login é feito com a sua conta Google.',
+          'Serviço de notificação do seu navegador: leva os avisos até o aparelho. O aviso de mensagem diz só quem mandou, nunca o texto.',
+          'OpenStreetMap: desenha o mapa.',
+          'VLibras: só quando você pede a tradução para Libras.',
+        ],
       },
       {
         titulo: 'Acessibilidade e Libras',

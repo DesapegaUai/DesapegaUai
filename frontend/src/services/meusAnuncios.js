@@ -1,7 +1,7 @@
 // Opções e textos dos anúncios da conta. Os anúncios vêm da API (GET /meus-anuncios) e é ela que
 // valida tudo; a conferência daqui só avisa antes de enviar.
 
-export const LIMITES = { fotos: 8, bytesFoto: 8 * 1024 * 1024, titulo: 80, descricao: 1000 };
+export const LIMITES = { fotos: 8, bytesFoto: 8 * 1024 * 1024, titulo: 80, descricao: 1000, descricaoMinima: 10 };
 export const CONDICOES = ['Novo', 'Seminovo', 'Usado'];
 export const ENTREGAS = {
   retirada: { titulo: 'Retirada em mãos', descricao: 'O comprador retira o produto no local.' },
@@ -19,7 +19,7 @@ export const lerVarias = (texto) => (Array.isArray(texto) ? texto : String(texto
 export const titulosDe = (opcoes, escolhidas) => lerVarias(escolhidas).map((valor) => opcoes[valor]?.titulo).filter(Boolean);
 // marca ou desmarca uma opção, mantendo a ordem em que elas aparecem na tela
 export const alternarOpcao = (opcoes, escolhidas, valor) => Object.keys(opcoes).filter((opcao) => (opcao === valor ? !escolhidas.includes(opcao) : escolhidas.includes(opcao)));
-export const ROTULO_STATUS = { ativo: 'Disponível', reservado: 'Reservado', rascunho: 'Rascunho', vendido: 'Vendido', em_analise: 'Em análise' };
+export const ROTULO_STATUS = { ativo: 'Disponível', reservado: 'Reservado', rascunho: 'Rascunho', vendido: 'Vendido', em_analise: 'Em análise', verificacao: 'Aguardando verificação' };
 // aparece na busca e no perfil público: disponível ou reservado
 export const estaVisivel = (anuncio) => anuncio.status === 'ativo' || anuncio.status === 'reservado';
 
@@ -33,6 +33,8 @@ export function validarAnuncio(a) {
   if (a.categoria !== 'servicos' && !a.condicao) erros.condicao = 'Escolha a condição do produto.';
   if (a.categoria !== 'servicos' && !a.transporte?.length) erros.transporte = 'Escolha pelo menos uma forma de levar o item.';
   if (!(Number(a.preco) > 0)) erros.preco = 'Informe um preço maior que zero.';
+  // a descrição é obrigatória ao publicar (no rascunho, não): pelo menos 10 letras
+  if ((a.descricao ?? '').trim().length < LIMITES.descricaoMinima) erros.descricao = `A descrição precisa ter pelo menos ${LIMITES.descricaoMinima} letras.`;
   if (!a.cidadeId) erros.cidade = 'Escolha a cidade.';
   if (!a.bairroId) erros.bairro = 'Escolha o bairro.';
   if (!a.entrega?.length) erros.entrega = 'Escolha pelo menos uma forma de entrega.';
@@ -42,6 +44,6 @@ export function validarAnuncio(a) {
 // nomes dos campos que a API devolve em campos_faltando
 const NOMES_DA_API = {
   fotos: 'fotos', titulo: 'título', categoria_id: 'categoria', condicao: 'condição',
-  preco: 'preço', bairro_id: 'bairro', forma_entrega: 'entrega',
+  preco: 'preço', bairro_id: 'bairro', forma_entrega: 'entrega', descricao: 'descrição',
 };
 export const nomesDosCampos = (campos = []) => campos.map((c) => NOMES_DA_API[c] ?? c);

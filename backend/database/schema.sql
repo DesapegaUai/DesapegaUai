@@ -7,7 +7,7 @@ USE desapegauai;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS comparecimento, procura, lista_compras, denuncia_anuncio, historico_preco, denuncia, inscricao_push, notificacao, preferencia_localizacao, localizacao_usuario, localizacao_anuncio,
+DROP TABLE IF EXISTS analise_risco, ocorrencia_suspeita, sessao, comparecimento, procura, lista_compras, denuncia_anuncio, historico_preco, denuncia, inscricao_push, notificacao, preferencia_localizacao, localizacao_usuario, localizacao_anuncio,
   avaliacao, mensagem_programada, mensagem_fixada, conversa_fixada, mensagem_oculta, mensagem, conversa, favorito, foto_anuncio, anuncio, subcategoria, categoria, usuario,
   rua, bairro, cidade;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -80,7 +80,9 @@ CREATE TABLE usuario (
   bio                VARCHAR(300)       NULL,
   criado_em          DATETIME           NOT NULL DEFAULT CURRENT_TIMESTAMP,
   ultimo_acesso      DATETIME           NULL,
-  versao_sessao      INT UNSIGNED       NOT NULL DEFAULT 0,       -- aumenta ao sair da conta: os tokens de antes deixam de valer
+  versao_sessao      INT UNSIGNED       NOT NULL DEFAULT 0,       -- aumenta ao bloquear a conta: os tokens de antes deixam de valer
+  bloqueado_ate      DATETIME           NULL,       -- conta bloqueada por comportamento suspeito até esta hora (NULL = livre)
+  motivo_bloqueio    VARCHAR(200)       NULL,       -- o que a pessoa lê ao tentar entrar
   notificar_anuncios BOOLEAN            NOT NULL DEFAULT FALSE,   -- avisos de anúncios novos
   notificar_mensagens BOOLEAN           NOT NULL DEFAULT TRUE,    -- avisos de mensagem nova do chat
   notificar_raio_km  SMALLINT UNSIGNED  NULL,       -- NULL = toda a Zona da Mata
@@ -129,10 +131,13 @@ CREATE TABLE anuncio (
   forma_entrega   SET('retirada', 'combinar')        NULL,   -- uma ou as duas; NULL só em rascunho
   transporte      SET('mochila', 'carro', 'carreto') NULL,   -- como levar o item (uma ou mais); NULL em Serviços e em anúncio antigo
   localizacao     VARCHAR(120)   NULL,       -- ponto de referência que o dono quer mostrar (público)
-  -- reservado continua na busca; em_analise saiu da busca por denúncias (3 pessoas) até a equipe revisar
-  status          ENUM('rascunho', 'ativo', 'reservado', 'vendido', 'em_analise') NOT NULL DEFAULT 'ativo',
+  -- reservado continua na busca; em_analise saiu da busca por denúncias (3 pessoas) até a equipe revisar;
+  -- verificacao: a análise de risco viu sinal de golpe e o anúncio espera a foto com o código (tabela analise_risco)
+  status          ENUM('rascunho', 'ativo', 'reservado', 'vendido', 'em_analise', 'verificacao') NOT NULL DEFAULT 'ativo',
   status_antes_da_analise ENUM('ativo', 'reservado') NULL,   -- para voltar como estava quando a equipe liberar
   visualizacoes   INT UNSIGNED   NOT NULL DEFAULT 0,
+  declarou_posse_em   DATETIME   NULL,   -- quando quem anuncia declarou que o produto é dele e pode ser vendido
+  posse_verificada_em DATETIME   NULL,   -- quando mandou a foto do produto ao lado do código (verificação de posse)
   criado_em       DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   data_publicacao DATETIME       NULL DEFAULT CURRENT_TIMESTAMP,   -- NULL enquanto for rascunho
   atualizado_em   DATETIME       NULL,   -- NOW() quando o dono editar
@@ -171,8 +176,10 @@ CREATE TABLE foto_anuncio (
   anuncio_id INT UNSIGNED      NOT NULL,
   arquivo    VARCHAR(64)       NOT NULL,   -- sem a largura e sem a extensão
   ordem      TINYINT UNSIGNED  NOT NULL DEFAULT 0,   -- 0 = capa
+  hash_visual CHAR(16)         NULL,       -- impressão digital da foto (dHash de 64 bits): acha a mesma foto em outro anúncio
   PRIMARY KEY (id),
   KEY ix_foto_anuncio_ordem (anuncio_id, ordem),
+  KEY ix_foto_anuncio_hash (hash_visual),
   CONSTRAINT fk_foto_anuncio FOREIGN KEY (anuncio_id) REFERENCES anuncio (id) ON DELETE CASCADE,
   CONSTRAINT ck_foto_anuncio_arquivo CHECK (arquivo REGEXP '^[A-Za-z0-9_-]+$')   -- sem "..", "/" ou "\"
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -412,7 +419,7 @@ CREATE TABLE denuncia (
   CONSTRAINT fk_denuncia_conversa    FOREIGN KEY (conversa_id)    REFERENCES conversa (id) ON DELETE SET NULL,
   CONSTRAINT fk_denuncia_denunciante FOREIGN KEY (denunciante_id) REFERENCES usuario (id) ON DELETE CASCADE,
   CONSTRAINT fk_denuncia_denunciado  FOREIGN KEY (denunciado_id)  REFERENCES usuario (id) ON DELETE CASCADE,
-  CONSTRAINT ck_denuncia_motivo   CHECK (motivo IN ('golpe', 'ofensa', 'spam', 'proibido', 'perfil_falso', 'outro')),
+  CONSTRAINT ck_denuncia_motivo   CHECK (motivo IN ('golpe', 'ofensa', 'spam', 'proibido', 'perfil_falso', 'foto_de_outro', 'suspeito', 'falsificado', 'roubado', 'enganoso', 'outro')),
   CONSTRAINT ck_denuncia_situacao CHECK (situacao IN ('aberta', 'analisada')),
   CONSTRAINT ck_denuncia_usuarios CHECK (denunciante_id <> denunciado_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -433,7 +440,8 @@ CREATE TABLE denuncia_anuncio (
   KEY ix_denuncia_anuncio_situacao (situacao, anuncio_id),
   CONSTRAINT fk_denuncia_anuncio_anuncio     FOREIGN KEY (anuncio_id)     REFERENCES anuncio (id) ON DELETE CASCADE,
   CONSTRAINT fk_denuncia_anuncio_denunciante FOREIGN KEY (denunciante_id) REFERENCES usuario (id) ON DELETE CASCADE,
-  CONSTRAINT ck_denuncia_anuncio_motivo   CHECK (motivo IN ('proibido', 'golpe', 'improprio', 'falso', 'outro')),
+  -- improprio e falso: as categorias de antes de 29/11 (as denúncias antigas continuam valendo)
+  CONSTRAINT ck_denuncia_anuncio_motivo   CHECK (motivo IN ('falsificado', 'roubado', 'enganoso', 'foto_de_outro', 'golpe', 'suspeito', 'proibido', 'outro', 'improprio', 'falso')),
   CONSTRAINT ck_denuncia_anuncio_situacao CHECK (situacao IN ('aberta', 'procedente', 'improcedente'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -497,7 +505,7 @@ CREATE TABLE notificacao (
   id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   usuario_id INT UNSIGNED  NOT NULL,
   tipo       ENUM('novo_anuncio', 'nova_avaliacao', 'procura_atendida', 'lista_compras', 'queda_preco',
-                  'anuncio_em_analise', 'anuncio_liberado', 'anuncio_removido') NOT NULL,
+                  'anuncio_em_analise', 'anuncio_liberado', 'anuncio_removido', 'novo_acesso', 'acesso_suspeito') NOT NULL,
   anuncio_id INT UNSIGNED  NULL,
   titulo     VARCHAR(120)  NOT NULL,
   texto      VARCHAR(255)  NOT NULL,
@@ -517,9 +525,67 @@ CREATE TABLE inscricao_push (
   endpoint_hash CHAR(64)       NOT NULL,   -- SHA-256 do endpoint (o endpoint é longo demais para índice)
   p256dh        VARCHAR(200)   NOT NULL,
   auth          VARCHAR(100)   NOT NULL,
+  sessao_id     INT UNSIGNED   NULL,       -- o login que inscreveu: encerrar a sessão apaga a inscrição dela
   criada_em     DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_inscricao_push_endpoint (endpoint_hash),
   KEY ix_inscricao_push_usuario (usuario_id),
+  KEY ix_inscricao_push_sessao (sessao_id),
   CONSTRAINT fk_inscricao_push_usuario FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Sessões: uma linha por login (aparelho conectado). O cookie leva só a "chave" (assinada no token); a
+-- tela "Aparelhos conectados" mostra o id, o aparelho e o último uso, e encerra um por um. Sair da conta
+-- encerra a sessão deste aparelho: o cookie copiado por outra pessoa para de valer na hora.
+-- aparelho_id vem do cookie "aparelho" (aleatório, fica no navegador): login de um aparelho que a conta
+-- nunca usou gera o aviso "Novo acesso". Não guarda IP nem localização (LGPD).
+CREATE TABLE sessao (
+  id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  usuario_id     INT UNSIGNED  NOT NULL,
+  chave          CHAR(32)      NOT NULL,   -- vai dentro do token; nunca sai na API
+  aparelho_id    CHAR(32)      NULL,
+  aparelho       VARCHAR(60)   NOT NULL,   -- "Chrome no Windows"
+  criada_em      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ultimo_uso     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  confirmada_em  DATETIME      NULL,       -- último "confirme que é você" com o Google (o login conta)
+  expira_em      DATETIME      NOT NULL,
+  encerrada_em   DATETIME      NULL,
+  motivo_fim     VARCHAR(20)   NULL,       -- saiu, encerrada, outras, suspeita, bloqueio
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_sessao_chave (chave),
+  KEY ix_sessao_usuario (usuario_id, encerrada_em),
+  KEY ix_sessao_aparelho (usuario_id, aparelho_id),
+  CONSTRAINT fk_sessao_usuario FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Comportamento suspeito (hoje: texto ou foto recusados pela moderação). Muitas em pouco tempo bloqueiam a
+-- conta por um tempo (services/comportamentoSuspeito.js). Some sozinho com a conta.
+CREATE TABLE ocorrencia_suspeita (
+  id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  usuario_id INT UNSIGNED  NOT NULL,
+  tipo       VARCHAR(20)   NOT NULL,
+  criada_em  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY ix_ocorrencia_usuario (usuario_id, tipo, criada_em),
+  CONSTRAINT fk_ocorrencia_usuario FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Análise de risco do anúncio ao publicar (services/analiseDeRisco.js). Com sinal de risco (foto igual à de outro
+-- anúncio, preço muito abaixo dos parecidos), o anúncio fica 'verificacao', fora do ar, até quem anuncia mandar
+-- uma foto do produto ao lado de um papel com o código. A foto é a evidência: fica na pasta privada, só a equipe vê.
+CREATE TABLE analise_risco (
+  id           INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  anuncio_id   INT UNSIGNED  NOT NULL,
+  sinais       VARCHAR(200)  NOT NULL,   -- foto_repetida, preco_muito_baixo (separados por vírgula)
+  codigo       CHAR(7)       NOT NULL,   -- DU-4827: escrito no papel, ao lado do produto
+  criada_em    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expira_em    DATETIME      NOT NULL,
+  evidencia    VARCHAR(64)   NULL,       -- arquivo da foto de verificação (pasta privada)
+  evidencia_em DATETIME      NULL,
+  situacao     VARCHAR(12)   NOT NULL DEFAULT 'pendente',
+  PRIMARY KEY (id),
+  KEY ix_analise_risco_anuncio (anuncio_id, situacao),
+  CONSTRAINT fk_analise_risco_anuncio FOREIGN KEY (anuncio_id) REFERENCES anuncio (id) ON DELETE CASCADE,
+  CONSTRAINT ck_analise_risco_situacao CHECK (situacao IN ('pendente', 'enviada', 'aprovada', 'recusada')),
+  CONSTRAINT ck_analise_risco_evidencia CHECK (evidencia IS NULL OR evidencia REGEXP '^[A-Za-z0-9_-]+$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

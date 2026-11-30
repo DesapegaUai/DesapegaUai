@@ -37,7 +37,7 @@ test('imagem que não carrega vira a logo do app (nunca o "D" cinza) e a foto gr
 })
 
 test('mensagem de quem não tem foto: as iniciais, como no perfil', async ({ page }) => {
-  const { titulo, opcoes } = await montar(page, { titulo: 'Larissa Andrade', texto: 'Ainda está disponível?', icone: null, iniciais: 'LA', tag: 'conversa-1' })
+  const { titulo, opcoes } = await montar(page, { titulo: 'Larissa Andrade', texto: 'Mandou uma mensagem', icone: null, iniciais: 'LA', tag: 'conversa-1' })
   expect(titulo).toBe('Larissa Andrade')
   expect(opcoes.icon).toMatch(/^data:image\/png;base64,/)
   expect(opcoes.image).toBeUndefined()

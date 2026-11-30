@@ -123,13 +123,14 @@ const fotoPng = await sharp({ create: { width: 2000, height: 1000, channels: 3, 
 
 const CAMPOS_VALIDOS = {
   titulo: 'Cadeira de escritório',
-  descricao: 'Usada por 1 ano.',
+  descricao: 'Usada por 1 ano, sem marcas.',
   preco: '250.5',
   categoria_id: '1', // Casa
   subcategoria_id: '1', // Móveis
   bairro_id: '1', // Centro, Viçosa
   condicao: 'usado',
   forma_entrega: 'retirada',
+  declaracao_posse: 'true',
 }
 
 function formulario(campos, { fotos = 1, conteudo = fotoPng, tipo = 'image/png' } = {}) {
@@ -260,7 +261,7 @@ describe('M1. Publicar anúncio', () => {
         const evento = esperarEvento(socket, 'nova_notificacao')
         const resposta = await chamar('PATCH', `/anuncios/${rascunho.dados.id}/status`, {
           cookie: dono,
-          json: { status: 'ativo' },
+          json: { status: 'ativo', declaracao_posse: true },
         })
         assert.equal(resposta.status, 200, JSON.stringify(resposta.dados))
         const aviso = await evento
