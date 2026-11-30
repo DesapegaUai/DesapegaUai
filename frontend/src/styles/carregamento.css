@@ -48,6 +48,27 @@
   transform-origin: center;
 }
 
+/* o letreiro do DesapegaUai embaixo (30/11, opção A). No Android ele fica no lugar do nome em letra simples que
+   o próprio Android escreve embaixo da carinha na abertura dele (o mesmo tamanho das letras e quase a mesma
+   altura): quando a nossa tela entra, o nome simples vira o letreiro. Branco com o "Uai" verde da logo no grafite
+   do Android; escuro, como a carinha, no degradê verde do iPhone e do computador, onde ele aparece junto com a
+   carinha que se desenha (lá não existe o nome do sistema). */
+.cg-letreiro {
+  position: absolute;
+  left: 50%;
+  bottom: 9.5%;
+  width: min(46vw, 230px);
+  height: auto;
+  transform: translateX(-50%);
+  fill: #2E3335;
+  opacity: 0;
+  animation: cg-letreiro-entra 0.4s ease-out 1.5s forwards;
+}
+.carinha-pronta .cg-letreiro { opacity: 1; animation: none; }
+.carinha-pronta .cg-l-desapega { fill: #FFFFFF; }
+.carinha-pronta .cg-l-uai { fill: #82C03A; }
+@keyframes cg-letreiro-entra { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%); } }
+
 /* 1. desenha (os traços como caneta; o "a", o pingo e os brilhos aparecem) */
 .cg-u, .cg-haste, .cg-sorriso {
   stroke-dasharray: 1000;
@@ -98,5 +119,9 @@
     animation: none !important;
     opacity: 1 !important;
     stroke-dashoffset: 0 !important;
+  }
+  .cg-letreiro {
+    animation: none;
+    opacity: 1;
   }
 }
