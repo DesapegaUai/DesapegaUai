@@ -4,7 +4,7 @@ import Icone from './IconeMarketplace.jsx';
 import { CATEGORIAS, caminhoCategoria } from '../services/categorias.js';
 
 /**
- * Abas das 8 categorias e do Procura-se, em etiquetas (a aberta fica verde-limão; estilo em marketplace.css).
+ * Abas das 8 categorias e do Procura-se, em etiquetas (a aberta fica verde claro; estilo em marketplace.css).
  * No celular rolam na horizontal; a aba ativa entra na tela sozinha.
  */
 export default function AbasCategorias() {

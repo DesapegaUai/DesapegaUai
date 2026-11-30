@@ -67,7 +67,7 @@ export default function TodosAnuncios() {
   const total = dados?.total
 
   return (
-    <LayoutMarketplace>
+    <LayoutMarketplace classeConteudo="pag-listagem">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
       <nav aria-label="Você está em">
         <ol className="trilha">
@@ -80,9 +80,9 @@ export default function TodosAnuncios() {
       <div className="bus-cabeca">
         <div>
           <div className="titulo-pagina cracha">
-            <span className="cracha-ic" aria-hidden="true"><Icone nome="outros" tamanho={30} cor="currentColor" espessura={1.7} /></span>
             <h1 className="t-titulo-1">Todos os anúncios</h1>
-            {typeof total === 'number' && <span className="titulo-selo destaque">{total === 1 ? '1 anúncio' : `${total} anúncios`}</span>}
+            {/* sem a classe "destaque": ela é a do topo da página inicial e esticava o selo */}
+            {typeof total === 'number' && <span className="titulo-selo">{total === 1 ? '1 anúncio' : `${total} anúncios`}</span>}
           </div>
           <p className="todos-sub">Tudo o que foi publicado em Viçosa e região, sem limite de distância.</p>
         </div>

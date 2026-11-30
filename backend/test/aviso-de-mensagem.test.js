@@ -22,7 +22,7 @@ const servidor = await new Promise((ok) => { const s = app.listen(0, '127.0.0.1'
 iniciarSocket(servidor)
 const porta = servidor.address().port
 const base = `http://127.0.0.1:${porta}/api`
-const APARELHO_DO_DIEGO = 'https://push.exemplo.test/aparelho-do-diego'
+const APARELHO_DO_DIEGO = 'https://fcm.googleapis.com/fcm/send/aparelho-do-diego' // endereço no formato do Chrome
 let diego, larissa
 const sockets = []
 

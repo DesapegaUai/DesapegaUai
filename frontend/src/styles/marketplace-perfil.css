@@ -41,19 +41,19 @@
 .painel .ph { width: 42px; height: 42px; border-radius: 21px; background: var(--marca-suave); border: 1px solid var(--linha); display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 700; font-size: 14px; color: var(--marca); }
 .painel .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* O menu da conta (a foto no topo do computador), no visual novo escolhido na prévia de 29/11 (opção A), igual ao ☰ do
-   celular (marketplace-menu-desce.css): o crachá verde-limão com as ruas, a foto no balão e os brilhos do "Uai"; a
-   página aberta em verde-limão com o ícone no quadradinho escuro; passando o mouse, o quadradinho fica branco e
+   celular (marketplace-menu-desce.css): o crachá verde claro com as ruas, a foto no balão e os brilhos do "Uai"; a
+   página aberta em verde claro com o ícone no quadradinho escuro; passando o mouse, o quadradinho fica branco e
    aparece a setinha. As cores dos ícones vêm daqui (currentColor no LayoutPainel.jsx). */
 .painel .me-menu { position: absolute; top: calc(100% + 12px); right: 0; z-index: 20; display: flex; flex-direction: column; width: 320px; max-width: calc(100vw - 24px); padding: 12px; border: 0; border-radius: 24px; background: #fff; box-shadow: 0 18px 44px rgba(20, 51, 31, .18), 0 0 0 1px rgba(20, 51, 31, .05); animation: me-menu-abrir .18s ease; }
-.painel .me-menu-conta { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 20px; background: var(--cracha); box-shadow: 0 10px 24px rgba(120, 170, 10, .25); color: #16281C; }
+.painel .me-menu-conta { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 20px; background: var(--cracha); box-shadow: 0 10px 24px rgba(93, 142, 38, .25); color: #16281C; }
 .painel .me-menu-brilho { position: absolute; top: 9px; right: 16px; width: 13px; height: 17px; color: #16281C; opacity: .45; }
-.painel .me-menu-avatar { position: relative; flex: none; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid #fff; border-radius: 18px 18px 18px 6px; background: #F4FBE6; box-shadow: 0 6px 14px rgba(46, 106, 25, .22); color: #16281C; font-size: 15px; font-weight: 800; }
+.painel .me-menu-avatar { position: relative; flex: none; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid #fff; border-radius: 18px 18px 18px 6px; background: #F1F7EA; box-shadow: 0 6px 14px rgba(46, 106, 25, .22); color: #16281C; font-size: 15px; font-weight: 800; }
 .painel .me-menu-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .painel .me-menu-identidade { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .painel .me-menu-identidade strong { overflow: hidden; color: #16281C; font-size: 16px; font-weight: 800; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .painel .me-menu-identidade > span { overflow: hidden; color: #4E6A22; font-size: 12.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .painel .me-menu-titulo { display: flex; align-items: center; gap: 8px; margin: 14px 4px 8px; padding: 0; color: #6E7B66; font-size: 11px; font-weight: 800; letter-spacing: .09em; line-height: 1.2; text-transform: uppercase; }
-.painel .me-menu-titulo::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: #C6FE32; }
+.painel .me-menu-titulo::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: #B0DE7C; }
 .painel .me-menu-links { display: flex; flex-direction: column; gap: 4px; }
 .painel .me-menu-item, .painel .me-menu-sair { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 56px; padding: 7px 10px 7px 7px; border: 0; border-radius: 16px; background: transparent; color: #16281C; font: inherit; text-align: left; text-decoration: none; transition: background-color .15s ease; }
 .painel .me-menu-item > span:nth-child(2), .painel .me-menu-sair > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -64,9 +64,9 @@
 .painel .me-menu-item:hover { background: #F4F6F1; color: #16281C; }
 .painel .me-menu-item:hover .me-menu-item-icone { background: #fff; box-shadow: 0 2px 8px rgba(20, 51, 31, .08); }
 .painel .me-menu-item:hover .me-menu-seta, .painel .me-menu-item:focus-visible .me-menu-seta { opacity: 1; transform: none; }
-/* a página aberta: verde-limão, com o ícone verde-limão no quadradinho escuro (como no ☰ do celular) */
-.painel .me-menu-item[aria-current="page"], .painel .me-menu-item[aria-current="page"]:hover { background: #C6FE32; color: #16281C; }
-.painel .me-menu-item[aria-current="page"] .me-menu-item-icone { background: #16281C; color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+/* a página aberta: verde claro, com o ícone verde claro no quadradinho escuro (como no ☰ do celular) */
+.painel .me-menu-item[aria-current="page"], .painel .me-menu-item[aria-current="page"]:hover { background: #B0DE7C; color: #16281C; }
+.painel .me-menu-item[aria-current="page"] .me-menu-item-icone { background: #16281C; color: #B0DE7C; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
 .painel .me-menu-item[aria-current="page"] small { color: #3F5A16; }
 .painel .me-menu-item[aria-current="page"] .me-menu-seta { opacity: 1; transform: none; color: #16281C; }
 .painel .me-menu-item:focus-visible, .painel .me-menu-sair:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
@@ -104,7 +104,7 @@
 .caixa-janela.foto-acoes { width: min(380px, 100%); }
 .caixa-fundo.foto-acoes-fundo { z-index: 120; }
 .foto-acoes-cab { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.foto-acoes-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; overflow: hidden; border: 3px solid #fff; border-radius: 18px 18px 18px 6px; background: #F4FBE6; color: #2F6B19; font-weight: 800; font-size: 17px; box-shadow: 0 4px 12px rgba(20, 51, 31, .12); }
+.foto-acoes-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; overflow: hidden; border: 3px solid #fff; border-radius: 18px 18px 18px 6px; background: #F1F7EA; color: #2F6B19; font-weight: 800; font-size: 17px; box-shadow: 0 4px 12px rgba(20, 51, 31, .12); }
 .foto-acoes-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .foto-acoes-lista { display: grid; gap: 4px; padding-top: 12px; }
 @keyframes foto-acoes-entrar { from { opacity: 0; transform: translateY(5px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -316,20 +316,20 @@
 }
 
 /* =========================================================
-   Meu perfil: "Crachá do vizinho" (escolhido na prévia de 28/11). O crachá verde-limão com ruas bem suaves,
+   Meu perfil: "Crachá do vizinho" (escolhido na prévia de 28/11). O crachá verde claro com ruas bem suaves,
    a foto num balão de conversa e os selos; o anel "Perfil completo" com a carinha viva; os números em
    cartões; a conta com o estado de cada item. Só nesta página (.painel-main.meu-perfil).
    ========================================================= */
-.painel-main.meu-perfil { --limao: #C6FE32; --sombra-cartao: 0 1px 2px rgba(20, 51, 31, .05), 0 8px 22px rgba(20, 51, 31, .06); }
+.painel-main.meu-perfil { --limao: #B0DE7C; --sombra-cartao: 0 1px 2px rgba(20, 51, 31, .05), 0 8px 22px rgba(20, 51, 31, .06); }
 .meu-perfil .bloco { border: 0; border-radius: 22px; box-shadow: var(--sombra-cartao); }
 .meu-perfil a, .meu-perfil button { -webkit-tap-highlight-color: transparent; }
 .meu-perfil .kpi, .meu-perfil .lk, .meu-perfil .edit, .meu-perfil .ver-perfil, .meu-perfil .passos > *, .meu-perfil .sair-conta, .meu-perfil .hbio-vazia { transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease; }
 .meu-perfil .kpi:active, .meu-perfil .lk:active, .meu-perfil .edit:active, .meu-perfil .ver-perfil:active, .meu-perfil .passos > :active, .meu-perfil .sair-conta:active { transform: scale(.97); }
 
 /* o crachá */
-.meu-perfil .hero.cracha { display: block; padding: 24px; border-radius: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 50%, #C6FE32 100%); box-shadow: 0 10px 26px rgba(120, 170, 10, .25); }
+.meu-perfil .hero.cracha { display: block; padding: 24px; border-radius: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 50%, #B0DE7C 100%); box-shadow: 0 10px 26px rgba(93, 142, 38, .25); }
 .meu-perfil .cracha-l1 { display: flex; align-items: center; gap: 22px; }
-.meu-perfil .av { width: 132px; height: 132px; border-radius: 44px 44px 44px 14px; border: 5px solid #fff; background: #F4FBE6; box-shadow: 0 10px 22px rgba(46, 106, 25, .25); font-size: 42px; }
+.meu-perfil .av { width: 132px; height: 132px; border-radius: 44px 44px 44px 14px; border: 5px solid #fff; background: #F1F7EA; box-shadow: 0 10px 22px rgba(46, 106, 25, .25); font-size: 42px; }
 .meu-perfil .av img { border-radius: 39px 39px 39px 9px; }
 .meu-perfil .avbtn { right: -8px; bottom: -8px; width: 40px; height: 40px; border: 3px solid #fff; background: var(--tinta); color: var(--limao); box-shadow: 0 4px 12px rgba(22, 40, 28, .3); }
 .meu-perfil .hname { font-size: 34px; line-height: 1.1; }
@@ -359,7 +359,7 @@
 .meu-perfil .anel > svg { width: 88px; height: 88px; transform: rotate(-90deg); }
 .meu-perfil .anel circle { fill: none; stroke-width: 10; }
 .meu-perfil .anel-trilho { stroke: #EEF3E7; }
-.meu-perfil .anel-cheio { stroke: var(--limao); stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: calc(327 - 327 * var(--pct) / 100); transition: stroke-dashoffset .6s ease; animation: perfil-encher 1.4s ease-out both; filter: drop-shadow(0 0 3px rgba(150, 200, 20, .5)); }
+.meu-perfil .anel-cheio { stroke: var(--limao); stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: calc(327 - 327 * var(--pct) / 100); transition: stroke-dashoffset .6s ease; animation: perfil-encher 1.4s ease-out both; filter: drop-shadow(0 0 3px rgba(114, 174, 46, .5)); }
 @keyframes perfil-encher { from { stroke-dashoffset: 327; } }
 .meu-perfil .anel-carinha { position: absolute; inset: 17px; display: flex; align-items: center; justify-content: center; color: #2E3335; }
 .meu-perfil .anel-carinha .carinha-uai { width: 54px; height: 54px; }
@@ -384,7 +384,7 @@
 .meu-perfil .links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 8px; }
 .meu-perfil .lk { padding: 12px; border: 0 !important; border-radius: 16px; }
 .meu-perfil .lk:hover { background: #F4F8EF; }
-.meu-perfil .ib { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, #F1FADF, #E1F3C8); }
+.meu-perfil .ib { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, #EDF5E4, #E1F3C8); }
 .meu-perfil .lk .tx b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meu-perfil .estado { flex: none; padding: 5px 10px; border-radius: var(--r-pill); font-weight: 800; font-size: 11.5px; white-space: nowrap; }
 .meu-perfil .estado.verde { background: #E6F4DD; color: #2E6A19; }
@@ -443,17 +443,17 @@ html.sem-animacao .meu-perfil .anel-cheio { animation: none; transition: none; }
 /* =========================================================
    Meu perfil, coluna da direita (prévia de 29/11, opção A "Quadrinhos com o valor embaixo + segurança no
    escuro"). Só CSS, sobre o mesmo JSX: o Resumo da conta vira quadrinhos com o ícone no quadradinho branco e
-   o valor embaixo do nome (o selo vira a etiqueta verde-limão com furinho, como no crachá; o último dado ocupa
-   a linha toda); o "Negocie com segurança" fica no grafite, com os ícones e o "Saiba mais" verde-limão e os
+   o valor embaixo do nome (o selo vira a etiqueta verde claro com furinho, como no crachá; o último dado ocupa
+   a linha toda); o "Negocie com segurança" fica no grafite, com os ícones e o "Saiba mais" verde claro e os
    brilhos do "Uai" no canto. No celular a coluna continua escondida (.painel .colR no ≤600); para mostrar,
    basta trocar aquele display: none por display: flex: estas regras já valem em qualquer largura.
    ========================================================= */
 .meu-perfil .colR .sec { padding: 18px; }
-/* o título com o quadradinho verde-limão (o ícone "grade", desenhado aqui para não mexer no JSX) */
+/* o título com o quadradinho verde claro (o ícone "grade", desenhado aqui para não mexer no JSX) */
 .meu-perfil .colR .sech h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
 .meu-perfil .colR .sech h2::before {
   content: ""; flex: none; width: 38px; height: 38px; border-radius: 12px;
-  background: #C6FE32 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316281C' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 4.6h5.2v5.2H4.6zM14.2 4.6h5.2v5.2h-5.2zM4.6 14.2h5.2v5.2H4.6zM14.2 14.2h5.2v5.2h-5.2z'/%3E%3C/svg%3E") center / 20px no-repeat;
+  background: #B0DE7C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316281C' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 4.6h5.2v5.2H4.6zM14.2 4.6h5.2v5.2h-5.2zM4.6 14.2h5.2v5.2H4.6zM14.2 14.2h5.2v5.2h-5.2z'/%3E%3C/svg%3E") center / 20px no-repeat;
 }
 /* os quadrinhos (o !important vence o marginTop: 8 escrito no próprio JSX) */
 .meu-perfil .colR .sech + div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px !important; }
@@ -466,29 +466,29 @@ html.sem-animacao .meu-perfil .anel-cheio { animation: none; transition: none; }
 .meu-perfil .colR .rrow:last-child .l { display: contents; }
 .meu-perfil .colR .rrow:last-child .l svg { grid-row: 1 / span 2; }
 .meu-perfil .colR .rrow:last-child .v { grid-column: 2; }
-/* o selo (Reputação e "Verificado") na etiqueta verde-limão com furinho, igual à do crachá */
-.meu-perfil .colR .selo-rep { position: relative; min-height: 24px; margin-top: 2px; padding: 0 10px 0 17px; border-radius: 0; background: #C6FE32; color: var(--tinta); font-weight: 800; font-size: 12.5px; white-space: nowrap; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); filter: drop-shadow(0 2px 4px rgba(46, 106, 25, .18)); }
+/* o selo (Reputação e "Verificado") na etiqueta verde claro com furinho, igual à do crachá */
+.meu-perfil .colR .selo-rep { position: relative; min-height: 24px; margin-top: 2px; padding: 0 10px 0 17px; border-radius: 0; background: #B0DE7C; color: var(--tinta); font-weight: 800; font-size: 12.5px; white-space: nowrap; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); filter: drop-shadow(0 2px 4px rgba(46, 106, 25, .18)); }
 .meu-perfil .colR .selo-rep::before { content: ""; position: absolute; left: 8px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #fff; }
 
-/* Negocie com segurança: no grafite, com os brilhos verde-limão no canto */
+/* Negocie com segurança: no grafite, com os brilhos verde claro no canto */
 .meu-perfil .colR .safe { position: relative; overflow: hidden; padding: 20px; background: #16281C; color: #fff; box-shadow: 0 12px 28px rgba(22, 40, 28, .22); }
 .meu-perfil .colR .safe::after {
   content: ""; position: absolute; top: 14px; right: 18px; width: 14px; height: 18px; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='790 250 170 220' fill='%23C6FE32'%3E%3Cellipse cx='857.7' cy='312.25' rx='41.9' ry='16.3' transform='rotate(120.8 857.7 312.25)'/%3E%3Cellipse cx='903.6' cy='365.2' rx='43.9' ry='17.1' transform='rotate(151.7 903.6 365.2)'/%3E%3Cellipse cx='897' cy='433.35' rx='34.9' ry='14.9' transform='rotate(3.5 897 433.35)'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='790 250 170 220' fill='%23B0DE7C'%3E%3Cellipse cx='857.7' cy='312.25' rx='41.9' ry='16.3' transform='rotate(120.8 857.7 312.25)'/%3E%3Cellipse cx='903.6' cy='365.2' rx='43.9' ry='17.1' transform='rotate(151.7 903.6 365.2)'/%3E%3Cellipse cx='897' cy='433.35' rx='34.9' ry='14.9' transform='rotate(3.5 897 433.35)'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .meu-perfil .colR .safe .hd { gap: 10px; }
-.meu-perfil .colR .safe .hd svg { box-sizing: border-box; width: 38px; height: 38px; padding: 9px; border-radius: 12px; background: #C6FE32; stroke: #16281C; stroke-width: 1.9; }
+.meu-perfil .colR .safe .hd svg { box-sizing: border-box; width: 38px; height: 38px; padding: 9px; border-radius: 12px; background: #B0DE7C; stroke: #16281C; stroke-width: 1.9; }
 .meu-perfil .colR .safe .hd h2 { font-size: 18px; font-weight: 800; color: #fff; }
 .meu-perfil .colR .sf { align-items: center; gap: 11px; margin-top: 12px; }
-.meu-perfil .colR .sf svg { box-sizing: border-box; flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 11px; background: rgba(198, 254, 50, .12); stroke: #C6FE32; stroke-width: 1.9; }
+.meu-perfil .colR .sf svg { box-sizing: border-box; flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 11px; background: rgba(176, 222, 124, .12); stroke: #B0DE7C; stroke-width: 1.9; }
 .meu-perfil .colR .sf p { margin: 0; font-size: 14.5px; line-height: 1.45; color: #D9E6D1; }
-/* o "Saiba mais": verde-limão, com a seta na bolinha escura */
-.meu-perfil .colR .saiba { gap: 10px; min-height: 44px; margin-top: 16px; padding: 0 6px 0 16px; border-radius: 999px; background: #C6FE32; color: var(--tinta); font-weight: 800; font-size: 14.5px; text-decoration: none; transition: box-shadow .2s ease, transform .12s ease; }
-.meu-perfil .colR .saiba svg { box-sizing: border-box; width: 32px; height: 32px; padding: 7.5px; border-radius: 50%; background: var(--tinta); stroke: #C6FE32; stroke-width: 2.2; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
-.meu-perfil .colR .saiba:hover, .meu-perfil .colR .saiba:focus-visible { color: var(--tinta); box-shadow: 0 0 0 4px rgba(198, 254, 50, .22); }
+/* o "Saiba mais": verde claro, com a seta na bolinha escura */
+.meu-perfil .colR .saiba { gap: 10px; min-height: 44px; margin-top: 16px; padding: 0 6px 0 16px; border-radius: 999px; background: #B0DE7C; color: var(--tinta); font-weight: 800; font-size: 14.5px; text-decoration: none; transition: box-shadow .2s ease, transform .12s ease; }
+.meu-perfil .colR .saiba svg { box-sizing: border-box; width: 32px; height: 32px; padding: 7.5px; border-radius: 50%; background: var(--tinta); stroke: #B0DE7C; stroke-width: 2.2; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.meu-perfil .colR .saiba:hover, .meu-perfil .colR .saiba:focus-visible { color: var(--tinta); box-shadow: 0 0 0 4px rgba(176, 222, 124, .22); }
 .meu-perfil .colR .saiba:hover svg { transform: translateX(2px); }
 .meu-perfil .colR .saiba:active { transform: scale(.97); }
-.meu-perfil .colR .saiba:focus-visible { outline: 2px solid #C6FE32; outline-offset: 3px; }
+.meu-perfil .colR .saiba:focus-visible { outline: 2px solid #B0DE7C; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .meu-perfil .colR .saiba, .meu-perfil .colR .saiba svg { transition: none; }
 }

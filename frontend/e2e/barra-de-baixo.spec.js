@@ -1,4 +1,4 @@
-// A barra de baixo do celular (a barra branca encaixada embaixo, com a bolha verde-limão), só no app instalado:
+// A barra de baixo do celular (a barra branca encaixada embaixo, com a bolha verde claro), só no app instalado:
 // a ordem Início, Categorias, Anunciar, Mensagens e Perfil; a bolha no botão da página, deslizando quando a página
 // muda; some na conversa aberta e enquanto a pessoa digita; nada fica atrás dela. No navegador do celular e no
 // computador ela não aparece.

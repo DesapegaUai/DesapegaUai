@@ -2,13 +2,13 @@
 .pub { display: grid; gap: 28px; padding: 28px 0 56px; }
 .pub h2 { margin: 0 0 16px; font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--tinta); }
 
-/* a própria pessoa vendo o perfil como visitante: o aviso verde-limão no alto, com o caminho de volta */
-.pub-visitante { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #EFFDC4; box-shadow: inset 0 0 0 1px rgba(46, 106, 25, .14); }
-.pub-visitante-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; }
+/* a própria pessoa vendo o perfil como visitante: o aviso verde claro no alto, com o caminho de volta */
+.pub-visitante { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #E1EFD2; box-shadow: inset 0 0 0 1px rgba(46, 106, 25, .14); }
+.pub-visitante-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #B0DE7C; color: #16281C; }
 .pub-visitante p { flex: 1; min-width: 0; margin: 0; font-size: 14.5px; line-height: 1.4; color: #34452A; }
 .pub-visitante b { color: #16281C; }
-.pub-visitante-voltar { flex: none; display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; background: #16281C; color: #C6FE32; font-weight: 800; font-size: 14px; text-decoration: none; white-space: nowrap; }
-.pub-visitante-voltar:hover, .pub-visitante-voltar:focus-visible { color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+.pub-visitante-voltar { flex: none; display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; background: #16281C; color: #B0DE7C; font-weight: 800; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.pub-visitante-voltar:hover, .pub-visitante-voltar:focus-visible { color: #B0DE7C; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
 @media (max-width: 600px) {
   .pub-visitante { flex-wrap: wrap; }
   .pub-visitante p { flex-basis: calc(100% - 50px); }
@@ -35,17 +35,17 @@
 .pub-nada { margin: 0; padding: 22px; border: 1px dashed var(--linha); border-radius: 16px; font-size: 15px; color: var(--texto-2); text-align: center; }
 
 /* =========================================================
-   Visual novo (prévia de 28/11, opção A): o mesmo crachá verde-limão do Perfil, com as ruas ao fundo, a foto no
-   balão, a reputação no selo escuro e os números com o ícone no quadradinho verde-limão.
+   Visual novo (prévia de 28/11, opção A): o mesmo crachá verde claro do Perfil, com as ruas ao fundo, a foto no
+   balão, a reputação no selo escuro e os números com o ícone no quadradinho verde claro.
    ========================================================= */
-.pub-topo { border: 0; border-radius: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 50%, #C6FE32 100%); box-shadow: 0 10px 26px rgba(120, 170, 10, .25); }
-.pub-avatar { border-radius: 40px 40px 40px 14px; border: 5px solid #fff; background: #F4FBE6; color: #16281C; box-shadow: 0 10px 22px rgba(46, 106, 25, .22); }
+.pub-topo { border: 0; border-radius: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 50%, #B0DE7C 100%); box-shadow: 0 10px 26px rgba(93, 142, 38, .25); }
+.pub-avatar { border-radius: 40px 40px 40px 14px; border: 5px solid #fff; background: #F1F7EA; color: #16281C; box-shadow: 0 10px 22px rgba(46, 106, 25, .22); }
 .pub-status { color: #34452A; }
-.pub-selo { background: #16281C; color: #C6FE32; }
+.pub-selo { background: #16281C; color: #B0DE7C; }
 .pub-numeros div { border: 0; background: rgba(255, 255, 255, .78); box-shadow: none; }
-.pub-num-ic { border-radius: 12px; background: #C6FE32; }
+.pub-num-ic { border-radius: 12px; background: #B0DE7C; }
 .pub-privado { align-items: center; border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(20, 51, 31, .07), 0 0 0 1px rgba(20, 51, 31, .05); }
-.pub-privado > svg { box-sizing: content-box; margin-top: 0; padding: 7px; border-radius: 50%; background: #C6FE32; }
+.pub-privado > svg { box-sizing: content-box; margin-top: 0; padding: 7px; border-radius: 50%; background: #B0DE7C; }
 .pub-nada { border: 0; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(20, 51, 31, .07), 0 0 0 1px rgba(20, 51, 31, .05); }
 
 .pub-avals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
@@ -90,7 +90,7 @@
 .conv-nome .link-perfil:hover { text-decoration: underline; }
 
 .pub-selo { padding: 4px 12px; border-radius: 999px; background: var(--marca-suave, #EFF6EB); color: var(--marca, #3E8B22); font-weight: 700; font-size: 13.5px; }
-.pub-mais { display: block; margin: 20px auto 0; min-height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: #16281C; font: inherit; font-weight: 800; font-size: 15px; color: #C6FE32; cursor: pointer; box-shadow: 0 8px 18px rgba(22, 40, 28, .22); }
+.pub-mais { display: block; margin: 20px auto 0; min-height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: #16281C; font: inherit; font-weight: 800; font-size: 15px; color: #B0DE7C; cursor: pointer; box-shadow: 0 8px 18px rgba(22, 40, 28, .22); }
 .pub-mais:hover { background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .3); }
 
 /* foto de quem avaliou (sem foto, as iniciais) */

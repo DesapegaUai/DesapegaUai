@@ -45,7 +45,7 @@
 /* ---------------------------------------------------------------- comparação inteligente no topo da busca */
 .cmp-painel { margin-top: 26px; border-radius: 22px; background: var(--sup); box-shadow: 0 0 0 1px rgba(62, 139, 34, .12), 0 14px 34px rgba(20, 51, 31, .08); overflow: hidden; animation: cmp-chegar .45s ease-out both; }
 @keyframes cmp-chegar { from { opacity: 0; transform: translateY(8px); } }
-.cmp-cab { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: 22px 24px; background: radial-gradient(120% 140% at 0% 0%, rgba(196, 246, 60, .22) 0%, rgba(196, 246, 60, 0) 55%), linear-gradient(120deg, #EEF8E8 0%, #E1F1D3 100%); }
+.cmp-cab { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: 22px 24px; background: radial-gradient(120% 140% at 0% 0%, rgba(177, 222, 125, .22) 0%, rgba(177, 222, 125, 0) 55%), linear-gradient(120deg, #EEF8E8 0%, #E1F1D3 100%); }
 .cmp-cab-titulo { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .cmp-cab h2 { margin: 0; font-weight: 800; font-size: 20px; line-height: 1.2; color: var(--tinta); }
 .cmp-cab p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; font-size: 14.5px; color: var(--texto-2); }
@@ -116,7 +116,7 @@
 /* ---------------------------------------------------------------- lista de compras */
 .lc-contagem { display: inline-grid; place-items: center; min-width: 26px; height: 24px; margin-left: 8px; padding: 0 7px; border-radius: 99px; background: var(--sup-3); font-weight: 700; font-size: 13px; color: var(--texto-2); }
 .chip.on .lc-contagem { background: #fff; color: var(--marca); }
-.lc-hero { position: relative; overflow: hidden; margin-top: 28px; padding: 24px; border-radius: 22px; background: radial-gradient(90% 120% at 100% 0%, rgba(196, 246, 60, .2) 0%, rgba(196, 246, 60, 0) 60%), linear-gradient(135deg, #EEF8E8 0%, #F8FCF5 55%, #FFFFFF 100%); box-shadow: inset 0 0 0 1px rgba(62, 139, 34, .12); }
+.lc-hero { position: relative; overflow: hidden; margin-top: 28px; padding: 24px; border-radius: 22px; background: radial-gradient(90% 120% at 100% 0%, rgba(177, 222, 125, .2) 0%, rgba(177, 222, 125, 0) 60%), linear-gradient(135deg, #EEF8E8 0%, #F8FCF5 55%, #FFFFFF 100%); box-shadow: inset 0 0 0 1px rgba(62, 139, 34, .12); }
 .lc-hero-topo { display: flex; align-items: center; gap: 14px; }
 .lc-hero h2 { margin: 0; font-weight: 800; font-size: 20px; color: var(--tinta); }
 .lc-hero-topo p { margin-top: 3px; font-size: 14.5px; color: var(--texto-2); }
@@ -226,13 +226,14 @@
 .fav-abas .chip.on { background: #16281C; color: #fff; box-shadow: 0 4px 10px rgba(22, 40, 28, .22); }
 .fav-abas .chip.on span { color: #fff; }
 .fav-abas .chip .lc-contagem { margin-left: 2px; background: #fff; color: var(--tinta); }
-.fav-abas .chip.on .lc-contagem { background: #C6FE32; color: #16281C; }
+.fav-abas .chip.on .lc-contagem { background: #B0DE7C; color: #16281C; }
 @media (hover: hover) { .fav-abas .chip:not(.on):hover { background: rgba(255, 255, 255, .6); } }
 
-/* Lista de compras no visual novo (prévia de 28/11, opção A "Crachá verde-limão"): o quadro de cima no verde-limão
+/* Lista de compras no visual novo (prévia de 28/11, opção A "Crachá verde-limão"): o quadro de cima no verde claro
    com as ruazinhas (como o crachá do perfil), a sacola no quadradinho escuro, o Adicionar escuro com o "+" na bolinha
-   verde-limão, o total escuro com o valor verde-limão e o preço dos anúncios na etiqueta com o furinho. */
-.lc-hero { padding: 26px; border-radius: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 50%, #C6FE32 100%); box-shadow: 0 10px 26px rgba(120, 170, 10, .25); }
+   verde claro, o total escuro com o valor verde claro e o preço dos anúncios em texto forte, sem a etiqueta
+   (proposta de 30/11). */
+.lc-hero { padding: 26px; border-radius: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 50%, #B0DE7C 100%); box-shadow: 0 10px 26px rgba(93, 142, 38, .25); }
 .lc-hero .ia-bloco { border-radius: 16px; background: #16281C; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
 .lc-hero-topo p, .lc-hero .lc-sugestoes, .lc-hero .lc-ajuda { color: #2D4A22; }
 .lc-campo { box-shadow: 0 8px 18px rgba(60, 100, 0, .14); }
@@ -243,79 +244,77 @@
 .lc-adicionar::after { display: none; }
 .lc-adicionar:hover { box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }
 .lc-form .lc-adicionar { padding: 0 24px 0 9px; }
-.lc-adicionar-mais { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; }
+.lc-adicionar-mais { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #B0DE7C; }
 .lc-hero .lc-erro { color: #9B1C1C; }
 /* os números: o ícone no quadradinho claro e o total escuro */
 .lc-numero { padding: 16px 18px; border-radius: 22px; box-shadow: 0 0 0 1px #E4EADF; }
 .lc-numero > span > svg { box-sizing: content-box; padding: 5px; border-radius: 9px; background: #F2F5EE; }
 .lc-numero.lc-melhores { background: #16281C; box-shadow: 0 10px 24px rgba(22, 40, 28, .25); }
-.lc-numero.lc-melhores b { color: #C6FE32; }
+.lc-numero.lc-melhores b { color: #B0DE7C; }
 .lc-numero.lc-melhores small { color: rgba(255, 255, 255, .7); }
 .lc-numero.lc-melhores span.brilho-ia { color: #16281C; }
 /* os itens */
 .lc-item { border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
 .lc-item .ia-bloco.claro { border-radius: 14px; background: #F2F5EE; box-shadow: none; }
 .lc-entendi .cmp-chip { background: #F1F4EC; color: #16281C; font-weight: 700; }
-.lc-status.achou { background: #C6FE32; color: #16281C; font-weight: 800; }
+.lc-status.achou { background: #B0DE7C; color: #16281C; font-weight: 800; }
 .lc-status.achou i { background: #16281C; box-shadow: 0 0 0 3px rgba(22, 40, 28, .14); }
 .lc-status.aguardando { background: #F1F4EC; color: #16281C; }
 .lc-acao { background: #fff; box-shadow: inset 0 0 0 1.5px #DCE8D2; }
 .lc-acao:hover { background: #F4F8EF; box-shadow: inset 0 0 0 1.5px #A8D86A; }
-.lc-acao[aria-pressed='true'] { background: #16281C; color: #C6FE32; }
+.lc-acao[aria-pressed='true'] { background: #16281C; color: #B0DE7C; }
 .lc-esperando { background: #F6F8F3; color: #16281C; }
 .lc-mini { padding: 8px 12px 8px 8px; border-radius: 20px; box-shadow: inset 0 0 0 1px #E4EADF; }
-.lc-mini.melhor { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #C6FE32, 0 8px 20px rgba(150, 200, 20, .22); }
-.lc-mini .lc-mini-preco.preco-tag { justify-self: start; height: 26px; margin-top: 2px; padding: 0 10px 0 17px; font-size: 14.5px; clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%); }
-.lc-mini .lc-mini-preco.preco-tag::before { left: 7px; width: 5px; height: 5px; margin-top: -2.5px; }
-.lc-mini .cmp-fita { background: #16281C; color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+.lc-mini.melhor { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #B0DE7C, 0 8px 20px rgba(114, 174, 46, .22); }
+/* o preço do achado em texto forte, sem a etiqueta (proposta de 30/11), no tamanho que ele tinha antes dela */
+.lc-mini .lc-mini-preco.preco-tag { justify-self: start; color: #16281C; font-size: 17px; }
+.lc-mini .cmp-fita { background: #16281C; color: #B0DE7C; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
 .lc-ver { min-height: 38px; gap: 8px; padding: 0 5px 0 15px; border-radius: 999px; background: #16281C; color: #fff; font-weight: 800; }
 .lc-ver:hover, .lc-ver:focus-visible { color: #fff; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
 .lc-hero ~ .vazio { margin-top: 18px; }
-.lc-ver-seta { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; }
+.lc-ver-seta { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #B0DE7C; }
 @media (max-width: 760px) {
   .lc-hero { padding: 20px 16px; }
 }
 
 /* ---------------------------------------------------------------- a comparação da IA no visual novo
    (prévia de 28/11, opção A "Crachá verde-limão"): a faixa de cima em crachá com a carinha no quadradinho
-   escuro, o menor preço em destaque escuro, o preço na etiqueta, a fita escura e os botões escuros com a
-   bolinha verde-limão. Vale para o quadro no topo da busca e para a página Comparar. */
+   escuro, o menor preço em destaque escuro, a fita escura e os botões escuros com a bolinha verde claro.
+   Vale para o quadro no topo da busca e para a página Comparar. O preço de cada anúncio saiu da etiqueta e
+   virou texto forte (proposta de 30/11), no tamanho que tinha antes dela. */
 .cmp-btn { background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); font-weight: 800; }
 .cmp-btn::after { display: none; }
 .cmp-btn:hover { box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }
-.cmp-btn-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #C6FE32; }
+.cmp-btn-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #B0DE7C; }
 .cmp-pe .cmp-btn { gap: 10px; padding: 0 8px 0 20px; }
 .cmp-acoes .cmp-btn { gap: 10px; padding: 0 20px 0 8px; }
 .cmp-btn-contorno { border-color: #DCE8D2; }
 .cmp-btn-contorno:hover { border-color: #A8D86A; background: #F4F8EF; color: #16281C; }
-.cmp-fita { background: #16281C; color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
-.cmp-faixa-mini.abaixo, .card-faixa.abaixo { background: #EAFBB9; color: #16281C; }
+.cmp-fita { background: #16281C; color: #B0DE7C; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+.cmp-faixa-mini.abaixo, .card-faixa.abaixo { background: #DBEDC7; color: #16281C; }
 
 .cmp-painel { border-radius: 28px; box-shadow: 0 0 0 1px #E4EADF, 0 14px 34px rgba(20, 51, 31, .08); }
 .cmp-cab { background: var(--cracha); }
-.cmp-cab .ia-bloco.ia-uai { background: #16281C; color: #C6FE32; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
+.cmp-cab .ia-bloco.ia-uai { background: #16281C; color: #B0DE7C; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
 .cmp-cab p { color: #2D4A22; }
 .cmp-stat { background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .cmp-stat.menor { background: #16281C; }
 .cmp-stat.menor dt { color: #fff; }
-.cmp-stat.menor dd { color: #C6FE32; }
+.cmp-stat.menor dd { color: #B0DE7C; }
 .cmp-linha { border-radius: 20px; box-shadow: inset 0 0 0 1px #E4EADF; }
-.cmp-linha.melhor { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #C6FE32, 0 8px 20px rgba(150, 200, 20, .22); }
-.cmp-linha.melhor .cmp-posicao { background: #16281C; color: #C6FE32; }
-.cmp-linha-preco b.preco-tag { height: 28px; padding: 0 11px 0 18px; font-size: 15.5px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
-.cmp-linha-preco b.preco-tag::before { left: 8px; width: 5px; height: 5px; margin-top: -2.5px; }
+.cmp-linha.melhor { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #B0DE7C, 0 8px 20px rgba(114, 174, 46, .22); }
+.cmp-linha.melhor .cmp-posicao { background: #16281C; color: #B0DE7C; }
 
-/* a página Comparar: a coluna do melhor em verde-limão */
-.titulo-pagina:has(+ .cmp-sub) .titulo-selo { background: #16281C; color: #C6FE32; }
+/* a página Comparar: a coluna do melhor em verde claro */
+.titulo-pagina:has(+ .cmp-sub) .titulo-selo { background: #16281C; color: #B0DE7C; }
 .cmp-celula.cmp-topo { border-radius: 26px 26px 0 0; }
 .cmp-celula.cmp-fim { border-radius: 0 0 26px 26px; }
-.cmp-celula.cmp-vence { background: #FBFEF2; box-shadow: inset 2px 0 0 #C6FE32, inset -2px 0 0 #C6FE32, inset 0 -1px 0 #EAF5CC; }
-.cmp-celula.cmp-topo.cmp-vence { box-shadow: inset 2px 0 0 #C6FE32, inset -2px 0 0 #C6FE32, inset 0 2px 0 #C6FE32; }
-.cmp-celula.cmp-fim.cmp-vence { box-shadow: inset 2px 0 0 #C6FE32, inset -2px 0 0 #C6FE32, inset 0 -2px 0 #C6FE32, 0 18px 30px rgba(150, 200, 20, .2); }
+.cmp-celula.cmp-vence { background: #F8FBF5; box-shadow: inset 2px 0 0 #B0DE7C, inset -2px 0 0 #B0DE7C, inset 0 -1px 0 #E1EFD2; }
+.cmp-celula.cmp-topo.cmp-vence { box-shadow: inset 2px 0 0 #B0DE7C, inset -2px 0 0 #B0DE7C, inset 0 2px 0 #B0DE7C; }
+.cmp-celula.cmp-fim.cmp-vence { box-shadow: inset 2px 0 0 #B0DE7C, inset -2px 0 0 #B0DE7C, inset 0 -2px 0 #B0DE7C, 0 18px 30px rgba(114, 174, 46, .2); }
 .cmp-foto { border-radius: 18px; }
-.cmp-preco .preco-tag { height: 36px; padding: 0 14px 0 24px; font-size: 20px; clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 50%); }
-.cmp-preco .preco-tag::before { left: 10px; width: 7px; height: 7px; margin-top: -3.5px; }
-.cmp-vence .cmp-motivo { background: #F1FBD3; color: #16281C; }
+.cmp-preco .preco-tag { font-size: 24px; }
+.cmp-vence .cmp-motivo { background: #E8F2DC; color: #16281C; }
 .cmp-distancia { color: #16281C; }
 
 /* celular: as duas abas dos Favoritos dividem a largura da tela (o número da segunda ficava cortado na beirada) */

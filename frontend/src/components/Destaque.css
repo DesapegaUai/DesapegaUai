@@ -2,11 +2,14 @@
   Destaque do topo da página inicial: título, botões e a ilustração da caixa.
   Acima de 1280 são duas colunas iguais (texto | imagem), com o título em duas linhas. De 901 a 1280 fica empilhado (texto em cima,
   ilustração embaixo) e até 900 vira o layout de tablet e celular, como no protótipo 13-home.
+  A largura e o respiro lateral são os das outras páginas (--inicio-largura e --inicio-respiro, em pages/Home.css).
+  O .pagina-inicio na frente garante que a regra só vale aqui: o selo "N anúncios" de Todos os anúncios já usou a
+  classe destaque (titulo-selo destaque) e pegava esta largura, este respiro e a grade.
 */
-.destaque {
-  max-width: 1548px;
+.pagina-inicio .destaque {
+  max-width: var(--inicio-largura);
   margin: 0 auto;
-  padding: 20px 24px 12px;
+  padding: 20px var(--inicio-respiro) 12px;
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: center;
@@ -53,7 +56,8 @@
 }
 
 /* os dois botões no visual novo (prévia de 28/11, opção A): o "Anunciar agora" escuro com a setinha na bolinha
-   verde-limão (igual ao "Ver todas") e o "Como funciona?" branco com a borda clara, como os cartões das categorias */
+   verde claro (a mesma bolinha do "Ver todas") e o "Como funciona?" branco com a borda clara, como os cartões das
+   categorias */
 .destaque__botoes .btn-verde {
   padding: 0 8px 0 26px;
   display: flex;
@@ -73,7 +77,7 @@
   height: 18px;
   padding: 8px;
   border-radius: 50%;
-  background: #c6fe32;
+  background: #B0DE7C;
   color: #16281c;
 }
 
@@ -96,7 +100,7 @@
 .destaque__botoes .btn-contorno:hover {
   border-color: #a8d86a;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(198, 254, 50, 0.35);
+  box-shadow: 0 0 0 3px rgba(176, 222, 124, 0.35);
 }
 
 .destaque__imagem {
@@ -109,8 +113,8 @@
 
 /* Computador estreito (901 a 1280): uma coluna, com a ilustração centralizada embaixo do texto */
 @media (max-width: 1280px) {
-  .destaque {
-    padding: 40px 24px 32px;
+  .pagina-inicio .destaque {
+    padding: 40px var(--inicio-respiro) 32px;
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
@@ -160,8 +164,8 @@
 
 /* Tablet e celular: uma coluna, botões na largura toda e a imagem centralizada embaixo */
 @media (max-width: 900px) {
-  .destaque {
-    padding: 24px 16px 8px;
+  .pagina-inicio .destaque {
+    padding: 24px var(--inicio-respiro) 8px;
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }

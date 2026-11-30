@@ -81,14 +81,14 @@
 .fx-aviso { margin: 12px 0 0 !important; padding: 10px 12px; border-radius: 12px; background: #FBF3DC; color: #7A5A00; font-weight: 600; font-size: 14px; line-height: 1.45; }
 
 /* As folhas (Programar mensagem, Fixar mensagem e Mensagens programadas) com as peças da base das caixas
-   (styles/caixa.css, prévia de 29/11, opção A): o cabeçalho no crachá verde-limão com o ícone no quadradinho
+   (styles/caixa.css, prévia de 29/11, opção A): o cabeçalho no crachá verde claro com o ícone no quadradinho
    escuro, o fechar na bolinha clara, o botão principal escuro, as ações em botão branco com contorno e as
-   opções em quadradinhos claros (a escolhida fica verde-limão). */
+   opções em quadradinhos claros (a escolhida fica verde claro). */
 .pm-folha { padding-top: 0; }
 .pm-alca { position: relative; z-index: 1; margin: 8px auto -13px; background: rgba(22, 40, 28, .22); }
-.pm-cab { margin: 0 -20px 16px; padding: 22px 20px 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 50%, #C6FE32 100%); }
+.pm-cab { margin: 0 -20px 16px; padding: 22px 20px 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 50%, #B0DE7C 100%); }
 .pm-icone { background: #16281C; box-shadow: none; }
-.pm-icone svg { stroke: #C6FE32; }
+.pm-icone svg { stroke: #B0DE7C; }
 .pm-cab h2 { color: #16281C; }
 .pm-x { background: rgba(255, 255, 255, .72); color: #16281C; }
 .pm-x:hover { background: #fff; }
@@ -101,4 +101,4 @@
 .pm-acao.perigo:hover { background: #FFF1EF; box-shadow: inset 0 0 0 1.5px #EBA59D; }
 .fx-opcao { border-radius: 16px; background: #F6F8F3; box-shadow: none; font-weight: 700; }
 .fx-opcao input { width: 20px; height: 20px; accent-color: #16281C; }
-.fx-opcao.on { background: #F4FDE0; box-shadow: inset 0 0 0 1.5px #A7D93A; }
+.fx-opcao.on { background: #EFF6E7; box-shadow: inset 0 0 0 1.5px #98D354; }

@@ -248,7 +248,7 @@ Na Sprint 5, o grupo implementou o sistema, integrou o front-end à API e ao ban
 
 **Arquitetura.** O sistema tem três partes: o front-end (site em React), a API (Node.js com Express) e o banco de dados MySQL. O site conversa com a API por pedidos HTTP e por uma conexão em tempo real (Socket.IO), usada no chat, nos avisos e na atualização dos anúncios. A API está documentada em `/api/docs`.
 
-**Banco de dados.** O modelo está em `backend/database/schema.sql`, com 21 tabelas: cidade, bairro, rua, usuario, categoria, subcategoria, anuncio, foto_anuncio, localizacao_anuncio, localizacao_usuario, preferencia_localizacao, favorito, conversa, mensagem, mensagem_oculta, avaliacao, comparecimento, procura, denuncia, notificacao e inscricao_push. A base de locais reúne 142 cidades da Zona da Mata mineira, com seus bairros, localidades e ruas, a partir de dados públicos do IBGE e do OpenStreetMap.
+**Banco de dados.** O modelo está em `backend/database/schema.sql`, com 30 tabelas: cidade, bairro, rua, usuario, sessao, categoria, subcategoria, anuncio, foto_anuncio, historico_preco, localizacao_anuncio, localizacao_usuario, preferencia_localizacao, favorito, lista_compras, conversa, conversa_fixada, mensagem, mensagem_oculta, mensagem_fixada, mensagem_programada, avaliacao, comparecimento, procura, denuncia, denuncia_anuncio, ocorrencia_suspeita, analise_risco, notificacao e inscricao_push. A base de locais reúne 142 cidades da Zona da Mata mineira, com seus bairros, localidades e ruas, a partir de dados públicos do IBGE e do OpenStreetMap.
 
 **Publicação.** O sistema está no ar em <https://desapegauai.com.br>, domínio próprio registrado no Registro.br. Ele roda em uma máquina virtual Linux da Azure, na conta gratuita, com Ubuntu 24.04. O site, a API e o banco MySQL ficam no mesmo servidor. Em produção a própria API entrega o site, então tudo fica no mesmo endereço e o login e o chat em tempo real funcionam. O Caddy recebe os acessos em HTTPS, com certificado gratuito do Let's Encrypt que se renova sozinho, e o endereço com www leva para o domínio oficial. No Google Cloud, o endereço publicado foi cadastrado e o login foi liberado para qualquer conta Google. O servidor faz sozinho uma cópia de segurança do banco e das fotos todo dia, e ela pode ser baixada para outro computador e restaurada num servidor novo.
 
@@ -407,9 +407,7 @@ A proposta tem foco local e facilita a reutilização e a negociação de produt
 Próximos passos:
 
 - **Hospedagem depois do período gratuito da Azure**, que termina 12 meses depois do cadastro.
-- **Cópia de segurança automática** do banco e das fotos do servidor.
 - **Tela de administração** para a equipe analisar as denúncias registradas.
-- **Avisos de mensagem nova com o site fechado** (notificação no aparelho), que hoje existem para anúncios novos e avaliações.
 - **Pausa de anúncio**, prevista no diagrama de estados.
 - **Bazar de Mudança:** um anúncio-vitrine com vários itens da mesma casa, data limite e baixa item por item, pensado para o fim de semestre.
 - **Avatar do VLibras com a logo do DesapegaUai:** a personalização é gratuita, mas é liberada pelo Governo Federal só para instituições parceiras, e o pedido já foi preparado.

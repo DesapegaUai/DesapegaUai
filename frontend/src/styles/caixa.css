@@ -1,11 +1,11 @@
 /* Caixas que abrem por cima (prévia de 29/11, opção A "crachá verde-limão"): um jeito só para o site inteiro.
-   O topo no crachá verde-limão com as ruas, a etiqueta escura e os brilhos do Uai (components/CaixaTopo.jsx);
-   botões: o principal escuro com a bolinha verde-limão, o de perigo vermelho com a bolinha clara e o secundário
+   O topo no crachá verde claro com as ruas, a etiqueta escura e os brilhos do Uai (components/CaixaTopo.jsx);
+   botões: o principal escuro com a bolinha verde claro, o de perigo vermelho com a bolinha clara e o secundário
    branco; os motivos de denúncia em quadradinhos claros (o escolhido fica vermelho-claro); nos menus, o ícone fica
    num quadradinho, como no menu Minha conta. No celular a caixa sobe de baixo.
    As classes antigas (.acoes-*, .denuncia-*) são apelidos destas: o que ainda usa elas acompanha sem mexer. */
 .caixa-topo, .acoes-dialogo > h2:first-child {
-  --caixa-cracha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 50%, #C6FE32 100%);
+  --caixa-cracha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 50%, #B0DE7C 100%);
 }
 
 /* ---------------------------------------------------------------- fundo e janela */
@@ -21,7 +21,7 @@
 
 /* ---------------------------------------------------------------- topo no crachá */
 .caixa-topo { position: relative; flex: none; padding: 18px 64px 18px 22px; background: var(--caixa-cracha); color: #16281C; }
-.caixa-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; margin-bottom: 8px; padding: 0 11px; border-radius: 999px; background: #16281C; color: #C6FE32; font-weight: 800; font-size: 12.5px; line-height: 1; }
+.caixa-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; margin-bottom: 8px; padding: 0 11px; border-radius: 999px; background: #16281C; color: #B0DE7C; font-weight: 800; font-size: 12.5px; line-height: 1; }
 .caixa-tag { max-width: 100%; }
 .caixa-tag-txt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .caixa-titulo, .caixa-topo h2 { margin: 0; font-weight: 800; font-size: 21px; line-height: 1.2; color: #16281C; overflow-wrap: anywhere; }
@@ -58,7 +58,7 @@
 .caixa-btn.pequeno { flex: none; min-height: 40px; padding: 0 16px; font-size: 14px; }
 .caixa-btn:disabled, .acoes-btn:disabled, .denuncia-btn:disabled { opacity: .55; box-shadow: none; cursor: not-allowed; }
 .caixa-btn:focus-visible, .acoes-btn:focus-visible, .denuncia-btn:focus-visible { outline: 2px solid #16281C; outline-offset: 2px; }
-.caixa-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #C6FE32; color: #16281C; }
+.caixa-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #B0DE7C; color: #16281C; }
 .perigo .caixa-bola { background: rgba(255, 255, 255, .2); color: #fff; }
 
 /* ---------------------------------------------------------------- motivos (denúncia) e campo */
@@ -77,7 +77,7 @@
 .caixa-campo small, .denuncia-campo small { justify-self: end; font-size: 12px; color: #9AA39B; }
 
 /* ---------------------------------------------------------------- menus e listas: o ícone no quadradinho */
-.caixa-menu, .acoes-menu { position: fixed; z-index: 70; width: 268px; max-width: calc(100vw - 16px); padding: 8px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgba(198, 254, 50, .6), 0 18px 44px rgba(20, 51, 31, .22); }
+.caixa-menu, .acoes-menu { position: fixed; z-index: 70; width: 268px; max-width: calc(100vw - 16px); padding: 8px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgba(176, 222, 124, .6), 0 18px 44px rgba(20, 51, 31, .22); }
 .caixa-item, .acoes-menu a, .acoes-menu button {
   display: flex; align-items: center; gap: 11px; width: 100%; min-height: 52px; padding: 6px 12px 6px 6px; border: 0; border-radius: 16px;
   background: none; color: #16281C; font: inherit; font-weight: 700; font-size: 14.5px; line-height: 1.25; text-align: left; text-decoration: none; cursor: pointer;
@@ -85,7 +85,7 @@
 .caixa-item-ic, .acoes-menu a > svg:first-child, .acoes-menu button > svg:first-child { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 10px; border-radius: 13px; background: #F4F6F1; color: #3E8B22; transition: background-color .15s ease; }
 .caixa-item-ic { padding: 0; }
 .caixa-item:hover, .acoes-menu a:hover, .acoes-menu button:hover { background: #F4F6F1; color: #16281C; }
-.caixa-item:hover .caixa-item-ic, .acoes-menu a:hover > svg:first-child, .acoes-menu button:hover > svg:first-child { background: #C6FE32; color: #16281C; stroke: #16281C; }
+.caixa-item:hover .caixa-item-ic, .acoes-menu a:hover > svg:first-child, .acoes-menu button:hover > svg:first-child { background: #B0DE7C; color: #16281C; stroke: #16281C; }
 .caixa-item.perigo, .acoes-menu .perigo, .acoes-menu .perigo:hover { color: #B42318; }
 .caixa-item.perigo .caixa-item-ic, .acoes-menu .perigo > svg:first-child, .acoes-menu .perigo:hover > svg:first-child { background: #FFF1EF; color: #B42318; stroke: #B42318; }
 .caixa-item.perigo:hover, .acoes-menu .perigo:hover { background: #FFF6F4; }
@@ -95,7 +95,7 @@
 /* ---------------------------------------------------------------- chave (liga/desliga) */
 .caixa-chave { flex: none; position: relative; width: 48px; height: 28px; margin: 0; border-radius: 999px; background: #D8DCD3; appearance: none; -webkit-appearance: none; cursor: pointer; transition: background-color .15s ease; }
 .caixa-chave::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: left .15s ease, background-color .15s ease; }
-.caixa-chave:checked, .caixa-chave[aria-checked="true"] { background: #C6FE32; box-shadow: inset 0 0 0 1.5px #9BD11A; }
+.caixa-chave:checked, .caixa-chave[aria-checked="true"] { background: #B0DE7C; box-shadow: inset 0 0 0 1.5px #7ABA31; }
 .caixa-chave:checked::after, .caixa-chave[aria-checked="true"]::after { left: 23px; background: #16281C; }
 .caixa-chave:focus-visible { outline: 2px solid #16281C; outline-offset: 2px; }
 .caixa-chave:disabled { opacity: .55; cursor: not-allowed; }

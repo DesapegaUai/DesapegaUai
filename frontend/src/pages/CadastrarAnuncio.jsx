@@ -632,7 +632,7 @@ function Formulario({ existente }) {
                   return (
                     <label className={`cad-opcao${marcada ? ' on' : ''}`} key={valor}>
                       <input type="checkbox" name="entrega" id={indice === 0 ? 'cad-entrega' : undefined} value={valor} checked={marcada} onChange={() => mudar('entrega', alternarOpcao(ENTREGAS, form.entrega, valor))} />
-                      <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#C6FE32" espessura={3} /></span>
+                      <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#B0DE7C" espessura={3} /></span>
                       <span className="cad-opcaotx"><b>{opcao.titulo}</b><i>{opcao.descricao}</i></span>
                       <Icone nome={valor === 'retirada' ? 'retirada' : 'caminhao'} tamanho={24} cor={marcada ? '#3E8B22' : '#8C918B'} />
                     </label>
@@ -651,7 +651,7 @@ function Formulario({ existente }) {
                     return (
                       <label className={`cad-opcao${marcada ? ' on' : ''}`} key={valor}>
                         <input type="checkbox" name="transporte" id={indice === 0 ? 'cad-transporte' : undefined} value={valor} checked={marcada} onChange={() => mudar('transporte', alternarOpcao(TRANSPORTES, form.transporte, valor))} />
-                        <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#C6FE32" espessura={3} /></span>
+                        <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#B0DE7C" espessura={3} /></span>
                         <span className="cad-opcaotx"><b>{opcao.titulo}</b><i>{opcao.descricao}</i></span>
                         <Icone nome={opcao.icone} tamanho={24} cor={marcada ? '#3E8B22' : '#8C918B'} />
                       </label>
@@ -699,7 +699,7 @@ function Formulario({ existente }) {
                     onChange={(e) => { setDeclarou(e.target.checked); setErros((er) => semCampos(er, 'declaracao')); }}
                     aria-labelledby="cad-declaracao-titulo cad-declaracao-texto" aria-invalid={Boolean(erros.declaracao)}
                     aria-describedby={erros.declaracao ? 'cad-declaracao-erro' : undefined} />
-                  <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#C6FE32" espessura={3} /></span>
+                  <span className="cad-caixa" aria-hidden="true"><Icone nome="check" tamanho={13} cor="#B0DE7C" espessura={3} /></span>
                   <span className="cad-declaracao-tx">
                     <b id="cad-declaracao-titulo">Este produto é meu</b>
                     <span id="cad-declaracao-texto">Declaro que este produto é meu (ou que tenho autorização para vendê-lo) e que ele pode ser vendido pelas regras do DesapegaUai.</span>

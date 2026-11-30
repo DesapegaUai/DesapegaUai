@@ -35,17 +35,17 @@
 .fab { display: none; font-family: inherit; }
 
 /* ---------- Abas de categoria (escolhidas na prévia de 28/11: etiquetas iguais às do menu ☰) ----------
-   Cada categoria numa etiqueta com o ícone na bolinha branca; a aberta fica verde-limão, com a bolinha escura; o
+   Cada categoria numa etiqueta com o ícone na bolinha branca; a aberta fica verde claro, com a bolinha escura; o
    Procura-se fica separado à direita, com borda. No celular, as etiquetas rolam para o lado. */
 .abas { background: var(--sup); border-bottom: 1px solid var(--linha); padding: 12px var(--e8); display: flex; align-items: center; gap: 10px; overflow-x: auto; scrollbar-width: none; }
 .abas::-webkit-scrollbar { display: none; }
 .aba { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 6px; border-radius: 999px; background: #F1F4EC; color: var(--tinta); text-decoration: none; transition: background-color .15s ease, box-shadow .15s ease; }
 .aba-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: #3E8B22; transition: background-color .15s ease, color .15s ease; }
 .aba-nome { font-family: inherit; font-weight: 700; font-size: 15.5px; line-height: 1; color: var(--tinta); white-space: nowrap; }
-.aba.on { background: #C6FE32; box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
-.aba.on .aba-ic { background: #16281C; color: #C6FE32; }
+.aba.on { background: #B0DE7C; box-shadow: 0 6px 14px rgba(114, 174, 46, .35); }
+.aba.on .aba-ic { background: #16281C; color: #B0DE7C; }
 .aba.procura { margin-left: auto; background: #fff; box-shadow: inset 0 0 0 1.5px #DCE8D2; }
-.aba.procura.on { background: #C6FE32; box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
+.aba.procura.on { background: #B0DE7C; box-shadow: 0 6px 14px rgba(114, 174, 46, .35); }
 .aba:focus-visible { outline-offset: 2px; }
 
 /* ---------- Conteúdo ---------- */
@@ -64,10 +64,10 @@
 /* a área rola na horizontal e cortaria o anel de foco por fora: anel por dentro */
 .chips > button:focus-visible { outline-offset: -2px; }
 /* as etiquetas dos filtros no visual novo (28/11, iguais às das categorias): fundo verde-clarinho, a escolhida
-   verde-limão; a ordem num botão branco com a borda clara */
+   verde claro; a ordem num botão branco com a borda clara */
 .chip { font-family: inherit; flex: none; min-height: 44px; border-radius: var(--r-pill); border: 0; background: #F1F4EC; display: flex; align-items: center; gap: 10px; padding: 0 var(--e5); transition: background-color .15s ease, box-shadow .15s ease; }
 .chip span { font-family: inherit; font-weight: 700; font-size: 15.5px; line-height: 1; color: var(--tinta); white-space: nowrap; }
-.chip.on { background: #C6FE32; border-color: transparent; box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
+.chip.on { background: #B0DE7C; border-color: transparent; box-shadow: 0 6px 14px rgba(114, 174, 46, .35); }
 .chip.on span { color: #16281C; }
 .ordenar { position: relative; font-family: inherit; flex: none; min-height: 46px; border-radius: var(--r-pill); border: 1.5px solid #DCE8D2; background: var(--sup); display: flex; align-items: center; gap: 10px; padding: 0 22px; transition: border-color .15s ease; }
 .ordenar .r { font-family: inherit; font-weight: 400; font-size: 15px; line-height: 1; color: var(--texto-3); white-space: nowrap; }
@@ -125,7 +125,8 @@ fieldset.filtro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* ---------- Grade + card ---------- */
 .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
 /* o cartão no visual novo (prévia de 28/11, A com a moldura da C): a foto numa moldura de cantos redondos dentro do
-   cartão, sombra leve, o preço na etiqueta verde-limão (styles/etiqueta-preco.css) e a distância numa pílula */
+   cartão, sombra leve, o preço em texto forte (styles/etiqueta-preco.css, proposta de 30/11) e a distância numa
+   pílula */
 .card { position: relative; padding: 8px; background: var(--sup); border: 0; border-radius: 26px; overflow: hidden; box-shadow: 0 8px 22px rgba(20, 51, 31, .07), 0 0 0 1px rgba(20, 51, 31, .05); transition: box-shadow .2s ease, transform .2s ease; }
 .card .card-foto { border-radius: 18px; overflow: hidden; }
 .card-foto { position: relative; aspect-ratio: 634 / 470; background: var(--sup-foto); display: flex; align-items: center; justify-content: center; }
@@ -192,7 +193,7 @@ fieldset.filtro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
   .filtros-fundo.visivel { opacity: 1; pointer-events: auto; }
   .filtros-fecha { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--linha); border-radius: var(--r-pill); background: var(--sup); }
   .abre-filtros { display: flex; align-items: center; justify-content: center; gap: var(--e2); flex: none; min-height: 44px; padding: 0 var(--e5); border: 0; border-radius: var(--r-pill); background: #F1F4EC; font-family: inherit; font-weight: 700; font-size: 15.5px; line-height: 1; color: var(--tinta); transition: background-color .15s ease; }
-  .abre-filtros .qtd { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #16281C; color: #C6FE32; font-size: 13px; font-weight: 800; line-height: 22px; text-align: center; }
+  .abre-filtros .qtd { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #16281C; color: #B0DE7C; font-size: 13px; font-weight: 800; line-height: 22px; text-align: center; }
 
   .grade { grid-template-columns: repeat(2, 1fr); gap: var(--e5); }
 }
@@ -206,9 +207,9 @@ fieldset.filtro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
   .busca, .local, .cab-icones { display: none; }
   .btn-anunciar { display: none; }
   .cab-lupa { margin-left: auto; }
-  /* o "+ Anunciar" flutuante (navegador do celular) no visual novo: escuro com o "+" na bolinha verde-limão */
+  /* o "+ Anunciar" flutuante (navegador do celular) no visual novo: escuro com o "+" na bolinha verde claro */
   .fab { display: flex; position: fixed; right: var(--e4); bottom: var(--e4); z-index: 30; min-height: 56px; padding: 0 22px 0 8px; border: 0; border-radius: var(--r-pill); background: #16281C; box-shadow: 0 10px 24px rgba(22, 40, 28, .3); color: #fff; font-family: inherit; font-weight: 800; font-size: 16px; line-height: 1; align-items: center; gap: 10px; }
-  .fab-mais { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; }
+  .fab-mais { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #B0DE7C; }
   .fab:hover, .fab:focus-visible { color: #fff; }
   .abas { padding: 10px var(--e4); gap: 8px; }
   .aba { height: 40px; padding: 0 14px 0 5px; gap: 7px; }
@@ -278,12 +279,11 @@ fieldset.filtro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* Ao lado do título da página: quantidade numa etiqueta e ação num botãozinho (em vez de texto solto) */
 .titulo-pagina { align-items: center; }
 .titulo-selo { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: var(--r-pill); background: var(--sup-3); font-family: inherit; font-weight: 600; font-size: 13.5px; line-height: 1; color: var(--texto-2); white-space: nowrap; }
-.titulo-selo.destaque { background: var(--marca-suave); color: var(--marca); }
 .titulo-selo.alerta { background: #FEF3E2; color: #9A3412; }
-/* "Ver no mapa": pílula branca com a borda clara e o pino na bolinha verde-limão (visual novo, 28/11) */
+/* "Ver no mapa": pílula branca com a borda clara e o pino na bolinha verde claro (visual novo, 28/11) */
 .titulo-acao { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 5px; border: 1.5px solid #DCE8D2; border-radius: var(--r-pill); background: var(--sup); font-family: inherit; font-weight: 700; font-size: 14.5px; line-height: 1; color: var(--tinta); white-space: nowrap; transition: border-color .15s ease, box-shadow .15s ease; }
-.titulo-acao svg { box-sizing: content-box; padding: 6px; border-radius: 50%; background: #C6FE32; color: #16281C; }
-.titulo-acao:hover { border-color: #A8D86A; background: var(--sup); color: var(--tinta); box-shadow: 0 0 0 3px rgba(198, 254, 50, .35); }
+.titulo-acao svg { box-sizing: content-box; padding: 6px; border-radius: 50%; background: #B0DE7C; color: #16281C; }
+.titulo-acao:hover { border-color: #A8D86A; background: var(--sup); color: var(--tinta); box-shadow: 0 0 0 3px rgba(176, 222, 124, .35); }
 
 /* Anúncios além da distância escolhida, embaixo dos de perto (categoria e busca) */
 .outras-cidades { margin-top: var(--e8); padding-top: var(--e7); border-top: 1px solid var(--linha); }
@@ -320,17 +320,20 @@ fieldset.filtro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
 }
 
 /* ---------------------------------------------------------------- visual novo nas listagens (prévia de 28/11)
-   O topo das categorias, da busca e de "Todos os anúncios" em crachá verde-limão, com o ícone no quadradinho
-   escuro; os filtros com as caixinhas verde-limão e o Aplicar escuro; a paginação escura; "Em outras cidades"
+   Os filtros com as caixinhas verde claro e o Aplicar escuro; a paginação escura; "Em outras cidades"
    com o pino; e o aviso de nada encontrado com o balão. */
-.titulo-pagina.cracha { align-items: center; gap: 16px; margin-top: 14px; padding: 18px 22px; border-radius: 26px; background: var(--cracha); box-shadow: 0 10px 26px rgba(120, 170, 10, .25); }
-.cracha-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 18px; background: #16281C; color: #C6FE32; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
-.titulo-pagina.cracha .titulo-acao { margin-left: auto; border-color: transparent; }
-.titulo-pagina.cracha .titulo-acao svg { background: #16281C; stroke: #C6FE32; }
-.titulo-pagina.cracha .titulo-acao:hover { border-color: transparent; box-shadow: 0 6px 14px rgba(22, 40, 28, .18); }
-.titulo-pagina.cracha .titulo-selo { background: #16281C; color: #C6FE32; }
+/* O topo das categorias, da busca, do mapa e de "Todos os anúncios" (proposta de 30/11): título simples, sem a
+   faixa verde, sem a sombra e sem o quadradinho do ícone, em 30 px como na imagem aprovada; o "Ver no mapa" fica
+   na mesma linha, encostado à direita, na pílula branca com a bolinha escura. (O nome "cracha" ficou na classe.) */
+.titulo-pagina.cracha { align-items: center; gap: 10px 16px; margin-top: 12px; }
+.titulo-pagina.cracha h1 { font-size: 30px; line-height: 1.1; }
+.titulo-pagina.cracha .titulo-acao { margin-left: auto; }
+.titulo-pagina.cracha .titulo-acao svg { background: #16281C; stroke: #B0DE7C; }
+.titulo-pagina.cracha .titulo-selo { background: #16281C; color: #B0DE7C; }
+/* o quadradinho escuro do ícone: continua no topo das páginas de ajuda */
+.cracha-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 18px; background: #16281C; color: #B0DE7C; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
 @media (max-width: 600px) {
-  .titulo-pagina.cracha { gap: 12px; padding: 12px 14px; border-radius: 22px; }
+  .titulo-pagina.cracha { gap: 8px 12px; }
   .cracha-ic { width: 46px; height: 46px; border-radius: 14px; }
   .cracha-ic svg { width: 24px; height: 24px; }
 }
@@ -344,28 +347,28 @@ fieldset.filtro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
 .filtros .div { margin: 20px 0; background: #E9EEE4; }
 .filtros .grupo { font-weight: 800; }
 .filtros .campo { min-height: 46px; border: 0; border-radius: 14px; background: #F4F6F1; }
-.filtros .campo:focus-within { background: #fff; box-shadow: 0 0 0 2px #A8D86A, 0 0 0 5px rgba(198, 254, 50, .45); }
+.filtros .campo:focus-within { background: #fff; box-shadow: 0 0 0 2px #A8D86A, 0 0 0 5px rgba(176, 222, 124, .45); }
 .filtros .marca-cx { width: 22px; height: 22px; border: 1.5px solid #CFDAC6; border-radius: 7px; }
-.filtros .opcao.on .marca-cx { border-color: #C6FE32; background: #C6FE32; }
+.filtros .opcao.on .marca-cx { border-color: #B0DE7C; background: #B0DE7C; }
 .filtros .opcao.on > span:last-child { font-weight: 700; }
 .filtros .opcao input:focus-visible + .marca-cx { outline-color: #16281C; }
-.filtro-distancia-valor { padding: 4px 10px; border-radius: 999px; background: #C6FE32; color: #16281C; font-weight: 800; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.filtro-distancia-valor { padding: 4px 10px; border-radius: 999px; background: #B0DE7C; color: #16281C; font-weight: 800; font-size: 13px; line-height: 1.2; white-space: nowrap; }
 .filtro-distancia .slider, .filtro-distancia .slider input { height: 24px; }
 .filtro-distancia .slider input::-webkit-slider-runnable-track { background: linear-gradient(#16281C, #16281C) 0 0 / var(--preenchido, 55%) 100% no-repeat, #E4EADF; }
-.filtro-distancia .slider input::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; border: 3px solid #16281C; border-radius: 12px; background: #C6FE32; box-shadow: 0 3px 8px rgba(22, 40, 28, .25); }
+.filtro-distancia .slider input::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; border: 3px solid #16281C; border-radius: 12px; background: #B0DE7C; box-shadow: 0 3px 8px rgba(22, 40, 28, .25); }
 .filtro-distancia .slider input::-moz-range-track { background: #E4EADF; }
 .filtro-distancia .slider input::-moz-range-progress { background: #16281C; }
-.filtro-distancia .slider input::-moz-range-thumb { width: 24px; height: 24px; border: 3px solid #16281C; border-radius: 12px; background: #C6FE32; box-shadow: 0 3px 8px rgba(22, 40, 28, .25); }
+.filtro-distancia .slider input::-moz-range-thumb { width: 24px; height: 24px; border: 3px solid #16281C; border-radius: 12px; background: #B0DE7C; box-shadow: 0 3px 8px rgba(22, 40, 28, .25); }
 .filtro-distancia .slider input:focus-visible::-webkit-slider-thumb { outline-color: #16281C; }
 .filtro-distancia .slider input:focus-visible::-moz-range-thumb { outline-color: #16281C; }
 .filtros-aplicar .btn-primario { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 22px 0 8px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); font-weight: 800; line-height: 1; }
 .filtros-aplicar .btn-primario:hover { background: #16281C; color: #fff; box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }
 .filtros-aplicar .btn-primario:active { background: #16281C; transform: scale(.98); }
-.filtros-aplicar-ok { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #C6FE32; }
+.filtros-aplicar-ok { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #B0DE7C; }
 
 /* a paginação */
 .pag { border: 0; background: #F1F4EC; font-weight: 700; }
-.pag.on { background: #16281C; color: #C6FE32; font-weight: 800; }
+.pag.on { background: #16281C; color: #B0DE7C; font-weight: 800; }
 @media (hover: hover) {
   .pag:not(.on):not(:disabled):hover { background: #E7EEE0; }
 }

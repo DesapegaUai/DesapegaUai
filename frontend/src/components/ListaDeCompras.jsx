@@ -128,7 +128,7 @@ export default function ListaDeCompras({ onTotal, onErro }) {
     <div className="col-grade">
       <section className="lc-hero" aria-labelledby="lc-titulo">
         <div className="lc-hero-topo">
-          <span className="ia-bloco"><Icone nome="sacola" tamanho={24} cor="#C6FE32" espessura={1.9} /></span>
+          <span className="ia-bloco"><Icone nome="sacola" tamanho={24} cor="#B0DE7C" espessura={1.9} /></span>
           <div>
             <h2 id="lc-titulo">O que você quer encontrar?</h2>
             <p>Escreva do seu jeito. A IA entende, procura perto de você e avisa quando aparecer.</p>
@@ -223,7 +223,7 @@ export default function ListaDeCompras({ onTotal, onErro }) {
                     {item.anuncios.map((anuncio) => (
                       <li key={anuncio.id}>
                         <Link className={`lc-mini${anuncio.melhor ? ' melhor' : ''}`} to={`/anuncio/${anuncio.id}`}>
-                          {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={13} cor="#C6FE32" espessura={2} />Melhor custo-benefício</span>}
+                          {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={13} cor="#B0DE7C" espessura={2} />Melhor custo-benefício</span>}
                           <span className="cmp-miniatura">
                             {anuncio.foto ? <img src={anuncio.foto} alt="" loading="lazy" /> : <SemFoto categoria={anuncio.categoria} tamanho={28} />}
                           </span>

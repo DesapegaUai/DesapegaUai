@@ -15,8 +15,8 @@
 /* ---------- Lista de conversas: "Prosa de vizinho" (escolhida na prévia) ----------
    Cada conversa mostra a foto do produto com a pessoa no cantinho, a etiqueta de preço com furinho, os
    brilhos da carinha quando tem mensagem nova e, à direita, a sacola (comprando) ou a etiqueta (vendendo).
-   A conversa aberta vira um cartão verde-limão. */
-.pag-conversas { --limao: #C6FE32; --limao-tinta: #3C5320; --sombra-cartao: 0 1px 2px rgba(20, 51, 31, .05), 0 10px 30px rgba(20, 51, 31, .07); }
+   A conversa aberta vira um cartão verde claro. */
+.pag-conversas { --limao: #B0DE7C; --limao-tinta: #3C5320; --sombra-cartao: 0 1px 2px rgba(20, 51, 31, .05), 0 10px 30px rgba(20, 51, 31, .07); }
 .lista-conv { flex: none; width: 400px; border-radius: 22px; background: var(--sup); box-shadow: var(--sombra-cartao); display: flex; flex-direction: column; overflow: hidden; }
 .lista-topo { flex: none; padding: 18px 18px 10px; }
 .lista-titulo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-bottom: 12px; }
@@ -30,7 +30,7 @@
    duas (nenhum filtro fica cortado) e cada linha se estica até a borda */
 .chips-conv { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 16px; background: #F1F4EC; }
 .chip-s { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 12px; background: none; font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1; color: var(--texto-2); white-space: nowrap; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease; }
-.chip-s .brilhos { width: 11px; height: 14px; color: #6E9A1A; }
+.chip-s .brilhos { width: 11px; height: 14px; color: #5D8E26; }
 .chip-s em { font-style: normal; font-weight: 800; font-size: 11px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: rgba(22, 40, 28, .08); color: var(--tinta); display: inline-flex; align-items: center; justify-content: center; }
 .chip-s.on { background: var(--tinta); color: #fff; box-shadow: 0 4px 10px rgba(22, 40, 28, .22); }
 .chip-s.on .brilhos { color: var(--limao); }
@@ -42,7 +42,7 @@
 /* à direita de cada conversa fica uma coluna: os três pontinhos em cima e a sacola ou a etiqueta embaixo */
 .item-conv { position: relative; display: flex; align-items: center; gap: 13px; width: 100%; padding: 11px 46px 11px 10px; border-radius: 18px; font-family: inherit; text-align: left; color: inherit; transition: background-color .15s ease, box-shadow .15s ease; }
 .item-conv:hover { color: inherit; }
-.item-conv.on { background: var(--limao); box-shadow: 0 8px 20px rgba(150, 200, 20, .35); }
+.item-conv.on { background: var(--limao); box-shadow: 0 8px 20px rgba(114, 174, 46, .35); }
 .item-conv:focus-visible { outline-offset: -2px; }
 .item-conv-mais { position: absolute; top: 6px; right: 8px; isolation: isolate; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--r-pill); background: none; padding: 0; }
 .item-conv-mais::before { content: ''; position: absolute; z-index: -1; inset: -6px; border-radius: var(--r-pill); } /* área de toque de 44 px */
@@ -65,7 +65,7 @@
 .item-hora { flex: none; font-family: inherit; font-weight: 600; font-size: 12px; line-height: 1; color: var(--texto-3); }
 .item-conv.on .item-hora { color: var(--limao-tinta); }
 /* mensagem nova: os brilhos da carinha e o número */
-.item-qtd { flex: none; display: inline-flex; align-items: center; gap: 2px; color: #6E9A1A; }
+.item-qtd { flex: none; display: inline-flex; align-items: center; gap: 2px; color: #5D8E26; }
 .item-qtd .brilhos { width: 12px; height: 15px; }
 .item-qtd em { font-style: normal; font-weight: 800; font-size: 12px; line-height: 1; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--tinta); color: var(--limao); display: inline-flex; align-items: center; justify-content: center; }
 .item-conv.on .item-qtd { color: var(--tinta); }
@@ -95,7 +95,7 @@
 .conv-status span { font-family: inherit; font-weight: 400; font-size: 14.5px; line-height: 1; color: var(--texto-3); }
 .pt-verde { width: 9px; height: 9px; border-radius: 5px; background: var(--marca-clara); display: block; }
 /* Segurança e Denunciar (prévia de 29/11, opção A "Etiquetas com nome"): como as categorias do topo, o ícone
-   na bolinha branca e o nome ao lado; Segurança fica verde-limão ao passar o mouse e Denunciar fica num vermelho
+   na bolinha branca e o nome ao lado; Segurança fica verde claro ao passar o mouse e Denunciar fica num vermelho
    calmo. Quando a conversa é estreita (celular, tablet, computador com a lista ao lado), ficam só as bolinhas:
    o nome que o leitor de tela fala continua no aria-label. */
 .conversa:not(.painel-prosa) { container: conversa / inline-size; }
@@ -193,7 +193,7 @@
   .prosa-responder:hover, .prosa-ver-todas:hover { box-shadow: 0 8px 18px rgba(22, 40, 28, .22); }
   .chip-s:not(.on):hover, .rapida:hover { border-color: var(--linha-forte); }
   .btn-emoji:hover, .item-conv-mais:hover { background: var(--sup-3); }
-  .conv-seguranca:hover { background: var(--limao); box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
+  .conv-seguranca:hover { background: var(--limao); box-shadow: 0 6px 14px rgba(114, 174, 46, .35); }
   .conv-seguranca:hover .conv-acao-ic { background: var(--tinta); color: var(--limao); }
   .conv-denunciar:not(.feita):hover { background: #FBE4E1; box-shadow: inset 0 0 0 1.5px #F2C4BE; }
   .circ:not(.enviar):hover { border-color: var(--linha-forte); }
@@ -366,9 +366,9 @@
    "rabinho" só na última mensagem de cada sequência; horário e tiques pequenos no canto. Foto e vídeo
    sem legenda aparecem sem moldura, só a imagem com cantos redondos. */
 /* fundo da conversa: pontinhos verdes bem leves, como o papel de parede do WhatsApp, mas discreto */
-/* "Prosa de vizinho": as ruas bem suaves do bairro atrás da conversa, o dia numa etiqueta verde-limão e os balões
+/* "Prosa de vizinho": as ruas bem suaves do bairro atrás da conversa, o dia numa etiqueta verde claro e os balões
    da outra pessoa brancos */
-.msgs { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%233E8B22' stroke-opacity='.08' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(170deg, #FAFDF3, #EEF7E3); }
+.msgs { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%233E8B22' stroke-opacity='.08' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(170deg, #F8FBF5, #EEF7E3); }
 .dia { display: flex; justify-content: center; padding: 10px 0 6px; }
 .dia span { padding: 5px 12px; border-radius: var(--r-pill); background: var(--limao); font-family: inherit; font-weight: 800; font-size: 11.5px; line-height: 1; color: var(--tinta); }
 .linha-msg { display: flex; justify-content: flex-start; padding-top: 2px; }
@@ -550,20 +550,20 @@
 @media (prefers-reduced-motion: reduce) { .linha-msg.realcada .bolha { animation: none; box-shadow: 0 0 0 3px rgba(108, 179, 56, .55); } }
 
 /* ---------------------------------------------------------------- "Prosa de vizinho": o lado direito */
-/* Computador e tablet sem conversa aberta (components/PainelDaProsa.jsx): a carinha viva num balão verde-limão
+/* Computador e tablet sem conversa aberta (components/PainelDaProsa.jsx): a carinha viva num balão verde claro
    diz quem espera resposta; os cartões "Esperando você" flutuam devagar e levam direto para a conversa; os
    números filtram a lista; embaixo, a dica do dia. O fundo tem ruas de mapa bem suaves (a negociação é com
    gente do bairro). */
-.conversa.painel-prosa { padding: 26px 30px; overflow-y: auto; overscroll-behavior: contain; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%233E8B22' stroke-opacity='.09' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 420px 420px, linear-gradient(160deg, #FBFEF3 0%, #F2FAE6 100%); }
+.conversa.painel-prosa { padding: 26px 30px; overflow-y: auto; overscroll-behavior: contain; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%233E8B22' stroke-opacity='.09' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 420px 420px, linear-gradient(160deg, #F9FBF6 0%, #F2FAE6 100%); }
 .prosa-saudacao { flex: none; display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
-.prosa-balao { flex: none; width: 112px; height: 100px; border-radius: 34px 34px 34px 10px; background: var(--limao); box-shadow: 0 12px 28px rgba(150, 200, 20, .45); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
+.prosa-balao { flex: none; width: 112px; height: 100px; border-radius: 34px 34px 34px 10px; background: var(--limao); box-shadow: 0 12px 28px rgba(114, 174, 46, .45); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
 .prosa-balao .carinha-uai { width: 96px; height: 96px; }
 .prosa-saudacao-txt { min-width: 0; }
 .prosa-saudacao-txt h2 { margin: 0; font-weight: 800; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--tinta); overflow-wrap: anywhere; }
 .prosa-saudacao-txt p { margin-top: 4px; font-size: 16px; line-height: 1.4; color: var(--texto-2); }
 .prosa-saudacao-txt b { color: var(--tinta); }
 .prosa-subtitulo { flex: none; display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-weight: 800; font-size: 14px; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: #4F6B2C; }
-.prosa-subtitulo .brilhos { width: 14px; height: 18px; color: #7FB21E; }
+.prosa-subtitulo .brilhos { width: 14px; height: 18px; color: #6CA42C; }
 .prosa-cartoes { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; max-width: 860px; margin: 0 0 16px; padding: 0; list-style: none; }
 .prosa-cartoes.um-cartao { max-width: 420px; }
 .prosa-cartao { min-width: 0; display: flex; flex-direction: column; padding: 16px; border-radius: 20px; background: #fff; box-shadow: 0 2px 4px rgba(20, 51, 31, .05), 0 14px 30px rgba(20, 51, 31, .08); animation: prosa-flutuar 5s ease-in-out var(--atraso, 0s) infinite; }
@@ -604,17 +604,17 @@ html.sem-animacao .prosa-balao, html.sem-animacao .prosa-cartao { animation: non
   .prosa-saudacao-txt h2 { font-size: 25px; }
 }
 
-/* Celular: o cabeçalho vivo (escolhido na prévia do celular). Em cima, verde-limão com ruas bem suaves, o título,
+/* Celular: o cabeçalho vivo (escolhido na prévia do celular). Em cima, verde claro com ruas bem suaves, o título,
    a carinha viva ("Uai, Rhayane!" com quem está esperando ou "Tudo respondido por aqui") e a dica do dia; a
    busca, os filtros e a lista sobem por cima, numa folha branca arredondada. A lista inteira rola: o cabeçalho
    sai de cena e a busca com os filtros ficam presos no alto. O botão Ver mostra só as conversas novas. */
 .heroi-prosa { display: none; }
 @media (max-width: 600px) {
-  .heroi-prosa { display: block; flex: none; padding: 14px 14px 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 45%, #C6FE32 100%); }
+  .heroi-prosa { display: block; flex: none; padding: 14px 14px 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3Cpath stroke-width='3' d='M150 120l40 170M240 118l-30 180M70 260l150 30'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 45%, #B0DE7C 100%); }
   .heroi-titulo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 12px; }
   .heroi-titulo span { font-weight: 800; font-size: 23px; line-height: 1.2; letter-spacing: -.01em; color: var(--tinta); }
   .heroi-titulo small { font-weight: 600; font-size: 13px; color: #4E6A22; }
-  .heroi-saudacao { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--sup); box-shadow: 0 6px 18px rgba(110, 150, 10, .22); }
+  .heroi-saudacao { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--sup); box-shadow: 0 6px 18px rgba(83, 126, 34, .22); }
   .heroi-balao { flex: none; width: 48px; height: 44px; border-radius: 15px 15px 15px 5px; background: var(--limao); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
   .heroi-balao .carinha-uai { width: 42px; height: 42px; }
   .heroi-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
@@ -638,7 +638,7 @@ html.sem-animacao .heroi-balao { animation: none; }
 /* Conversa nova (components/ProsaNova.jsx): a carinha viva convida, as ideias de primeira mensagem (tocar manda)
    e a dica do dia */
 .prosa-nova { min-height: 100%; max-width: 420px; margin: 0 auto; padding: 8px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
-.prosa-nova-balao { width: 84px; height: 76px; margin-bottom: 6px; border-radius: 26px 26px 26px 8px; background: var(--limao); box-shadow: 0 10px 24px rgba(150, 200, 20, .45); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
+.prosa-nova-balao { width: 84px; height: 76px; margin-bottom: 6px; border-radius: 26px 26px 26px 8px; background: var(--limao); box-shadow: 0 10px 24px rgba(114, 174, 46, .45); display: flex; align-items: center; justify-content: center; color: #2E3335; animation: prosa-flutuar 4s ease-in-out infinite; }
 .prosa-nova-balao .carinha-uai { width: 72px; height: 72px; }
 .prosa-nova > b { font-weight: 800; font-size: 18px; line-height: 1.3; color: var(--tinta); }
 .prosa-nova > small { font-size: 13.5px; color: var(--texto-2); }
@@ -652,6 +652,6 @@ html.sem-animacao .heroi-balao { animation: none; }
 @media (prefers-reduced-motion: reduce) { .prosa-nova-balao { animation: none; } }
 html.sem-animacao .prosa-nova-balao { animation: none; }
 
-/* o preço do anúncio no topo da conversa também é a etiqueta verde-limão */
+/* o preço do anúncio no topo da conversa também é a etiqueta verde claro */
 .conv-anuncio .etiqueta-preco { height: 24px; font-size: 13px; }
 .conv-anuncio .etiqueta-preco::before { background: #F7F9F5; }

@@ -229,20 +229,20 @@
 }
 
 /* No visual das caixas (prévia de 29/11, opção A, igual a styles/caixa.css): o cartão branco mais redondo e o
-   ícone num quadradinho — sucesso no verde-limão com o ✓ escuro, erro no vermelho-claro e informação no escuro
-   com o "i" verde-limão. As classes continuam as mesmas (os testes acham .toast e .toast-titulo). */
+   ícone num quadradinho — sucesso no verde claro com o ✓ escuro, erro no vermelho-claro e informação no escuro
+   com o "i" verde claro. As classes continuam as mesmas (os testes acham .toast e .toast-titulo). */
 .toast { gap: 12px; padding: 12px 10px 12px 12px; border-radius: 18px; background: rgba(255, 255, 255, .96); }
 .toast-icone { box-sizing: border-box; width: 36px; height: 36px; margin-top: 0; padding: 8px; border-radius: 12px; overflow: visible; }
 .toast-icone > circle:first-child { fill: transparent !important; }
 .toast-icone path { stroke-width: 2.4; }
-.toast-icone--sucesso { background: #C6FE32; }
+.toast-icone--sucesso { background: #B0DE7C; }
 .toast-icone--sucesso path { stroke: #16281C; }
 .toast-icone--erro { background: #FFF1EF; }
 .toast-icone--erro path { stroke: #B42318; }
 .toast-icone--erro .toast-icone-ponto { fill: #B42318; }
 .toast-icone--info { background: #16281C; }
-.toast-icone--info path { stroke: #C6FE32; }
-.toast-icone--info .toast-icone-ponto { fill: #C6FE32; }
+.toast-icone--info path { stroke: #B0DE7C; }
+.toast-icone--info .toast-icone-ponto { fill: #B0DE7C; }
 .toast-conteudo { padding-top: 2px; }
 .toast-titulo { font-size: 14.5px; font-weight: 800; }
 .toast-foto, .toast-imagem { border-radius: 12px; }

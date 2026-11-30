@@ -16,6 +16,7 @@ import { CONDICOES, POR_PAGINA, filtrosParaApi, filtrosVazios } from '../service
 import { buscarCategoria } from '../services/categorias.js';
 import { definirRaio } from '../services/localizacao.js';
 import { obterCategorias } from '../services/mercadoApi.js';
+import '../styles/marketplace-busca.css';
 import '../styles/carinha-uai.css';
 
 const alternarNaLista = (lista, item) => (lista.includes(item) ? lista.filter((i) => i !== item) : [...lista, item]);
@@ -90,7 +91,7 @@ export default function PaginaCategoria({ slug }) {
   const dados = feed.dados;
 
   return (
-    <LayoutMarketplace>
+    <LayoutMarketplace classeConteudo="pag-listagem">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
       <nav aria-label="Você está em">
         <ol className="trilha">
@@ -101,7 +102,6 @@ export default function PaginaCategoria({ slug }) {
       </nav>
 
       <div className="titulo-pagina cracha">
-        <span className="cracha-ic" aria-hidden="true"><Icone nome={categoria.icone} tamanho={30} cor="currentColor" espessura={1.7} /></span>
         <h1 className="t-titulo-1">{categoria.nome}</h1>
         <Link className="titulo-acao" to={`/mapa?categoria=${slug}`}><Icone nome="local" tamanho={17} cor="currentColor" espessura={1.8} />Ver no mapa</Link>
       </div>

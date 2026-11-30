@@ -23,7 +23,7 @@ const motivoEmFrase = (motivos = []) => {
 };
 
 /**
- * A janela: o código no "papel" preso no crachá verde-limão, o motivo, os 3 passos, "Tirar foto agora" (no celular
+ * A janela: o código no "papel" preso no crachá verde claro, o motivo, os 3 passos, "Tirar foto agora" (no celular
  * abre a câmera; no computador, o seletor de arquivo) e "Fazer depois". Mostra a foto escolhida antes de enviar, os
  * erros embaixo dela e, no fim, a carinha com "Foto recebida!".
  * anuncio: { id, titulo }. verificacao: a que veio na publicação (opcional; a janela busca a atual de qualquer

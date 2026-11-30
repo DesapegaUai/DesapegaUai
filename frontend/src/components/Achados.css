@@ -77,20 +77,16 @@
     font-size: 13.5px;
   }
 
-  /* no celular o link "Ver todos os anúncios" pode quebrar em duas linhas para caber ao lado do título */
-  .achados .secao__link {
-    white-space: normal;
-  }
-
-  /* carrossel: os cards têm largura fixa e a fila rola encostando nas bordas da tela */
+  /* carrossel: os cards têm largura fixa e a fila rola encostando nas bordas da tela
+     (o respiro lateral é o da página, --inicio-respiro em pages/Home.css) */
   .lista-anuncios {
-    margin: 0 -16px;
-    padding: 4px 16px 10px;
+    margin: 0 calc(-1 * var(--inicio-respiro));
+    padding: 4px var(--inicio-respiro) 10px;
     display: flex;
     gap: 14px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding-left: 16px;
+    scroll-padding-left: var(--inicio-respiro);
     scrollbar-width: none;
   }
 

@@ -9,12 +9,13 @@
   background: var(--cor-fundo);
 }
 
-/* Mesma largura máxima e o mesmo respiro lateral das seções da página, para tudo ficar alinhado */
+/* Mesma largura máxima e o mesmo respiro lateral das seções da página e das outras páginas, para tudo ficar alinhado
+   (--inicio-largura e --inicio-respiro, em pages/Home.css). Até 900 o respiro é o de 16 px do bloco de tablet e celular */
 .cabecalho__barra {
-  max-width: 1548px;
+  max-width: var(--inicio-largura);
   height: 88px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--inicio-respiro);
   display: flex;
   align-items: center;
   gap: 24px;
@@ -172,10 +173,6 @@
 
 /* Computador estreito (901 a 1280): a busca ocupa o espaço que sobra e os atalhos se aproximam */
 @media (max-width: 1280px) {
-  .cabecalho__barra {
-    padding: 0 20px;
-  }
-
   .cabecalho__busca {
     max-width: none;
     margin-left: 20px;

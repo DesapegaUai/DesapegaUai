@@ -70,7 +70,6 @@ export default function Mapa() {
       <Toast aviso={toast} onFechar={() => setToast(null)} />
       <div className="mapa-pagina">
         <div className="titulo-pagina cracha">
-          <span className="cracha-ic" aria-hidden="true"><Icone nome="local" tamanho={30} cor="currentColor" espessura={1.7} /></span>
           <h1 className="t-titulo-1">Mapa de anúncios</h1>
           <label className="cont">
             <span className="oculto">Categoria</span>

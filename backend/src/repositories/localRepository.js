@@ -37,8 +37,9 @@ export async function listarBairros(cidadeId, { busca = null } = {}) {
   return linhas.map((b) => ({ ...b, rural: Boolean(b.rural) }))
 }
 
-export async function buscarBairro(id) {
-  const [linhas] = await db.query(
+// conexao: dentro de uma transação, use a conexão dela (pedir outra ao pool ali dentro pode travar a API)
+export async function buscarBairro(id, conexao = db) {
+  const [linhas] = await conexao.query(
     `SELECT b.id, b.nome, b.distrito, b.rural, b.latitude, b.longitude, b.cidade_id,
             c.nome AS cidade, c.uf, c.codigo_ibge
        FROM bairro b JOIN cidade c ON c.id = b.cidade_id

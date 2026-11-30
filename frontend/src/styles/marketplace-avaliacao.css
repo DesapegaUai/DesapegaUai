@@ -101,27 +101,27 @@
 .lista-aval .rec-nm .link-perfil:focus-visible, .pub-aval-nm .link-perfil:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; border-radius: 4px; }
 
 /* O cartão de avaliar no visual das caixas (prévia de 29/11, opção A, igual a caixa.css): o topo no crachá
-   verde-limão, as estrelas e os pontos fortes em quadradinhos que ficam verde-limão/escuros, o campo claro e
-   "Enviar avaliação" escuro com a bolinha verde-limão. */
+   verde claro, as estrelas e os pontos fortes em quadradinhos que ficam verde claro/escuros, o campo claro e
+   "Enviar avaliação" escuro com a bolinha verde claro. */
 .aval-cartao:not(.feita) { padding: 0 20px 20px; overflow: hidden; border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 14px 30px rgba(20, 51, 31, .1); }
-.aval-cartao:not(.feita) > .aval-topo { margin: 0 -20px 16px; padding: 18px 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 50%, #C6FE32 100%); }
+.aval-cartao:not(.feita) > .aval-topo { margin: 0 -20px 16px; padding: 18px 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 50%, #B0DE7C 100%); }
 .aval-cartao:not(.feita) .aval-icone { width: 42px; height: 42px; border-radius: 13px; background: #16281C; }
-.aval-cartao:not(.feita) .aval-icone svg { fill: #C6FE32; }
+.aval-cartao:not(.feita) .aval-icone svg { fill: #B0DE7C; }
 .aval-cartao:not(.feita) .aval-topo p { color: #34452A; }
 .aval-cartao.feita { border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 14px 30px rgba(20, 51, 31, .08); }
-.aval-cartao.feita .aval-icone.ok { border-radius: 13px; background: #C6FE32; }
+.aval-cartao.feita .aval-icone.ok { border-radius: 13px; background: #B0DE7C; }
 .aval-cartao.feita .aval-icone.ok svg { stroke: #16281C; }
 .aval-estrelas label { padding: 0; }
 .aval-estrelas label svg { box-sizing: border-box; width: 44px; height: 44px; padding: 9px; border-radius: 14px; background: #F4F6F1; }
-.aval-estrelas label.on svg { background: #C6FE32; }
+.aval-estrelas label.on svg { background: #B0DE7C; }
 .aval-qualidade { border: 0; background: #F4F6F1; font-weight: 600; }
-.aval-qualidade.on { background: #16281C; color: #C6FE32; }
+.aval-qualidade.on { background: #16281C; color: #B0DE7C; }
 .aval-campo textarea { border: 0; background: #F6F8F3; box-shadow: inset 0 0 0 1.5px #E4EADF; }
 .aval-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #DCE8D2; font-weight: 800; font-size: 15px; color: #16281C; }
 .aval-btn:hover { background: #F4F6F1; }
 .aval-btn.solido { padding-left: 7px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .25); color: #fff; }
 .aval-btn.solido:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); }
 .aval-btn.solido:disabled { background: #16281C; box-shadow: none; color: #fff; opacity: .5; }
-.aval-btn .caixa-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #C6FE32; color: #16281C; }
+.aval-btn .caixa-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #B0DE7C; color: #16281C; }
 .aval-estrelas label.on svg { fill: #16281C; stroke: #16281C; }
 .aval-estrelas label:not(.on) svg { stroke: #B9C2B2; }

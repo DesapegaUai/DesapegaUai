@@ -53,7 +53,7 @@ export default function OutrasCidades({ filtros, idsDePerto = [], onErroFavorito
   return (
     <section className="outras-cidades" aria-labelledby="outras-cidades-titulo">
       <div className="outras-cidades-cabeca">
-        <span className="outras-cidades-ic" aria-hidden="true"><Icone nome="local" tamanho={22} cor="#C6FE32" espessura={1.8} /></span>
+        <span className="outras-cidades-ic" aria-hidden="true"><Icone nome="local" tamanho={22} cor="#B0DE7C" espessura={1.8} /></span>
         <div>
           <h2 id="outras-cidades-titulo" className="t-titulo-3">Em outras cidades da região</h2>
           <p className="outras-cidades-sub">A mais de {local.raioKm} km, do mais perto para o mais longe.</p>

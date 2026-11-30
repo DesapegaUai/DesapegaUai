@@ -1,5 +1,22 @@
 /* Fundo da página inicial: um branco levemente quente, o mesmo usado no degradê da seção da cidade */
 .pagina-inicio {
+  /* largura e respiro lateral iguais aos das outras páginas (proposta de 30/11): no máximo 1440 px, como a
+     moldura .shell de styles/marketplace.css, com 40 px de cada lado; 24 px até 1024 e 16 px até 600.
+     O cabeçalho, o topo, as seções e o rodapé usam estas duas medidas */
+  --inicio-largura: 1440px;
+  --inicio-respiro: 40px;
   background: var(--cor-fundo-pagina);
   color: var(--cor-texto);
+}
+
+@media (max-width: 1024px) {
+  .pagina-inicio {
+    --inicio-respiro: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pagina-inicio {
+    --inicio-respiro: 16px;
+  }
 }

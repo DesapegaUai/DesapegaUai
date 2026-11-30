@@ -34,7 +34,7 @@ export default function PainelComparacao({ dados }) {
           </div>
         </div>
         <dl className="cmp-stats">
-          <div className="cmp-stat menor"><dt><Icone nome="seta-baixo" tamanho={14} cor="#C6FE32" espessura={2.4} />Menor preço</dt><dd>{formatarPreco(precos.menor)}</dd></div>
+          <div className="cmp-stat menor"><dt><Icone nome="seta-baixo" tamanho={14} cor="#B0DE7C" espessura={2.4} />Menor preço</dt><dd>{formatarPreco(precos.menor)}</dd></div>
           <div className="cmp-stat"><dt><Icone nome="igual" tamanho={14} cor="#6B726C" espessura={2.4} />Preço médio</dt><dd>{formatarPreco(precos.media)}</dd></div>
           <div className="cmp-stat"><dt><Icone nome="seta-cima" tamanho={14} cor="#B8860B" espessura={2.4} />Maior preço</dt><dd>{formatarPreco(precos.maior)}</dd></div>
         </dl>
@@ -43,7 +43,7 @@ export default function PainelComparacao({ dados }) {
       <ol className="cmp-linhas" aria-label="Do melhor custo-benefício para o menor">
         {mostrados.map((anuncio, i) => (
           <li key={anuncio.id} className={`cmp-linha${anuncio.melhor ? ' melhor' : ''}`}>
-            {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#C6FE32" espessura={1.9} />Melhor custo-benefício</span>}
+            {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#B0DE7C" espessura={1.9} />Melhor custo-benefício</span>}
             <span className="cmp-posicao" aria-hidden="true">{i + 1}</span>
             <span className="cmp-miniatura">
               {anuncio.foto ? <img src={anuncio.foto} alt="" loading="lazy" /> : <SemFoto categoria={anuncio.categoria} tamanho={24} />}

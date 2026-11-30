@@ -22,7 +22,7 @@ export default function Achados({ busca = '' }) {
         <div className="achados__titulos">
           <h2>Achados perto de você</h2>
         </div>
-        <Link to={termo ? `/busca?q=${encodeURIComponent(termo)}` : '/busca'} className="secao__link secao__link--escuro">
+        <Link to={termo ? `/busca?q=${encodeURIComponent(termo)}` : '/busca'} className="secao__link">
           Ver todos os anúncios
           <span className="secao__seta" aria-hidden="true"><Icone nome="home-seta-direita" tamanho={16} /></span>
         </Link>

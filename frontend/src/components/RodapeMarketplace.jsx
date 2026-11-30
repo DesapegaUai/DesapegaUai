@@ -78,7 +78,7 @@ export default function RodapeMarketplace() {
                       onClick={() => alternar(col.id)}
                     >
                       {col.titulo}
-                      <Icone nome="seta-baixo" tamanho={20} cor="#C6FE32" espessura={2} />
+                      <Icone nome="seta-baixo" tamanho={20} cor="#B0DE7C" espessura={2} />
                     </button>
                   ) : (
                     col.titulo

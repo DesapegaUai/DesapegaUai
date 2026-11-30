@@ -1,9 +1,9 @@
-/* O sinal da IA (components/BrilhoIA.jsx): um balãozinho de conversa verde-limão, com o canto de baixo à esquerda
+/* O sinal da IA (components/BrilhoIA.jsx): um balãozinho de conversa verde claro, com o canto de baixo à esquerda
    mais fechado, e o brilho do Uai em tinta escura. Fica bem no branco e também nos cartões verdes. */
 .brilho-ia {
   flex: none; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
   width: var(--brilho-ia, 24px); height: var(--brilho-ia, 24px);
   border-radius: 36% 36% 36% 14%;
-  background: #C6FE32; color: #16281C;
+  background: #B0DE7C; color: #16281C;
 }
 .brilho-ia svg { display: block; }

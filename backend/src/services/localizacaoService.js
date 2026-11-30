@@ -412,7 +412,8 @@ const CAMPOS_DE_LOCALIZACAO = ['latitude', 'longitude', 'origem_localizacao', 'o
 // Lê a localização do corpo (do anúncio ou da rota de localização). gps e manual exigem latitude e
 // longitude dentro da cidade do bairro; bairro usa o centro do bairro. Sem bairro_id, o bairro sai do
 // ponto. Devolve null quando o corpo não fala de localização (e exigir é false).
-export async function prepararLocalizacaoDoAnuncio(corpo, { bairroIdAtual = null, exigir = false } = {}) {
+// conexao: quem chama de dentro de uma transação passa a conexão dela (veja ajustarLocalizacaoAoBairro).
+export async function prepararLocalizacaoDoAnuncio(corpo, { bairroIdAtual = null, exigir = false, conexao = db } = {}) {
   if (!exigir && !CAMPOS_DE_LOCALIZACAO.some((campo) => !vazio(corpo[campo]))) return null
 
   const temCoordenadas = !vazio(corpo.latitude) || !vazio(corpo.longitude)
@@ -424,7 +425,7 @@ export async function prepararLocalizacaoDoAnuncio(corpo, { bairroIdAtual = null
   if (!bairroId && ponto) bairroId = (await cidadeEBairroDoPonto(ponto)).bairro?.id ?? null
   if (!bairroId) throw erro(400, 'Escolha o bairro do anúncio ou envie a localização.', 'DADOS_INVALIDOS', ['bairro_id'])
 
-  const bairro = await localRepository.buscarBairro(bairroId)
+  const bairro = await localRepository.buscarBairro(bairroId, conexao)
   if (!bairro) throw erro(400, 'Bairro não encontrado.', 'BAIRRO_NAO_ENCONTRADO', ['bairro_id'])
   if (ponto && !pontoNoMunicipio(ponto.latitude, ponto.longitude, bairro.codigo_ibge)) {
     throw erro(422, `A localização enviada não fica em ${bairro.cidade}, a cidade do bairro escolhido.`, 'FORA_DA_CIDADE', ['latitude'])
@@ -451,25 +452,28 @@ export async function prepararLocalizacaoDoAnuncio(corpo, { bairroIdAtual = null
   }
 }
 
-export async function localizacaoPeloBairro(bairroId) {
-  return (await prepararLocalizacaoDoAnuncio({ origem: 'bairro', bairro_id: bairroId }, { exigir: true })).dados
+export async function localizacaoPeloBairro(bairroId, conexao = db) {
+  return (await prepararLocalizacaoDoAnuncio({ origem: 'bairro', bairro_id: bairroId }, { exigir: true, conexao })).dados
 }
 
 export const gravarLocalizacaoDoAnuncio = (conexao, anuncioId, dados) => repo.salvarLocalizacaoDoAnuncio(anuncioId, dados, conexao)
 
 // Depois de editar: trocou de bairro e o ponto não é da nova cidade (ou era só o centro do bairro)?
 // A localização vai para o centro do novo bairro. Sem localização, ganha a do bairro.
+// Roda dentro da transação da edição (ou da publicação do rascunho): todas as consultas vão pela conexão
+// dela. Com cada pedido segurando a sua conexão e pedindo outra ao pool, 10 edições ao mesmo tempo ocupavam
+// as 10 conexões, nenhuma terminava e a API inteira parava de responder até ser reiniciada.
 export async function ajustarLocalizacaoAoBairro(conexao, anuncioId, bairroId) {
   if (!bairroId) return
-  const atual = await repo.buscarLocalizacaoDoAnuncio(anuncioId)
+  const atual = await repo.buscarLocalizacaoDoAnuncio(anuncioId, conexao)
   const temLocal = atual && atual.latitude_publica !== null
   if (temLocal && Number(atual.bairro_id) === Number(bairroId)) return
 
-  const bairro = await localRepository.buscarBairro(bairroId)
+  const bairro = await localRepository.buscarBairro(bairroId, conexao)
   const mantemPonto = temLocal && atual.origem !== 'bairro'
     && pontoNoMunicipio(Number(atual.latitude), Number(atual.longitude), bairro.codigo_ibge)
   if (!mantemPonto) {
-    await repo.salvarLocalizacaoDoAnuncio(anuncioId, await localizacaoPeloBairro(bairroId), conexao)
+    await repo.salvarLocalizacaoDoAnuncio(anuncioId, await localizacaoPeloBairro(bairroId, conexao), conexao)
     return
   }
   await repo.salvarLocalizacaoDoAnuncio(anuncioId, {

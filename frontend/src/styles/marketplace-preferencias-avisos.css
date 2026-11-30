@@ -11,7 +11,7 @@
 .pref-onde { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; min-width: 0; }
 .pref-onde legend { float: left; width: 100%; padding: 0; margin-bottom: 2px; font-weight: 700; font-size: 14px; color: #16281C; }
 .pref-opcao { clear: both; display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border: 0; border-radius: 16px; background: #F6F8F3; cursor: pointer; transition: box-shadow .15s, background-color .15s; }
-.pref-opcao.on { background: #F4FDE0; box-shadow: inset 0 0 0 1.5px #A7D93A; }
+.pref-opcao.on { background: #EFF6E7; box-shadow: inset 0 0 0 1.5px #98D354; }
 .pref-opcao input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: #16281C; }
 .pref-opcao span { display: grid; gap: 2px; min-width: 0; }
 .pref-opcao b { font-weight: 700; font-size: 14.5px; }

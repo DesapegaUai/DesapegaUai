@@ -86,8 +86,10 @@ export async function buscarPerfil(id) {
               WHERE a.usuario_id = u.id AND a.status IN ('ativo', 'reservado')) AS total_anuncios_ativos,
             (SELECT COUNT(*) FROM favorito f
               WHERE f.usuario_id = u.id) AS total_favoritos,
+            -- as mesmas conversas da lista: a que a pessoa excluiu só volta a contar se houve movimento depois
             (SELECT COUNT(*) FROM conversa c JOIN anuncio a ON a.id = c.anuncio_id
-              WHERE c.comprador_id = u.id OR a.usuario_id = u.id) AS total_conversas
+              WHERE (c.comprador_id = u.id AND (c.oculta_comprador_em IS NULL OR c.atualizada_em > c.oculta_comprador_em))
+                 OR (a.usuario_id = u.id AND (c.oculta_vendedor_em IS NULL OR c.atualizada_em > c.oculta_vendedor_em))) AS total_conversas
        FROM usuario u
       WHERE u.id = ?`,
     [id],

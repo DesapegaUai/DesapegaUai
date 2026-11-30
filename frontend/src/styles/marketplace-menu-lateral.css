@@ -1,6 +1,6 @@
 /* =========================================================
    Menu lateral (03-arquitetura: Início · Categorias · Favoritos · Mensagens · Meus anúncios · Perfil · Sair)
-   Portado de 08-prototipos/prototipo-html/11-perfil.html (.nav / .nv / .promo)
+   Portado de 08-prototipos/prototipo-html/11-perfil.html (.nav / .nv); o quadro .promo saiu na proposta de 30/11
    - "fixo": coluna do painel (Perfil). 260 px · 230 px (≤1180) · 76 px só ícones (tablet) · some no celular
    - "gaveta": abre pelo botão ☰ em qualquer tela (tablet e celular)
    ========================================================= */
@@ -8,14 +8,14 @@
 .painel-nav { flex: none; width: 260px; background: #fff; border-right: 1px solid var(--linha); padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; }
 .nv { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; padding: 0 14px; background: none; font-family: inherit; font-weight: 500; font-size: 16.5px; line-height: 1.2; color: var(--tinta); text-align: left; white-space: nowrap; transition: background-color .15s ease; }
 .nv:hover { color: var(--tinta); }
-/* visual novo (prévia de 28/11, opção A): o ícone num quadradinho verde-clarinho; a página aberta verde-limão, com o
-   quadradinho escuro e o ícone verde-limão (o mesmo jeito do menu ☰ do celular) */
+/* visual novo (prévia de 28/11, opção A): o ícone num quadradinho verde-clarinho; a página aberta verde claro, com o
+   quadradinho escuro e o ícone verde claro (o mesmo jeito do menu ☰ do celular) */
 .nv { gap: 12px; min-height: 54px; padding: 0 10px 0 8px; border-radius: 16px; font-weight: 600; transition: background-color .15s ease, box-shadow .15s ease; }
 .nv > svg:first-child { flex: none; box-sizing: content-box; padding: 8px; border-radius: 12px; background: #F2F5EE; color: #3E8B22 !important; transition: background-color .15s ease, color .15s ease; }
-.nv.on { background: #C6FE32; font-weight: 800; color: #16281C; box-shadow: 0 6px 14px rgba(150, 200, 20, .35); }
+.nv.on { background: #B0DE7C; font-weight: 800; color: #16281C; box-shadow: 0 6px 14px rgba(114, 174, 46, .35); }
 /* o !important vence a cor que o componente do ícone escreve direto no elemento (style="color: currentColor") */
-.nv.on > svg:first-child { background: #16281C; color: #C6FE32 !important; }
-.nv .cnt { margin-left: auto; min-width: 26px; height: 26px; border-radius: 13px; background: #16281C; color: #C6FE32; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
+.nv.on > svg:first-child { background: #16281C; color: #B0DE7C !important; }
+.nv .cnt { margin-left: auto; min-width: 26px; height: 26px; border-radius: 13px; background: #16281C; color: #B0DE7C; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
 .nv-grupo-categoria { position: relative; }
 .nv-categorias { cursor: pointer; }
 .nv-categorias > svg:last-child { margin-left: auto; transition: transform .15s ease; }
@@ -23,12 +23,11 @@
 .nv-submenu { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 4px 35px; }
 .nv-sub { display: flex; align-items: center; min-height: 40px; border-radius: 10px; padding: 0 12px; color: var(--texto-2); font-size: 15px; }
 .nv-sub:hover { color: var(--tinta); background: #F4F8EF; }
-.nv-sub.on { color: #16281C; background: #EFFDC4; }
+.nv-sub.on { color: #16281C; background: #E1EFD2; }
 .nv-sub.on { font-weight: 700; }
+/* a linha e o "Sair da conta" logo depois de Mensagens, sem o quadro de enfeite que os empurrava para o pé da
+   coluna (proposta de 30/11) */
 .nv-div { height: 1px; background: var(--linha); margin: 14px 8px; }
-.promo { margin-top: auto; border-radius: 18px; background: linear-gradient(160deg, #EFF6EB, #E3F0DA); padding: 22px 20px; position: relative; overflow: hidden; }
-.promo b { display: block; font-weight: 700; font-size: 18px; line-height: 1.25; }
-.promo p { font-size: 14.5px; line-height: 1.5; color: var(--texto-2); margin-top: 10px; }
 
 @media (hover: hover) {
   .nv:not(.on):hover { background: #F4F8EF; }
@@ -47,7 +46,6 @@
   .painel-nav.fixo .nv-categorias > svg:last-child { display: none; }
   .painel-nav.fixo .nv-submenu { position: absolute; top: 0; left: calc(100% + 10px); z-index: 40; width: 210px; padding: 8px; border: 1px solid var(--linha); border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(20, 51, 31, .14); }
   .painel-nav.fixo .nv-sub { padding: 0 12px; }
-  .painel-nav.fixo .promo { display: none; }
 }
 @media (max-width: 600px) {
   .painel-nav.fixo { display: none; }
@@ -62,9 +60,3 @@
 .gaveta-fecha { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--linha); border-radius: 999px; background: #fff; display: flex; align-items: center; justify-content: center; }
 .menu-fundo { position: fixed; inset: 0; z-index: 49; background: rgba(22, 40, 28, .32); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
 .menu-fundo.visivel { opacity: 1; pointer-events: auto; }
-.painel-nav.gaveta .promo { margin-top: 18px; }
-
-/* o quadro "Desapegue com propósito" em crachá verde-limão (prévia de 28/11, opção A) */
-.promo { border-radius: 22px; background: var(--cracha); box-shadow: 0 8px 20px rgba(120, 170, 10, .2); }
-.promo b { font-weight: 800; color: #16281C; }
-.promo p { color: #2D4A22; }

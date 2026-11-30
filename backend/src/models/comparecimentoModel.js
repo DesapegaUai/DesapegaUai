@@ -33,6 +33,15 @@ export async function buscarDaConversa(conversaId, usuarioId) {
 export async function responder({ conversaId, usuarioId, compareceu }) {
   const conversa = await exigirParticipante(conversaId, usuarioId)
   if (conversa.status !== 'vendido') throw erroHttp(409, 'A pergunta só aparece depois que o anúncio é marcado como vendido.')
+  // a mesma regra da avaliação: só responde quem negociou de verdade (os dois mandaram mensagem na conversa).
+  // Sem ela, bastava abrir a conversa, sem escrever nada, para derrubar a taxa de compromisso de quem vendeu.
+  const [[{ falaram }]] = await db.query(
+    'SELECT COUNT(DISTINCT remetente_id) AS falaram FROM mensagem WHERE conversa_id = ?',
+    [conversaId],
+  )
+  if (Number(falaram) < 2) {
+    throw erroHttp(409, 'A pergunta fica disponível depois que vocês dois conversarem pelo chat.')
+  }
   const outro = usuarioId === conversa.vendedor_id ? conversa.comprador_id : conversa.vendedor_id
   try {
     await db.query(

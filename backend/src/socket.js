@@ -41,6 +41,31 @@ function criarLimitador(maximo, janelaMs) {
   }
 }
 
+// Limite por pessoa: todas as abas e aparelhos dela contam juntos. Só com o limite por conexão, bastava abrir
+// várias conexões para mandar muito mais mensagens do que o limite (10 conexões mandavam 200 em 10 segundos).
+// A contagem não zera quando a pessoa desconecta: sair e entrar de novo não libera outra leva.
+const janelasPorPessoa = new Map() // "mensagem:12" -> { inicio, contagem, janelaMs }
+function dentroDoLimite(tipo, usuarioId, maximo, janelaMs) {
+  const chave = `${tipo}:${usuarioId}`
+  const agora = Date.now()
+  let janela = janelasPorPessoa.get(chave)
+  if (!janela || agora - janela.inicio > janelaMs) {
+    janela = { inicio: agora, contagem: 0, janelaMs }
+    janelasPorPessoa.set(chave, janela)
+  }
+  janela.contagem++
+  return janela.contagem <= maximo
+}
+/** Só nos testes: zera a contagem do limite por pessoa (cada teste começa com a contagem limpa). */
+export function zerarLimitesDoTempoReal() {
+  if (env.emTeste) janelasPorPessoa.clear()
+}
+// faxina: de minuto em minuto saem as contagens que já venceram (o mapa não cresce para sempre)
+setInterval(() => {
+  const agora = Date.now()
+  for (const [chave, janela] of janelasPorPessoa) if (agora - janela.inicio > janela.janelaMs) janelasPorPessoa.delete(chave)
+}, 60_000).unref()
+
 const erroDoSocket = (erro, padrao) => (erro.status >= 400 && erro.status < 500 ? erro.message : padrao)
 
 // grava o último acesso (no máximo 1 vez por minuto por pessoa) e avisa as abas dela
@@ -130,9 +155,10 @@ export function iniciarSocket(servidor) {
       avisarPresenca(usuarioId, false).catch(() => {})
     })
 
-    const podeMandarMensagem = criarLimitador(20, 10_000)
-    const podeAvisarDigitando = criarLimitador(30, 10_000)
-    const podeMarcarLidas = criarLimitador(60, 10_000)
+    // mensagens, "digitando" e leituras: por pessoa (somando as abas); o aviso de tela é de cada aba
+    const podeMandarMensagem = () => dentroDoLimite('mensagem', usuarioId, 20, 10_000)
+    const podeAvisarDigitando = () => dentroDoLimite('digitando', usuarioId, 30, 10_000)
+    const podeMarcarLidas = () => dentroDoLimite('lidas', usuarioId, 60, 10_000)
     const podeAvisarTela = criarLimitador(30, 10_000)
 
     // a aba avisa quando aparece ou some da tela (trocou de aba, minimizou, bloqueou o celular)
@@ -195,6 +221,7 @@ export async function encerrarSocket() {
   const atual = io
   io = null
   conexoesPorUsuario.clear()
+  janelasPorPessoa.clear()
   await new Promise((resolver) => atual.close(resolver))
 }
 

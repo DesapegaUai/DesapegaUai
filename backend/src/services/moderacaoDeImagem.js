@@ -214,7 +214,7 @@ export async function exigirFotoPermitida(buffer, { onde = 'anuncio', usuarioId 
 
 // ---------------------------------------------------------------- vídeos
 
-function rodarFfmpeg(argumentos, { limite = Infinity, aceitarErro = false } = {}) {
+export function rodarFfmpeg(argumentos, { limite = Infinity, aceitarErro = false } = {}) {
   return new Promise((concluir, falhar) => {
     const processo = spawn(caminhoDoFfmpeg, argumentos, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
     const partes = []
@@ -247,7 +247,7 @@ async function duracaoDoVideo(caminho) {
 const FFMPEG_AO_MESMO_TEMPO = 2
 let ffmpegRodando = 0
 const esperandoFfmpeg = []
-async function naVezDoFfmpeg(tarefa) {
+export async function naVezDoFfmpeg(tarefa) {
   if (ffmpegRodando >= FFMPEG_AO_MESMO_TEMPO) await new Promise((vez) => esperandoFfmpeg.push(vez))
   else ffmpegRodando += 1
   try {

@@ -1,19 +1,19 @@
 /* Verificação de posse (prévia de 29/11, parte 2, opção A): a janela com o código num "papel" preso por uma fita no
-   crachá verde-limão, o motivo na faixa amarela, os 3 passos nos quadradinhos escuros e "Tirar foto agora" escuro
+   crachá verde claro, o motivo na faixa amarela, os 3 passos nos quadradinhos escuros e "Tirar foto agora" escuro
    com a câmera na bolinha; no fim, a carinha no balão. No celular a janela sobe de baixo. Classes com vp-. */
 .vp-fundo { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(22, 40, 28, .56); }
 .vp-janela { width: min(470px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 26px; background: #fff; box-shadow: 0 24px 60px rgba(20, 51, 31, .3); color: #16281C; font-family: inherit; }
 .vp-janela h2 { margin: 0; font-weight: 800; font-size: 21px; line-height: 1.2; color: #16281C; }
 
 .vp-topo { position: relative; padding: 20px 22px 22px; background: var(--cracha); }
-.vp-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; background: #16281C; color: #C6FE32; font-weight: 800; font-size: 12.5px; }
+.vp-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; background: #16281C; color: #B0DE7C; font-weight: 800; font-size: 12.5px; }
 .vp-topo h2 { margin-top: 10px; }
 .vp-anuncio { margin-top: 4px; font-size: 14px; font-weight: 600; color: #34452A; overflow-wrap: anywhere; }
 .vp-papel {
   position: relative; width: 230px; margin: 18px auto 0; padding: 14px 16px 12px; border-radius: 6px; text-align: center; transform: rotate(-2deg);
   background: #fff repeating-linear-gradient(180deg, transparent 0 25px, #E6EEF7 25px 26px); box-shadow: 0 10px 24px rgba(46, 106, 25, .25);
 }
-.vp-papel::before { content: ''; position: absolute; left: 50%; top: -9px; width: 70px; height: 18px; margin-left: -35px; background: rgba(198, 254, 50, .75); transform: rotate(3deg); }
+.vp-papel::before { content: ''; position: absolute; left: 50%; top: -9px; width: 70px; height: 18px; margin-left: -35px; background: rgba(176, 222, 124, .75); transform: rotate(3deg); }
 .vp-papel small { display: block; font-weight: 800; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #8C918B; }
 .vp-papel b { display: block; margin-top: 2px; font-weight: 800; font-size: 38px; line-height: 1.15; letter-spacing: .06em; color: #16281C; }
 
@@ -23,7 +23,7 @@
 .vp-motivo b { color: #3D2E00; }
 .vp-passos { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
 .vp-passos li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.35; }
-.vp-pn { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 11px; background: #16281C; color: #C6FE32; font-weight: 800; font-size: 14px; }
+.vp-pn { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 11px; background: #16281C; color: #B0DE7C; font-weight: 800; font-size: 14px; }
 .vp-nota { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: #6B726C; }
 
 .vp-foto { margin: 16px 0 0; }
@@ -37,15 +37,15 @@
 .vp-escuro { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 20px 0 7px; border: 0; border-radius: 999px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .25); color: #fff; font: inherit; font-weight: 800; font-size: 15px; text-decoration: none; white-space: nowrap; cursor: pointer; transition: box-shadow .2s ease; }
 .vp-escuro:hover, .vp-escuro:focus-visible { color: #fff; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); }
 .vp-escuro:disabled { opacity: .6; cursor: wait; }
-.vp-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #C6FE32; color: #16281C; }
+.vp-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #B0DE7C; color: #16281C; }
 .vp-claro { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 20px; border: 1.5px solid #DCE8D2; border-radius: 999px; background: #fff; color: #16281C; font: inherit; font-weight: 700; font-size: 15px; white-space: nowrap; cursor: pointer; }
 .vp-claro:hover { background: #F4F6F1; }
 .vp-claro:disabled { opacity: .6; cursor: wait; }
 .vp-escuro:focus-visible, .vp-claro:focus-visible { outline: 2px solid #16281C; outline-offset: 2px; }
 
-/* o fim: a carinha no balão verde-limão e "Foto recebida!" */
+/* o fim: a carinha no balão verde claro e "Foto recebida!" */
 .vp-pronto { text-align: center; }
-.vp-balao { display: flex; align-items: center; justify-content: center; width: 84px; height: 76px; margin: 4px auto 12px; border-radius: 26px 26px 26px 9px; background: #C6FE32; color: #16281C; box-shadow: 0 10px 22px rgba(150, 200, 20, .4); }
+.vp-balao { display: flex; align-items: center; justify-content: center; width: 84px; height: 76px; margin: 4px auto 12px; border-radius: 26px 26px 26px 9px; background: #B0DE7C; color: #16281C; box-shadow: 0 10px 22px rgba(114, 174, 46, .4); }
 .vp-balao .carinha-uai { width: 70px; height: 70px; }
 .vp-sub { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: #6B726C; }
 

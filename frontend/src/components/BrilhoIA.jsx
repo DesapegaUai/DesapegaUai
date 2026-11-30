@@ -1,7 +1,7 @@
 import './BrilhoIA.css'
 
 /**
- * O sinal da IA do DesapegaUai (escolhido em 28/11): o balãozinho verde-limão com o pingo do "i" e os três brilhos
+ * O sinal da IA do DesapegaUai (escolhido em 28/11): o balãozinho verde claro com o pingo do "i" e os três brilhos
  * do Uai. Marca o que a IA fez (comparação, nota, lista de compras, sugestão de preço). Nos blocos maiores, a IA
  * aparece como a carinha Uai no balão (ver .ia-uai e .cad-sugestao-ia).
  */

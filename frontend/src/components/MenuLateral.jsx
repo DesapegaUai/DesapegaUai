@@ -125,10 +125,7 @@ export default function MenuLateral({
         );
       })}
 
-      <div className="promo">
-        <b>Desapegue com propósito</b>
-        <p>Dê uma nova chance para produtos e faça a diferença na sua região.</p>
-      </div>
+      {/* sem o quadro de enfeite (proposta de 30/11): a linha e o "Sair da conta" vêm logo depois de Mensagens */}
       <div className="nv-div" role="separator" />
       <button type="button" className="nv" title="Sair da conta" onClick={sair}>
         <Icone nome="sair" tamanho={20} cor="currentColor" espessura={1.8} />

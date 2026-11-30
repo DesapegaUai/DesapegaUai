@@ -62,7 +62,7 @@ export default function CompartilharAnuncio({ anuncio, onAviso, onFechar }) {
           ))}
           <li>
             <button type="button" onClick={copiarLink}>
-              <span className="comp-marca" style={{ background: '#16281C' }} aria-hidden="true"><Icone nome="link" tamanho={20} cor="#C6FE32" /></span>
+              <span className="comp-marca" style={{ background: '#16281C' }} aria-hidden="true"><Icone nome="link" tamanho={20} cor="#B0DE7C" /></span>
               Copiar link
             </button>
           </li>

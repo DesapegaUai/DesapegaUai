@@ -3,10 +3,10 @@
    ========================================================= */
 
 /* "Verde floresta" (prévia de cores de 29/11, opção A): o verde mais escuro da marca no lugar do grafite, as ruas em
-   verde um pouco mais claro, os títulos das colunas em verde-limão e os links em branco suave. O conteúdo e a organização
-   são os mesmos de antes; o "Anunciar grátis" e o escudo continuam verde-limão. Contraste (pior ponto do degradê):
+   verde um pouco mais claro, os títulos das colunas em verde claro e os links em branco suave. O conteúdo e a organização
+   são os mesmos de antes; o "Anunciar grátis" e o escudo continuam verde claro. Contraste (pior ponto do degradê):
    frase 7,7:1, títulos 9,0:1, links 9,3:1, faixa 6,7:1, © 7,6:1. O logo é o mesmo (logo-negativo.svg). */
-.mkt-rodape { --rd-fundo: #1D3624; --rd-base: #112017; --rd-caixa: rgba(255, 255, 255, .05); --rd-borda: rgba(198, 254, 50, .2); --rd-icone: #C6FE32; --rd-linha: rgba(255, 255, 255, .1); --rd-texto: #D3DFCD; --rd-titulo: #C6FE32; --rd-link: #EAF1E5; --rd-mudo: #9FB39B; --rd-claro: #E3ECDD; --rd-lima: #C6FE32; --rd-lima-tinta: #16281C; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%234CA02B' stroke-opacity='.16' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 420px 420px, linear-gradient(170deg, #24452D, #1D3624 45%, #16281C); border-radius: 28px 28px 0 0; color: var(--rd-texto); font-family: inherit; }
+.mkt-rodape { --rd-fundo: #1D3624; --rd-base: #112017; --rd-caixa: rgba(255, 255, 255, .05); --rd-borda: rgba(176, 222, 124, .2); --rd-icone: #B0DE7C; --rd-linha: rgba(255, 255, 255, .1); --rd-texto: #D3DFCD; --rd-titulo: #B0DE7C; --rd-link: #EAF1E5; --rd-mudo: #9FB39B; --rd-claro: #E3ECDD; --rd-lima: #B0DE7C; --rd-lima-tinta: #16281C; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%234CA02B' stroke-opacity='.16' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 420px 420px, linear-gradient(170deg, #24452D, #1D3624 45%, #16281C); border-radius: 28px 28px 0 0; color: var(--rd-texto); font-family: inherit; }
 .mkt-rodape :focus-visible { outline-color: var(--rd-lima); }
 .mkt-rodape-in { padding: 64px var(--rd-pad, 40px) 44px; }
 .mkt-rodape-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
@@ -14,7 +14,7 @@
 .mkt-rodape-logo { display: block; height: 44px; width: auto; max-width: 100%; }
 .mkt-rodape-desc { margin: 20px 0 0; font-family: inherit; font-weight: 400; font-size: 18px; line-height: 1.5; color: var(--rd-texto); max-width: 400px; text-wrap: pretty; }
 .mkt-rodape-cta { display: flex; width: fit-content; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 30px; padding: 0 26px; border-radius: 999px; background: var(--rd-lima); color: var(--rd-lima-tinta); font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1; white-space: nowrap; text-decoration: none; }
-.mkt-rodape-cta:hover { background: #D4FE5C; color: var(--rd-lima-tinta); }
+.mkt-rodape-cta:hover { background: #BAE28D; color: var(--rd-lima-tinta); }
 .mkt-rodape-col { position: relative; min-width: 0; padding-top: 8px; }
 .mkt-rodape-tit { margin: 0; font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; color: var(--rd-titulo); }
 .mkt-rodape-tit-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
@@ -29,7 +29,7 @@
 .mkt-rodape-seg p { flex: 1; min-width: 0; margin: 0; font-family: inherit; font-weight: 400; font-size: 16px; line-height: 1.5; color: var(--rd-texto); }
 .mkt-rodape-seg b { font-weight: 700; color: #FFFFFF; }
 .mkt-rodape-seg-link { flex: none; font-family: inherit; font-weight: 600; font-size: 16px; line-height: 1.3; color: var(--rd-lima); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
-.mkt-rodape-seg-link:hover { color: #DCFE80; }
+.mkt-rodape-seg-link:hover { color: #C5E79E; }
 .mkt-rodape-base { background: var(--rd-base); }
 .mkt-rodape-base-in { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; padding: 18px var(--rd-pad, 40px); }
 .mkt-rodape-copy { font-family: inherit; font-weight: 400; font-size: 15px; line-height: 1.4; color: var(--rd-mudo); }

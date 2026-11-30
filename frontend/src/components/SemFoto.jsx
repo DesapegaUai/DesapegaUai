@@ -3,7 +3,7 @@ import { CATEGORIAS } from '../services/categorias.js';
 import '../styles/marketplace-selos.css';
 
 /**
- * Anúncio sem foto: o ícone da categoria no balão verde-limão (prévia de 28/11), no lugar do ícone de imagem.
+ * Anúncio sem foto: o ícone da categoria no balão verde claro (prévia de 28/11), no lugar do ícone de imagem.
  * Nas miniaturas (comparação, lista de compras) fica só o ícone, sem o balão: o CSS de cada uma cuida disso.
  */
 export default function SemFoto({ categoria, tamanho = 44 }) {

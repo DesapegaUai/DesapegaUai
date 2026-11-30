@@ -34,8 +34,8 @@
   .ep-botoes .cad-btn { width: 100%; }
 }
 
-/* Editar perfil no visual novo (prévia de 28/11, opção A): o quadro da foto em crachá verde-limão */
-.ep-conta { border-radius: 22px; background: var(--cracha); box-shadow: 0 8px 20px rgba(120, 170, 10, .2); }
-.ep-avatar { width: 68px; height: 68px; border: 0; border-radius: 24px 24px 24px 8px; background: #16281C; color: #C6FE32; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
+/* Editar perfil no visual novo (prévia de 28/11, opção A): o quadro da foto em crachá verde claro */
+.ep-conta { border-radius: 22px; background: var(--cracha); box-shadow: 0 8px 20px rgba(93, 142, 38, .2); }
+.ep-avatar { width: 68px; height: 68px; border: 0; border-radius: 24px 24px 24px 8px; background: #16281C; color: #B0DE7C; box-shadow: 0 8px 16px rgba(22, 40, 28, .25); }
 .ep-conta p { color: #2D4A22; }
 .ep-foto-botao { display: inline-flex; align-items: center; min-height: 36px; margin-top: 10px; padding: 0 15px; border-radius: 999px; background: #16281C; color: #fff; font-weight: 800; font-size: 14px; }

@@ -431,15 +431,15 @@ html.sem-animacao *::after {
   color: #5c635d;
 }
 
-/* O painel no visual das caixas (prévia de 29/11, opção A, igual a styles/caixa.css): o topo no crachá verde-limão
-   (CaixaTopo), as chaves verde-limão com a bolinha escura e "Traduzir para Libras" escuro com o sinal na bolinha
-   verde-limão. Continua abrindo ao lado dos botões azuis. */
+/* O painel no visual das caixas (prévia de 29/11, opção A, igual a styles/caixa.css): o topo no crachá verde claro
+   (CaixaTopo), as chaves verde claro com a bolinha escura e "Traduzir para Libras" escuro com o sinal na bolinha
+   verde claro. Continua abrindo ao lado dos botões azuis. */
 .acs-painel { padding: 0 18px 16px; border: 0; border-radius: 26px; box-shadow: 0 24px 60px rgba(20, 51, 31, .3); }
 .acs-painel > .caixa-topo { margin: 0 -18px 14px; }
-.acs-opcao[aria-pressed='true'] .acs-chave { background: #C6FE32; box-shadow: inset 0 0 0 1.5px #9BD11A; }
+.acs-opcao[aria-pressed='true'] .acs-chave { background: #B0DE7C; box-shadow: inset 0 0 0 1.5px #7ABA31; }
 .acs-opcao[aria-pressed='true'] .acs-chave::after { background: #16281C; }
 .acs-libras { justify-content: flex-start; gap: 12px; min-height: 50px; padding: 0 20px 0 7px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .25); font-weight: 800; }
 .acs-libras:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); }
-.acs-libras svg { box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 4px; border-radius: 50%; background: #C6FE32; color: #16281C; }
+.acs-libras svg { box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 4px; border-radius: 50%; background: #B0DE7C; color: #16281C; }
 .acs-restaurar { min-height: 46px; margin-top: 8px; background: #fff; box-shadow: inset 0 0 0 1.5px #DCE8D2; color: #16281C; font-weight: 800; }
 .acs-restaurar:not(:disabled):hover { background: #F4F6F1; }

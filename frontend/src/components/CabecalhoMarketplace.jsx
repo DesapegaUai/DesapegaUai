@@ -114,7 +114,7 @@ export default function CabecalhoMarketplace() {
           ref={localRef}
           onClick={() => setMenuCidade(menuCidade ? null : posicaoDoMenu(localRef.current))}
         >
-          {/* tablet: só o pino; computador: o pino verde-limão, o lugar e a setinha, dentro da cápsula da busca */}
+          {/* tablet: só o pino; computador: o pino verde claro, o lugar e a setinha, dentro da cápsula da busca */}
           <span className="topo-pino"><Icone nome="local" tamanho={24} cor="currentColor" espessura={1.7} /></span>
           <span className="topo-cidade-nome" aria-hidden="true">{nomeDaReferencia(local)}</span>
           <Icone nome="seta-baixo" tamanho={16} cor="currentColor" espessura={2} className="topo-cidade-seta" />
@@ -124,7 +124,7 @@ export default function CabecalhoMarketplace() {
         {menuCidade && <MenuCidade posicao={menuCidade} ancoraRef={localRef} onFechar={fecharCidade} />}
 
         {/* a mesma ordem em todas as telas: Início, avisos, mensagens, favoritos e conta; no computador, num dock
-            com o nome embaixo e a bolha verde-limão no da página (styles/topo-do-site.css) */}
+            com o nome embaixo e a bolha verde claro no da página (styles/topo-do-site.css) */}
         <nav className="cab-icones topo-dock" aria-label="Atalhos" style={{ '--i': atalhoAtivo }} data-atalho={atalhoAtivo}>
           <span className="topo-bolha" aria-hidden="true" />
           <Link className={`cab-icone topo-atalho topo-tem-embaixo${atalhoAtivo === 0 ? ' on' : ''}`} to="/" aria-label="Início" title="Início">

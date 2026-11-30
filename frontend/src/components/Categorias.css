@@ -2,7 +2,7 @@
   Categorias: 8 quadros lado a lado acima de 1280; de 901 a 1280, 2 linhas de 4;
   até 900 (tablet e celular) viram botões que rolam para o lado.
   Visual escolhido na prévia de 28/11: cartão branco com sombra leve e o ícone num quadradinho; ao passar o mouse,
-  o cartão sobe um pouco e o quadradinho fica verde-limão, igual aos números do Perfil.
+  o cartão sobe um pouco e o quadradinho fica verde claro, igual aos números do Perfil.
 */
 .categorias {
   display: grid;
@@ -59,7 +59,7 @@
 
 .categoria:hover .categoria__ic,
 .categoria:focus-visible .categoria__ic {
-  background: #c6fe32;
+  background: #B0DE7C;
   color: #16281c;
   transform: rotate(-6deg) scale(1.06);
 }
@@ -119,16 +119,17 @@
   }
 }
 
-/* Tablet e celular: fila de botões que rola na horizontal, encostando nas bordas da tela */
+/* Tablet e celular: fila de botões que rola na horizontal, encostando nas bordas da tela
+   (o respiro lateral é o da página, --inicio-respiro em pages/Home.css) */
 @media (max-width: 900px) {
   .categorias {
-    margin: 0 -16px;
-    padding: 2px 16px 8px;
+    margin: 0 calc(-1 * var(--inicio-respiro));
+    padding: 2px var(--inicio-respiro) 8px;
     display: flex;
     gap: 12px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding-left: 16px;
+    scroll-padding-left: var(--inicio-respiro);
     scrollbar-width: none;
   }
 
