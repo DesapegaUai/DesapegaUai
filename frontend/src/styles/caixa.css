@@ -1,0 +1,116 @@
+/* Caixas que abrem por cima (prévia de 29/11, opção A "crachá verde-limão"): um jeito só para o site inteiro.
+   O topo no crachá verde claro com as ruas, a etiqueta escura e os brilhos do Uai (components/CaixaTopo.jsx);
+   botões: o principal escuro com a bolinha verde claro, o de perigo vermelho com a bolinha clara e o secundário
+   branco; os motivos de denúncia em quadradinhos claros (o escolhido fica vermelho-claro); nos menus, o ícone fica
+   num quadradinho, como no menu Minha conta. No celular a caixa sobe de baixo.
+   As classes antigas (.acoes-*, .denuncia-*) são apelidos destas: o que ainda usa elas acompanha sem mexer. */
+.caixa-topo, .acoes-dialogo > h2:first-child {
+  --caixa-cracha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3C/svg%3E") 0 0 / 380px 380px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 50%, #B0DE7C 100%);
+}
+
+/* ---------------------------------------------------------------- fundo e janela */
+.caixa-fundo, .acoes-fundo, .denuncia-fundo { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(22, 40, 28, .56); }
+.caixa-janela, .denuncia-janela { display: flex; flex-direction: column; width: min(460px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 24px 60px rgba(20, 51, 31, .3); color: #16281C; font-family: inherit; text-align: left; }
+.caixa-corpo, .denuncia-corpo { padding: 18px 22px 22px; overflow-y: auto; overscroll-behavior: contain; }
+/* janela antiga (sem o CaixaTopo): o primeiro título vira o topo no crachá */
+.acoes-dialogo { width: 100%; max-width: 460px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 0 22px 22px; border-radius: 26px; background: #fff; box-shadow: 0 24px 60px rgba(20, 51, 31, .3); color: #16281C; }
+.acoes-dialogo > h2:first-child { margin: 0 -22px; padding: 20px 22px 18px; background: var(--caixa-cracha); font-weight: 800; font-size: 21px; line-height: 1.2; color: #16281C; }
+.acoes-dialogo p { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: #4A544C; overflow-wrap: anywhere; }
+.acoes-dialogo > h2:first-child + p { margin-top: 16px; }
+.acoes-dialogo b { color: #16281C; }
+
+/* ---------------------------------------------------------------- topo no crachá */
+.caixa-topo { position: relative; flex: none; padding: 18px 64px 18px 22px; background: var(--caixa-cracha); color: #16281C; }
+.caixa-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; margin-bottom: 8px; padding: 0 11px; border-radius: 999px; background: #16281C; color: #B0DE7C; font-weight: 800; font-size: 12.5px; line-height: 1; }
+.caixa-tag { max-width: 100%; }
+.caixa-tag-txt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.caixa-titulo, .caixa-topo h2 { margin: 0; font-weight: 800; font-size: 21px; line-height: 1.2; color: #16281C; overflow-wrap: anywhere; }
+.caixa-sub { margin: 5px 0 0; font-size: 14.5px; line-height: 1.45; color: #34452A; overflow-wrap: anywhere; }
+.caixa-brilho { position: absolute; top: 18px; right: 64px; display: flex; width: 13px; height: 17px; color: #16281C; opacity: .45; pointer-events: none; }
+.caixa-brilho .brilhos { width: 13px; height: 17px; }
+.caixa-fechar { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .72); color: #16281C; cursor: pointer; }
+.caixa-fechar:hover { background: #fff; }
+.caixa-fechar:focus-visible { outline: 2px solid #16281C; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- texto */
+.caixa-texto, .denuncia-texto { margin: 0; font-size: 15px; line-height: 1.55; color: #4A544C; overflow-wrap: anywhere; }
+.caixa-texto + .caixa-texto, .denuncia-texto + .denuncia-texto { margin-top: 10px; }
+.caixa-texto b, .denuncia-texto b { color: #16281C; }
+.caixa-nota { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: #6B726C; }
+.caixa-erro, .denuncia-erro { margin: 12px 0 0; font-weight: 600; font-size: 14px; line-height: 1.4; color: #B42318; }
+
+/* ---------------------------------------------------------------- botões */
+.caixa-botoes, .acoes-botoes, .denuncia-botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+/* cada botão ocupa o que o texto pede e eles dividem a sobra; se não couberem lado a lado, um desce */
+.caixa-botoes > *, .acoes-botoes > *, .denuncia-botoes > * { flex: 1 1 auto; }
+.caixa-btn, .acoes-btn, .denuncia-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 20px;
+  border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #DCE8D2; color: #16281C;
+  font: inherit; font-weight: 800; font-size: 15px; line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color .15s ease, box-shadow .15s ease;
+}
+.caixa-btn:hover, .acoes-btn:hover, .denuncia-btn:hover { background: #F4F6F1; color: #16281C; }
+.caixa-btn.escuro, .denuncia-btn.principal, .acoes-btn.ajustar-foto-usar { background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .25); color: #fff; }
+.caixa-btn.perigo, .acoes-btn.perigo, .denuncia-btn.perigo { background: #B42318; box-shadow: 0 10px 22px rgba(180, 35, 24, .22); color: #fff; }
+.caixa-btn.escuro:hover, .denuncia-btn.principal:hover, .acoes-btn.ajustar-foto-usar:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); color: #fff; }
+.caixa-btn.perigo:hover, .acoes-btn.perigo:hover, .denuncia-btn.perigo:hover { background: #B42318; box-shadow: 0 12px 26px rgba(180, 35, 24, .3); color: #fff; }
+.caixa-btn:has(> .caixa-bola) { padding-left: 7px; }
+.caixa-btn.pequeno { flex: none; min-height: 40px; padding: 0 16px; font-size: 14px; }
+.caixa-btn:disabled, .acoes-btn:disabled, .denuncia-btn:disabled { opacity: .55; box-shadow: none; cursor: not-allowed; }
+.caixa-btn:focus-visible, .acoes-btn:focus-visible, .denuncia-btn:focus-visible { outline: 2px solid #16281C; outline-offset: 2px; }
+.caixa-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #B0DE7C; color: #16281C; }
+.perigo .caixa-bola { background: rgba(255, 255, 255, .2); color: #fff; }
+
+/* ---------------------------------------------------------------- motivos (denúncia) e campo */
+.caixa-motivos, .denuncia-motivos { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; }
+.caixa-motivo, .denuncia-motivo { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border: 0; border-radius: 16px; background: #F6F8F3; cursor: pointer; transition: background-color .15s ease, box-shadow .15s ease; }
+.caixa-motivo:hover, .denuncia-motivo:hover { box-shadow: inset 0 0 0 1.5px #DCE8D2; }
+.caixa-motivo.on, .denuncia-motivo.on { background: #FFF1EF; box-shadow: inset 0 0 0 1.5px #EBA59D; }
+.caixa-motivo input, .denuncia-motivo input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: #B42318; }
+.caixa-motivo span, .denuncia-motivo span { display: grid; gap: 2px; min-width: 0; }
+.caixa-motivo b, .denuncia-motivo b { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+.caixa-motivo i, .denuncia-motivo i { font-style: normal; font-size: 12.5px; line-height: 1.4; color: #6B726C; }
+.caixa-campo, .denuncia-campo { display: grid; gap: 6px; margin-top: 14px; }
+.caixa-campo > span, .denuncia-campo > span { font-weight: 700; font-size: 14px; }
+.caixa-campo textarea, .denuncia-campo textarea { box-sizing: border-box; width: 100%; min-height: 84px; padding: 11px 13px; border: 0; border-radius: 14px; background: #F6F8F3; box-shadow: inset 0 0 0 1.5px #E4EADF; font: inherit; font-size: 16px; line-height: 1.45; color: inherit; resize: vertical; }
+.caixa-campo textarea:focus, .denuncia-campo textarea:focus { outline: 2px solid #3E8B22; outline-offset: 1px; background: #fff; }
+.caixa-campo small, .denuncia-campo small { justify-self: end; font-size: 12px; color: #9AA39B; }
+
+/* ---------------------------------------------------------------- menus e listas: o ícone no quadradinho */
+.caixa-menu, .acoes-menu { position: fixed; z-index: 70; width: 268px; max-width: calc(100vw - 16px); padding: 8px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgba(176, 222, 124, .6), 0 18px 44px rgba(20, 51, 31, .22); }
+.caixa-item, .acoes-menu a, .acoes-menu button {
+  display: flex; align-items: center; gap: 11px; width: 100%; min-height: 52px; padding: 6px 12px 6px 6px; border: 0; border-radius: 16px;
+  background: none; color: #16281C; font: inherit; font-weight: 700; font-size: 14.5px; line-height: 1.25; text-align: left; text-decoration: none; cursor: pointer;
+}
+.caixa-item-ic, .acoes-menu a > svg:first-child, .acoes-menu button > svg:first-child { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 10px; border-radius: 13px; background: #F4F6F1; color: #3E8B22; transition: background-color .15s ease; }
+.caixa-item-ic { padding: 0; }
+.caixa-item:hover, .acoes-menu a:hover, .acoes-menu button:hover { background: #F4F6F1; color: #16281C; }
+.caixa-item:hover .caixa-item-ic, .acoes-menu a:hover > svg:first-child, .acoes-menu button:hover > svg:first-child { background: #B0DE7C; color: #16281C; stroke: #16281C; }
+.caixa-item.perigo, .acoes-menu .perigo, .acoes-menu .perigo:hover { color: #B42318; }
+.caixa-item.perigo .caixa-item-ic, .acoes-menu .perigo > svg:first-child, .acoes-menu .perigo:hover > svg:first-child { background: #FFF1EF; color: #B42318; stroke: #B42318; }
+.caixa-item.perigo:hover, .acoes-menu .perigo:hover { background: #FFF6F4; }
+.caixa-item:focus-visible, .acoes-menu a:focus-visible, .acoes-menu button:focus-visible { outline: 2px solid #3E8B22; outline-offset: -2px; }
+.caixa-item:disabled, .acoes-menu button:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------------------------------------------------------------- chave (liga/desliga) */
+.caixa-chave { flex: none; position: relative; width: 48px; height: 28px; margin: 0; border-radius: 999px; background: #D8DCD3; appearance: none; -webkit-appearance: none; cursor: pointer; transition: background-color .15s ease; }
+.caixa-chave::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: left .15s ease, background-color .15s ease; }
+.caixa-chave:checked, .caixa-chave[aria-checked="true"] { background: #B0DE7C; box-shadow: inset 0 0 0 1.5px #7ABA31; }
+.caixa-chave:checked::after, .caixa-chave[aria-checked="true"]::after { left: 23px; background: #16281C; }
+.caixa-chave:focus-visible { outline: 2px solid #16281C; outline-offset: 2px; }
+.caixa-chave:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------------------------------------------------------------- no celular: a caixa sobe de baixo */
+@media (max-width: 600px) {
+  .caixa-fundo, .acoes-fundo, .denuncia-fundo { align-items: flex-end; padding: 0; }
+  .caixa-janela, .denuncia-janela, .acoes-dialogo { width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 26px 26px 0 0; }
+  .caixa-janela::before, .denuncia-janela::before { content: ''; position: absolute; left: 50%; z-index: 2; width: 44px; height: 5px; margin: 7px 0 0 -22px; border-radius: 3px; background: rgba(22, 40, 28, .22); }
+  .caixa-janela, .denuncia-janela { position: relative; }
+  .caixa-topo { padding-top: 24px; }
+  .caixa-botoes, .acoes-botoes, .denuncia-botoes { flex-direction: column-reverse; }
+  .caixa-btn, .acoes-btn, .denuncia-btn { width: 100%; }
+  .caixa-btn.pequeno { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caixa-btn, .caixa-motivo, .caixa-item, .caixa-chave, .caixa-chave::after { transition: none; }
+}

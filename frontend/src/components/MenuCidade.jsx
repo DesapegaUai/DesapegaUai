@@ -28,8 +28,8 @@ const Marcado = () => (
 /**
  * Menu do botão de localização: usar o GPS (com a permissão do navegador), escolher o raio e,
  * sem GPS, escolher a cidade e o bairro entre os 142 municípios da Zona da Mata mineira.
- * No visual novo (prévia de 28/11): o "Usar minha localização" escuro com o pino verde-limão, a distância num
- * trilho com a bolha verde-limão que desliza, a cidade escolhida em verde-limão com o ✓ e o bairro numa lista
+ * No visual novo (prévia de 28/11): o "Usar minha localização" escuro com o pino verde claro, a distância num
+ * trilho com a bolha verde claro que desliza, a cidade escolhida em verde claro com o ✓ e o bairro numa lista
  * nossa, com busca e a "zona rural" numa etiqueta (no lugar da lista cinza do sistema).
  */
 export default function MenuCidade({ posicao, ancoraRef, onFechar }) {

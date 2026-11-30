@@ -31,13 +31,24 @@
 .bus-grade.atualizando { opacity: .6; transition: opacity .15s ease; }
 .bus-vazio a.ampliar-raio { display: inline-flex; align-items: center; color: #fff; text-decoration: none; }
 
-/* visual novo (prévia de 28/11): o título em crachá ocupa a linha e o "Ordenar" fica ao lado; o aviso de nada
+/* visual novo (prévia de 28/11): o título ocupa a linha e o "Ordenar" fica ao lado; o aviso de nada
    encontrado vira um cartão com o balão */
 .bus-cabeca { align-items: center; }
 .bus-cabeca > :first-child { flex: 1 1 420px; min-width: 0; }
+/* com o título simples (proposta de 30/11), a distância do caminho vai para a cabeça inteira: assim o "Ver no mapa"
+   e o "Ordenar" ficam na mesma altura */
+.bus-cabeca { margin-top: 12px; }
+.bus-cabeca .titulo-pagina.cracha { margin-top: 0; }
+/* as listagens com as abas de categoria (categoria, busca e todos os anúncios; as três usam este arquivo): no
+   computador e no tablet o caminho fica a 22 px das abas, e não a 40, e a grade a 20 px das etiquetas, e não a 32,
+   como na proposta de 30/11 (os anúncios sobem); no celular continua como era */
+@media (min-width: 601px) {
+  .conteudo.pag-listagem { padding-top: 22px; }
+  .pag-listagem .corpo { margin-top: var(--e5); }
+}
 .bus-vazio { border: 0; border-radius: 26px; background: var(--sup); box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
 .bus-vazio a:not(.ampliar-raio) { border: 0; background: #F1F4EC; font-weight: 700; }
-.bus-vazio a:not(.ampliar-raio):hover { background: #C6FE32; color: #16281C; }
+.bus-vazio a:not(.ampliar-raio):hover { background: #B0DE7C; color: #16281C; }
 
 /* a busca corrigiu uma palavra ("geladera" virou "geladeira"): o aviso de qual texto valeu */
 .bus-corrigida { margin: 0 0 var(--e4); padding: 10px 14px; border-radius: 14px; background: #F6F8F3; font-size: 15px; color: var(--texto-2); }

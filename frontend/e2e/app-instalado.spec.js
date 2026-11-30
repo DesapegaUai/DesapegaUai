@@ -127,6 +127,14 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
         else if (viu && window.carregamentoSaiuEm === null) window.carregamentoSaiuEm = performance.now()
       }).observe(document, { childList: true, subtree: true })
     })
+    // a tela sai quando o site já sabe quem está logado e a carinha já sorriu uma vez. Essa resposta fica
+    // segurada até a foto ser tirada: num computador mais lento a tela saía no meio da conferência
+    let avisarOSite
+    const fotoTirada = new Promise((pronto) => { avisarOSite = pronto })
+    await pagina.route('**/api/auth/sessao', async (rota) => {
+      await fotoTirada
+      await rota.continue()
+    })
     await pagina.goto('/')
     const tela = pagina.locator('#carregamento')
     await expect(pagina.locator('html')).toHaveClass(/carinha-pronta/)
@@ -150,12 +158,16 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
     const fora = await pesoForaDoMeio(pagina, `data:image/png;base64,${foto.toString('base64')}`, { claro: true })
     expect(Math.abs(fora.x)).toBeLessThan(1)
     expect(Math.abs((fora.y / 100) * TELA_DO_CELULAR.height + 13)).toBeLessThan(2)
+
+    // agora o site fica pronto (sabe quem está logado) e a carinha volta a se mexer do começo do sorriso
+    const siteProntoEm = await pagina.evaluate(() => performance.now())
+    avisarOSite()
     await pagina.evaluate(() => document.getAnimations().forEach((animacao) => animacao.play()))
 
     // fica até a carinha sorrir uma vez (1,7 s), mesmo com o site já pronto
     await expect(tela).toHaveCount(0, { timeout: 6000 })
-    // (folga: a animação começa um pouco antes da primeira pintura que o navegador anota)
-    expect(await pagina.evaluate(() => window.carregamentoSaiuEm - performance.getEntriesByName('first-paint')[0].startTime)).toBeGreaterThanOrEqual(1700 + 250 - 150)
+    // (folga: o relógio da animação e o da página não batem no milésimo)
+    expect(await pagina.evaluate((siteProntoEm) => window.carregamentoSaiuEm - siteProntoEm, siteProntoEm)).toBeGreaterThanOrEqual(1700 + 250 - 150)
 
     // recarregar (puxar a tela para baixo) não é abrir o app: abre direto, sem a tela de carregamento
     await pagina.reload({ waitUntil: 'commit' })

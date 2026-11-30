@@ -17,7 +17,7 @@ import SeloMensagens from './SeloMensagens.jsx';
 import '../styles/marketplace-perfil.css';
 import '../styles/topo-do-site.css';
 
-// o menu da conta (a foto no topo do computador); o da página aberta fica verde-limão, como no ☰ do celular
+// o menu da conta (a foto no topo do computador); o da página aberta fica verde claro, como no ☰ do celular
 const ATALHOS_DA_CONTA = [
   { para: '/', icone: 'inicio', titulo: 'Início', texto: 'Voltar para a página inicial', ativo: (p) => p === '/' },
   { para: '/perfil', icone: 'perfil', titulo: 'Meu perfil', texto: 'Suas informações e avaliações', ativo: (p) => p.startsWith('/perfil') },
@@ -152,7 +152,7 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
         </div>
         {menuCidade && <MenuCidade posicao={menuCidade} ancoraRef={localRef} onFechar={fecharCidade} />}
         {/* a mesma ordem em todas as telas: Início, avisos, mensagens, favoritos, conta e Anunciar; no computador,
-            num dock com o nome embaixo e a bolha verde-limão no da página (styles/topo-do-site.css) */}
+            num dock com o nome embaixo e a bolha verde claro no da página (styles/topo-do-site.css) */}
         <div className="tacts">
           <nav className="topo-dock" aria-label="Atalhos" style={{ '--i': atalhoAtivo }} data-atalho={atalhoAtivo}>
           <span className="topo-bolha" aria-hidden="true" />
@@ -185,7 +185,7 @@ export default function LayoutPainel({ classeMain = '', foto = null, children })
               <Icone nome="seta-baixo" tamanho={18} cor="#6B726C" espessura={1.7} />
             </button>
             {menuPerfilAberto && (
-              // no visual novo (prévia de 29/11, opção A): o crachá verde-limão com a foto no balão e os brilhos
+              // no visual novo (prévia de 29/11, opção A): o crachá verde claro com a foto no balão e os brilhos
               // do "Uai", igual ao ☰ do celular; as cores dos ícones vêm do CSS (currentColor)
               <div className="me-menu" id="menu-perfil-cabecalho" aria-label="Menu do perfil">
                 <div className="me-menu-conta">

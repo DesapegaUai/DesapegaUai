@@ -8,6 +8,7 @@ import { registrar } from '../utils/log.js'
 import { lerId } from '../utils/validacao.js'
 import { lerPaginacao, lerRaio } from '../validations/localizacaoValidation.js'
 import * as push from './pushService.js'
+import { MAXIMO_DE_APARELHOS, ehServicoDePush } from '../utils/push.js'
 
 const formatarPreco = (preco) => Number(preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
@@ -67,8 +68,9 @@ export async function avisarMensagemNova(mensagem, participantes) {
     if (!destinatarios.length) return
     const nome = mensagem.remetente?.nome ?? null
     const foto = mensagem.remetente?.foto_url ?? null
-    // O conteúdo da mensagem NÃO vai na notificação (29/11): ela aparece na tela bloqueada, passa pelo serviço
-    // de push do navegador e, com a criptografia do chat, o servidor nem deve ler o texto. Vai só o tipo.
+    // O conteúdo da mensagem NÃO vai na notificação (29/11): ela aparece na tela bloqueada e passa pelo serviço
+    // de push do navegador (Google, Mozilla, Apple ou Microsoft). Vai só o tipo da mensagem.
+    // (O chat não é criptografado de ponta a ponta: o servidor guarda o texto e a moderação confere.)
     const texto = mensagem.foto ? '📷 Mandou uma foto' : mensagem.video ? '🎥 Mandou um vídeo' : mensagem.audio ? '🎤 Mandou um áudio' : 'Mandou uma mensagem'
     for (const id of destinatarios) {
       const preferencias = await repo.buscarPreferencias(id)
@@ -169,6 +171,7 @@ function lerInscricao(corpo) {
     throw erroHttp(400, 'Inscrição de push inválida: falta o endpoint.')
   }
   if (url.protocol !== 'https:' || endpoint.length > 1000) throw erroHttp(400, 'Inscrição de push inválida: o endpoint precisa ser HTTPS.')
+  if (!ehServicoDePush(endpoint)) throw erroHttp(400, 'Inscrição de push inválida: o endpoint não é de um serviço de notificações de navegador.')
   if (typeof p256dh !== 'string' || !/^[A-Za-z0-9_-]{40,200}={0,2}$/.test(p256dh)) throw erroHttp(400, 'Inscrição de push inválida: chave p256dh.')
   if (typeof auth !== 'string' || !/^[A-Za-z0-9_-]{10,100}={0,2}$/.test(auth)) throw erroHttp(400, 'Inscrição de push inválida: chave auth.')
   return { endpoint, p256dh, auth }
@@ -181,6 +184,8 @@ export async function inscreverAparelho(usuarioId, corpo, sessaoId = null) {
     throw e
   }
   await repo.salvarInscricao(usuarioId, lerInscricao(corpo), sessaoId)
+  // uma conta não acumula aparelhos sem fim (cada aviso vira um pedido de saída por aparelho)
+  await repo.manterSoOsMaisNovos(usuarioId, MAXIMO_DE_APARELHOS)
   registrar('push.aparelho_inscrito', { usuario_id: usuarioId })
 }
 

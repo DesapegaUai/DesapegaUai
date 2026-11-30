@@ -106,6 +106,13 @@ describe('Compromisso nas entregas', () => {
     conversaId = (await chamar('POST', '/conversas', { cookie: comprador, json: { anuncio_id: anuncio.dados.id } })).dados.conversa.id
     assert.equal((await chamar('POST', `/conversas/${conversaId}/comparecimento`, { cookie: comprador, json: { compareceu: true } })).status, 409)
     await chamar('PATCH', `/anuncios/${anuncio.dados.id}/status`, { cookie: vendedor, json: { status: 'vendido' } })
+    // só abrir a conversa não basta: sem os dois terem conversado, ninguém mexe na taxa do outro
+    const semConversar = await chamar('POST', `/conversas/${conversaId}/comparecimento`, { cookie: comprador, json: { compareceu: false } })
+    assert.equal(semConversar.status, 409)
+    assert.match(semConversar.dados.erro, /conversarem pelo chat/)
+    assert.equal((await chamar('POST', `/conversas/${conversaId}/mensagens`, { cookie: comprador, json: { texto: 'Oi! A mesa ainda está disponível?' } })).status, 201)
+    assert.equal((await chamar('POST', `/conversas/${conversaId}/comparecimento`, { cookie: comprador, json: { compareceu: false } })).status, 409, 'só um lado falou')
+    assert.equal((await chamar('POST', `/conversas/${conversaId}/mensagens`, { cookie: vendedor, json: { texto: 'Está sim, pode vir buscar.' } })).status, 201)
     assert.equal((await chamar('POST', `/conversas/${conversaId}/comparecimento`, { cookie: await entrar(1), json: { compareceu: true } })).status, 403)
     assert.equal((await chamar('POST', `/conversas/${conversaId}/comparecimento`, { cookie: comprador, json: { compareceu: 'sim' } })).status, 400)
     assert.equal((await chamar('GET', `/conversas/${conversaId}/comparecimento`, { cookie: comprador })).dados.comparecimento, null)

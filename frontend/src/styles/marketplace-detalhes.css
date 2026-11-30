@@ -114,33 +114,29 @@
 .det-vazio.nao-encontrada { max-width: 620px; margin: 36px auto; padding: 48px 24px; border-radius: 28px; background: var(--sup); box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
 .det-vazio .nao-encontrada-voltar { margin-top: 12px; padding: 0 7px 0 22px; color: #fff; }
 
-/* A página do anúncio no visual novo (prévia de 28/11, opção A "Caixa branca com a etiqueta"): o preço na
-   etiqueta verde-limão com o furinho, o Conversar escuro com o balãozinho na bolinha, a foto do vendedor no
-   balão verde-limão, os detalhes em quadrinhos claros e os avisos de segurança com os quadradinhos */
+/* A página do anúncio no visual novo (prévia de 28/11, opção A "Caixa branca com a etiqueta"): o Conversar escuro
+   com o balãozinho na bolinha, a foto do vendedor no balão verde claro, os detalhes em quadrinhos claros e os
+   avisos de segurança com os quadradinhos. O preço saiu da etiqueta e virou texto forte (proposta de 30/11):
+   32 px, um pouco maior que o título, no computador e no celular, como nas imagens 4 e 8 */
 .det-bloco { border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
 .det-foto { border-radius: 26px; }
 .det-miniaturas button { border-radius: 14px; }
-.det-miniaturas button.on { border-color: #16281C; box-shadow: 0 0 0 3px #C6FE32; }
+.det-miniaturas button.on { border-color: #16281C; box-shadow: 0 0 0 3px #B0DE7C; }
 .det-preco { display: flex; }
-.det-preco .preco-tag { height: 46px; padding: 0 18px 0 30px; font-size: 28px; clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); }
-.det-preco .preco-tag::before { left: 13px; width: 8px; height: 8px; margin-top: -4px; }
+.det-preco .preco-tag { font-size: 32px; }
 .det-btn { min-height: 56px; border: 1.5px solid #DCE8D2; border-radius: 999px; font-weight: 800; }
 .det-btn:hover { background: #F4F8EF; }
 .det-btn.solido { gap: 12px; padding: 0 22px 0 8px; border: 0; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); color: #fff; }
 .det-btn.solido:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .3); color: #fff; }
 .det-btn.solido:disabled { background: var(--linha-forte); box-shadow: none; color: var(--texto-2); }
-.det-btn-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #C6FE32; }
+.det-btn-bola { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #B0DE7C; }
 .det-btn.solido:disabled .det-btn-bola { background: rgba(255, 255, 255, .6); }
-.det-btn.salvo { border-color: #C6FE32; background: #C6FE32; color: #16281C; }
-.det-btn.salvo:hover { background: #C6FE32; }
+.det-btn.salvo { border-color: #B0DE7C; background: #B0DE7C; color: #16281C; }
+.det-btn.salvo:hover { background: #B0DE7C; }
 .det-dados { gap: 10px; }
 .det-dados > div { padding: 12px 14px; border-radius: 16px; background: #F6F8F3; }
-.det-avatar { border-radius: 22px 22px 22px 7px; background: #C6FE32; color: #16281C; }
+.det-avatar { border-radius: 22px 22px 22px 7px; background: #B0DE7C; color: #16281C; }
 .det-privado { background: #F6F8F3; }
-.det-privado-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-top: -4px; border-radius: 50%; background: #C6FE32; }
+.det-privado-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-top: -4px; border-radius: 50%; background: #B0DE7C; }
 .det-seguranca li { align-items: center; }
 .det-seg-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px; background: #F2F5EE; }
-@media (max-width: 600px) {
-  .det-preco .preco-tag { height: 40px; padding: 0 15px 0 26px; font-size: 24px; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
-  .det-preco .preco-tag::before { left: 11px; width: 7px; height: 7px; margin-top: -3.5px; }
-}

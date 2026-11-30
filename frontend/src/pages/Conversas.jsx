@@ -735,7 +735,7 @@ export default function Conversas() {
 
       <div className={`conv-corpo${id ? ' aberta' : ''}`}>
         <section className="lista-conv" aria-label="Lista de conversas">
-          {/* celular: o cabeçalho vivo, verde-limão, com a carinha (no computador o painel da direita faz esse papel) */}
+          {/* celular: o cabeçalho vivo, verde claro, com a carinha (no computador o painel da direita faz esse papel) */}
           <div className="heroi-prosa">
             <div className="heroi-titulo" aria-hidden="true"><span>Mensagens</span><small>suas prosas com a vizinhança</small></div>
             <div className="heroi-saudacao">

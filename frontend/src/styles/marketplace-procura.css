@@ -1,10 +1,10 @@
 /* Procura-se: formulário à esquerda e lista de pedidos à direita (mesmos cartões e campos do cadastro de anúncio). */
-/* o crachá verde-limão com as ruas e a lupa no quadradinho escuro (visual novo, 28/11) */
-.pro-cracha { display: flex; align-items: flex-start; gap: 16px; margin: 0 0 24px; padding: 20px 22px; border-radius: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(160deg, #EFFDC4 0%, #D9FE78 55%, #C6FE32 100%); box-shadow: 0 10px 26px rgba(120, 170, 10, .22); }
-.pro-cracha-ic { flex: none; width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #16281C; color: #C6FE32; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
+/* o crachá verde claro com as ruas e a lupa no quadradinho escuro (visual novo, 28/11) */
+.pro-cracha { display: flex; align-items: flex-start; gap: 16px; margin: 0 0 24px; padding: 20px 22px; border-radius: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%232E6A19' stroke-opacity='.12' stroke-linecap='round'%3E%3Cpath stroke-width='10' d='M-10 120C80 100 150 140 240 118S380 70 430 96'/%3E%3Cpath stroke-width='6' d='M60 -10C70 90 40 170 70 260S110 380 96 430'/%3E%3Cpath stroke-width='6' d='M300 -10c-20 80 10 150-8 230s30 140 20 210'/%3E%3Cpath stroke-width='4' d='M-10 300c90 10 160-30 250-10s130 40 190 20'/%3E%3C/svg%3E") 0 0 / 360px 360px, linear-gradient(160deg, #E1EFD2 0%, #C2E599 55%, #B0DE7C 100%); box-shadow: 0 10px 26px rgba(93, 142, 38, .22); }
+.pro-cracha-ic { flex: none; width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #16281C; color: #B0DE7C; box-shadow: 0 6px 14px rgba(22, 40, 28, .25); }
 .pro-cracha-txt { flex: 1; min-width: 0; }
 .pro-cracha .titulo-pagina { margin: 0; }
-.pro-cracha .titulo-selo { background: #16281C; color: #C6FE32; }
+.pro-cracha .titulo-selo { background: #16281C; color: #B0DE7C; }
 .pro-intro { max-width: 760px; margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: #34452A; }
 @media (max-width: 600px) {
   .pro-cracha { gap: 12px; padding: 16px; border-radius: 22px; }

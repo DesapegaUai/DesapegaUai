@@ -46,7 +46,7 @@ export default function Busca() {
   }
 
   return (
-    <LayoutMarketplace>
+    <LayoutMarketplace classeConteudo="pag-listagem">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
       <nav aria-label="Você está em">
         <ol className="trilha">
@@ -58,7 +58,6 @@ export default function Busca() {
 
       <div className="bus-cabeca">
         <div className="titulo-pagina cracha">
-          <span className="cracha-ic" aria-hidden="true"><Icone nome="busca" tamanho={30} cor="currentColor" espessura={1.8} /></span>
           <h1 className="t-titulo-1">{termo ? <>Resultados para “{termo}”</> : 'Anúncios perto de você'}</h1>
           <Link className="titulo-acao" to={`/mapa${termo ? `?q=${encodeURIComponent(termo)}` : ''}`}><Icone nome="local" tamanho={17} cor="currentColor" espessura={1.8} />Ver no mapa</Link>
         </div>

@@ -9,23 +9,23 @@
 .carinha-uai.viva .cu-b3 { animation-delay: .4s; }
 .brilhos { display: block; flex: none; }
 
-/* a IA do DesapegaUai nos blocos maiores (comparação e sugestão de preço): a carinha Uai no balão verde-limão,
+/* a IA do DesapegaUai nos blocos maiores (comparação e sugestão de preço): a carinha Uai no balão verde claro,
    escolhida em 28/11. Os seletores repetem a classe do bloco para valer mais que o verde antigo deles. */
 .ia-uai, .ia-bloco.ia-uai, .cad-sugestao-ia.ia-uai {
   flex: none; display: grid; place-items: center; overflow: hidden;
   border-radius: 34% 34% 34% 12%;
-  background: #C6FE32; color: #16281C;
-  box-shadow: 0 8px 18px rgba(150, 200, 20, .45);
+  background: #B0DE7C; color: #16281C;
+  box-shadow: 0 8px 18px rgba(114, 174, 46, .45);
 }
 .ia-uai .carinha-uai { width: 98%; height: 98%; }
 
-/* telas vazias no visual novo (Meus anúncios, Favoritos): a carinha no balão verde-limão e o botão escuro com o
-   ícone na bolinha verde-limão */
-.vazio-balao { flex: none; width: 76px; height: 68px; margin-bottom: 4px; border-radius: 24px 24px 24px 8px; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; box-shadow: 0 10px 22px rgba(150, 200, 20, .4); }
+/* telas vazias no visual novo (Meus anúncios, Favoritos): a carinha no balão verde claro e o botão escuro com o
+   ícone na bolinha verde claro */
+.vazio-balao { flex: none; width: 76px; height: 68px; margin-bottom: 4px; border-radius: 24px 24px 24px 8px; display: flex; align-items: center; justify-content: center; background: #B0DE7C; color: #16281C; box-shadow: 0 10px 22px rgba(114, 174, 46, .4); }
 .vazio-balao .carinha-uai { width: 64px; height: 64px; }
 .botao-escuro { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 20px 0 7px; border-radius: 999px; background: #16281C; color: #fff; font-weight: 800; font-size: 15px; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 22px rgba(22, 40, 28, .25); transition: box-shadow .2s ease; }
 .botao-escuro:hover, .botao-escuro:focus-visible { color: #fff; box-shadow: 0 12px 26px rgba(22, 40, 28, .32); }
-.botao-escuro-bola { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; }
+.botao-escuro-bola { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #B0DE7C; color: #16281C; }
 
 @keyframes cu-sorrir { 0%, 100% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(1.06) scaleY(1.35); } }
 @keyframes cu-pulinho { 0%, 40%, 100% { transform: translateY(0); } 20% { transform: translateY(-55%); } 30% { transform: translateY(0); } 35% { transform: translateY(-18%); } }

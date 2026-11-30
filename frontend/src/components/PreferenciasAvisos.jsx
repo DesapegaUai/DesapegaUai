@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Icone from './IconeMarketplace.jsx';
+import CaixaTopo from './CaixaTopo.jsx';
 import ContextoNotificacoes from './NotificacoesAnunciosContext.js';
 import useGaveta from '../hooks/useGaveta.js';
 import { bairrosDaCidade, listarCidades, nomeDoBairro } from '../services/locais.js';
@@ -48,16 +48,11 @@ export default function PreferenciasAvisos({ onFechar }) {
 
   return createPortal(
     <div className="telas-marketplace">
-      <div className="pref-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
-        <div className="pref-janela" role="dialog" aria-modal="true" aria-labelledby="pref-titulo">
-          <div className="pref-topo">
-            <h2 id="pref-titulo">Notificações</h2>
-            <button type="button" className="pref-fechar" aria-label="Fechar" onClick={onFechar} ref={fecharRef}>
-              <Icone nome="fechar" tamanho={20} cor="#16281C" />
-            </button>
-          </div>
+      <div className="caixa-fundo pref-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
+        <div className="caixa-janela pref-janela" role="dialog" aria-modal="true" aria-labelledby="pref-titulo">
+          <CaixaTopo id="pref-titulo" titulo="Notificações" etiqueta="Avisos" icone="sino" sub="As mudanças são salvas na hora." onFechar={onFechar} fecharRef={fecharRef} />
 
-          <div className="pref-corpo">
+          <div className="caixa-corpo pref-corpo">
             <div className="pref-linha">
               <span>
                 <b>Avisar anúncios novos</b>
@@ -127,7 +122,7 @@ export default function PreferenciasAvisos({ onFechar }) {
               </button>
             </div>
 
-            <p className="pref-nota">As mudanças são salvas na hora. Ao desligar os avisos de anúncios, os que já tinham chegado saem da sua caixa de notificações.</p>
+            <p className="pref-nota">Ao desligar os avisos de anúncios, os que já tinham chegado saem da sua caixa de notificações.</p>
           </div>
         </div>
       </div>

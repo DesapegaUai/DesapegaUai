@@ -21,7 +21,8 @@ import '../styles/marketplace-acoes.css';
 import '../styles/marketplace-avaliacao.css';
 import PreferenciasAvisos from '../components/PreferenciasAvisos.jsx';
 import AparelhosConectados from '../components/AparelhosConectados.jsx';
-import { CarinhaUai } from '../components/CarinhaUai.jsx';
+import { Brilhos, CarinhaUai } from '../components/CarinhaUai.jsx';
+import CaixaTopo from '../components/CaixaTopo.jsx';
 import SeloVinculo from '../components/SeloVinculo.jsx';
 import { motivoSemPush } from '../services/push.js';
 
@@ -255,19 +256,22 @@ export default function Perfil() {
       {segurancaAberta && <AparelhosConectados onFechar={fecharSeguranca} onAviso={avisar} />}
       {privacidadeAberta && createPortal(
         <div className="telas-marketplace">
-          <div className="acoes-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget && !excluindoConta) setPrivacidadeAberta(false); }}>
-            <div className="acoes-dialogo" role="dialog" aria-modal="true" aria-labelledby="privacidade-titulo" aria-describedby="privacidade-texto">
-              <h2 id="privacidade-titulo">Privacidade e seus dados</h2>
-              <p id="privacidade-texto">
-                Seu telefone e seu e-mail não aparecem para outros usuários, e o ponto dos seus anúncios no mapa é aproximado.
-                Você pode excluir a sua conta quando quiser: os anúncios, as fotos, as conversas e as avaliações saem do
-                DesapegaUai e <b>não dá para desfazer</b>.
-              </p>
-              <div className="acoes-botoes">
-                <button type="button" className="acoes-btn" disabled={excluindoConta} onClick={() => setPrivacidadeAberta(false)}>Fechar</button>
-                <button type="button" className="acoes-btn perigo" disabled={excluindoConta} onClick={excluirMinhaConta}>
-                  {excluindoConta ? 'Excluindo…' : 'Excluir minha conta'}
-                </button>
+          <div className="caixa-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget && !excluindoConta) setPrivacidadeAberta(false); }}>
+            <div className="caixa-janela" role="dialog" aria-modal="true" aria-labelledby="privacidade-titulo" aria-describedby="privacidade-texto">
+              <CaixaTopo id="privacidade-titulo" titulo="Privacidade e seus dados" etiqueta="Seus dados" icone="escudo" />
+              <div className="caixa-corpo">
+                <p id="privacidade-texto" className="caixa-texto">
+                  Seu telefone e seu e-mail não aparecem para outros usuários, e o ponto dos seus anúncios no mapa é aproximado.
+                  Você pode excluir a sua conta quando quiser: os anúncios, as fotos, as conversas e as avaliações saem do
+                  DesapegaUai e <b>não dá para desfazer</b>.
+                </p>
+                <div className="caixa-botoes">
+                  <button type="button" className="caixa-btn" disabled={excluindoConta} onClick={() => setPrivacidadeAberta(false)}>Fechar</button>
+                  <button type="button" className="caixa-btn perigo" disabled={excluindoConta} onClick={excluirMinhaConta}>
+                    <span className="caixa-bola" aria-hidden="true"><Icone nome="lixeira" tamanho={18} cor="currentColor" espessura={2} /></span>
+                    {excluindoConta ? 'Excluindo…' : 'Excluir minha conta'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -344,41 +348,44 @@ export default function Perfil() {
           </div>
         </section>
         {fotoMenuAberto && (
-          <div className="foto-acoes-fundo" onClick={(evento) => {
+          <div className="caixa-fundo foto-acoes-fundo" onClick={(evento) => {
             if (evento.target === evento.currentTarget) setFotoMenuAberto(false);
           }}>
-            <section className="foto-acoes" role="dialog" aria-modal="true" aria-labelledby="foto-acoes-titulo">
-              <button type="button" className="foto-acoes-fechar" aria-label="Fechar opções da foto" onClick={() => setFotoMenuAberto(false)}>
-                <Icone nome="fechar" tamanho={18} cor="#526052" />
-              </button>
-              <div className="foto-acoes-cab">
-                <span className="foto-acoes-avatar">
-                  {perfil.foto_url ? <img src={perfil.foto_url} alt="" /> : perfil.iniciais}
-                </span>
-                <span>
-                  <h2 id="foto-acoes-titulo">Foto do perfil</h2>
-                  <p>Personalize sua conta com uma imagem.</p>
-                </span>
+            <section className="caixa-janela foto-acoes" role="dialog" aria-modal="true" aria-labelledby="foto-acoes-titulo">
+              <div className="caixa-topo">
+                <div className="foto-acoes-cab">
+                  <span className="foto-acoes-avatar">
+                    {perfil.foto_url ? <img src={perfil.foto_url} alt="" /> : perfil.iniciais}
+                  </span>
+                  <span>
+                    <h2 id="foto-acoes-titulo" className="caixa-titulo">Foto do perfil</h2>
+                    <p className="caixa-sub">Personalize sua conta com uma imagem.</p>
+                  </span>
+                </div>
+                <span className="caixa-brilho" aria-hidden="true"><Brilhos /></span>
+                <button type="button" className="caixa-fechar" aria-label="Fechar opções da foto" onClick={() => setFotoMenuAberto(false)}>
+                  <Icone nome="fechar" tamanho={20} cor="currentColor" espessura={2} />
+                </button>
               </div>
-              <div className="foto-acoes-lista">
+              <div className="caixa-corpo foto-acoes-lista">
                 <button
                   ref={primeiroAcaoFotoRef}
                   type="button"
-                  className="foto-acao"
+                  className="caixa-item"
                   disabled={enviandoFoto || removendoFoto}
                   onClick={() => fotoRef.current?.click()}
                 >
-                  <Icone nome="camera" tamanho={19} cor="#3E8B22" />
+                  <span className="caixa-item-ic" aria-hidden="true"><Icone nome="camera" tamanho={19} cor="currentColor" /></span>
                   <span>{enviandoFoto ? 'Enviando imagem...' : 'Adicionar imagem'}</span>
                 </button>
                 {perfil.foto_url && (
-                  <button type="button" className="foto-acao" disabled={enviandoFoto || removendoFoto} onClick={ajustarFotoAtual}>
-                    <Icone nome="imagem" tamanho={19} cor="#3E8B22" />
+                  <button type="button" className="caixa-item" disabled={enviandoFoto || removendoFoto} onClick={ajustarFotoAtual}>
+                    <span className="caixa-item-ic" aria-hidden="true"><Icone nome="imagem" tamanho={19} cor="currentColor" /></span>
                     <span>Ajustar imagem</span>
                   </button>
                 )}
-                <button type="button" className="foto-acao remover" disabled={!perfil.foto_url || enviandoFoto || removendoFoto} onClick={removerFoto}>
-                  <Icone nome="fechar" tamanho={18} cor="#A96A65" />
+                <button type="button" className="caixa-item perigo" disabled={!perfil.foto_url || enviandoFoto || removendoFoto} onClick={removerFoto}>
+                  <span className="caixa-item-ic" aria-hidden="true"><Icone nome="fechar" tamanho={18} cor="currentColor" /></span>
                   <span>{removendoFoto ? 'Removendo imagem...' : 'Remover imagem'}</span>
                 </button>
               </div>

@@ -27,7 +27,7 @@ const LINKS = [
  * Menu do celular e do tablet (botão ☰ do cabeçalho): a caixa desce logo abaixo do cabeçalho.
  * O sininho e as mensagens ficam fora, à vista no cabeçalho, com o número de novos. Aqui ficam:
  * o crachá da pessoa (ou o convite para entrar), os atalhos, a cidade, as categorias e o Anunciar.
- * As cores dos ícones vêm do CSS (currentColor), no visual verde-limão escolhido em 28/11.
+ * As cores dos ícones vêm do CSS (currentColor), no visual verde claro escolhido em 28/11.
  *
  * topo: onde o cabeçalho termina, em px (null = fechado). botaoRef: o ☰, para onde o foco volta.
  * onFechar precisa ser estável (useCallback).

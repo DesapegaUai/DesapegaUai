@@ -1,11 +1,12 @@
 /*
   Base das seções da página inicial: largura máxima, respiro lateral e o topo
   (título à esquerda, link "ver todos" à direita).
+  A largura e o respiro são os das outras páginas (--inicio-largura e --inicio-respiro, em pages/Home.css).
 */
 .secao {
-  max-width: 1548px;
+  max-width: var(--inicio-largura);
   margin: 0 auto;
-  padding: 44px 24px 0;
+  padding: 44px var(--inicio-respiro) 0;
 }
 
 .secao__topo {
@@ -22,65 +23,65 @@
   color: var(--cor-texto);
 }
 
+/* "Ver todas" / "Ver todos os anúncios" (proposta de 30/11, opção B): link com o texto escuro em negrito e a setinha
+   na bolinha verde claro, sem a pílula escura de antes. Ao passar o mouse, a bolinha anda um pouco para a direita */
 .secao__link {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 14px;
-  font: 700 16px var(--fonte);
-  color: var(--cor-link);
+  gap: 8px;
+  border-radius: 999px;
+  font: 700 14.5px var(--fonte);
+  color: var(--cor-texto);
   white-space: nowrap;
   text-decoration: none;
 }
 
-.secao__link:hover {
-  color: var(--cor-link-hover);
-}
-
-/* "Ver todas" / "Ver todos" no visual novo (prévia de 28/11): botão escuro com a setinha na bolinha verde-limão */
-.secao__link.secao__link--escuro {
-  flex: none;
-  gap: 8px;
-  height: 40px;
-  padding: 0 6px 0 16px;
-  border-radius: 999px;
-  background: #16281c;
-  color: #fff;
-  font-size: 14.5px;
-  font-weight: 800;
-  transition: box-shadow 0.2s;
-}
-
-.secao__link.secao__link--escuro:hover {
-  color: #fff;
-  box-shadow: 0 6px 14px rgba(22, 40, 28, 0.25);
+.secao__link:focus-visible {
+  outline: 2px solid var(--cor-principal);
+  outline-offset: 4px;
 }
 
 .secao__seta {
+  flex: none;
   width: 28px;
   height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #c6fe32;
+  background: #B0DE7C;
   color: #16281c;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-@media (max-width: 900px) {
-  .secao__link.secao__link--escuro {
-    height: 36px;
-    padding: 0 5px 0 13px;
-    font-size: 13.5px;
-  }
+.secao__link:hover .secao__seta {
+  transform: translateX(3px);
+  box-shadow: 0 4px 10px rgba(114, 174, 46, 0.35);
+}
 
+/* na tela de toque, a área do link vai a 44 px de altura sem mudar o desenho (antes o botão tinha 36 a 40 px):
+   8 px a mais em cima e embaixo da bolinha de 28 px; até 900 a bolinha tem 26 px, então 9 px */
+@media (pointer: coarse) {
+  .secao__link::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 900px) {
+  .secao__link::after {
+    inset: -9px -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .secao__seta {
-    width: 26px;
-    height: 26px;
-  }
-
-  .secao__link .secao__seta .icone {
-    width: 15px;
-    height: 15px;
+    transition: none;
   }
 }
 
@@ -102,7 +103,7 @@
 /* Tablet e celular */
 @media (max-width: 900px) {
   .secao {
-    padding: 34px 16px 0;
+    padding: 34px var(--inicio-respiro) 0;
   }
 
   .secao__topo {
@@ -115,12 +116,16 @@
   }
 
   .secao__link {
-    gap: 8px;
     font-size: 14px;
   }
 
-  .secao__link .icone {
-    width: 17px;
-    height: 17px;
+  .secao__seta {
+    width: 26px;
+    height: 26px;
+  }
+
+  .secao__seta .icone {
+    width: 15px;
+    height: 15px;
   }
 }

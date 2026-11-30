@@ -7,6 +7,8 @@ import { after, before, describe, test } from 'node:test'
 import { io as conectarSocket } from 'socket.io-client'
 
 process.env.PERMITIR_LOGIN_TESTE = 'true'
+// só neste teste: um ID do Google de mentira, para o teste não depender do GOOGLE_CLIENT_ID do .env de cada um
+process.env.GOOGLE_CLIENT_ID = 'cliente-de-teste.apps.googleusercontent.com'
 const { app } = await import('../src/app.js')
 const { db } = await import('../src/config/db.js')
 const { encerrarSocket, iniciarSocket } = await import('../src/socket.js')

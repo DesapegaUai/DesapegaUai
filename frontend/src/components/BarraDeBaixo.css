@@ -1,6 +1,6 @@
 /* Barra de baixo do celular (components/BarraDeBaixo.jsx), escolhida na prévia de 28/11 ("1+2"): a barra branca
-   com a bolha verde-limão que desliza até o botão da página; o Anunciar no meio é a bola escura com o "+"
-   verde-limão; de vez em quando um brilho verde-limão passa por cima.
+   com a bolha verde claro que desliza até o botão da página; o Anunciar no meio é a bola escura com o "+"
+   verde claro; de vez em quando um brilho verde claro passa por cima.
    Ela fica encaixada na borda de baixo, de ponta a ponta, com os cantos de cima redondos: flutuando, ela ficava
    "solta" por cima da página e do rodapé (vídeo de 28/11). Igual no Android e no iPhone: fica sempre acima da
    faixa do próprio aparelho (no iPhone, a linha de voltar para a tela de início). */
@@ -37,13 +37,13 @@
   .bb-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .bb-aba.on .bb-foto { box-shadow: 0 0 0 2px #16281C; }
 
-  /* o Anunciar: a bola escura com o "+" verde-limão, saltando para fora do dock */
+  /* o Anunciar: a bola escura com o "+" verde claro, saltando para fora do dock */
   .bb-anunciar { gap: 5px; color: #16281C; }
   .bb-anunciar .bb-rotulo { font-weight: 800; }
   .bb-anunciar-bola {
     width: 54px; height: 54px; margin-top: -34px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    background: #16281C; color: #C6FE32;
+    background: #16281C; color: #B0DE7C;
     box-shadow: 0 0 0 5px #fff, 0 10px 20px rgba(22, 40, 28, .3);
     transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
   }
@@ -51,7 +51,7 @@
   .bb-anunciar:active .bb-anunciar-bola { transform: scale(.9); }
   .bb-anunciar:active .bb-anunciar-bola svg, .bb-anunciar.on .bb-anunciar-bola svg { transform: rotate(90deg); }
 
-  /* a bolha verde-limão: desliza até o botão da página (--i) e estica no caminho (BarraDeBaixo.jsx) */
+  /* a bolha verde claro: desliza até o botão da página (--i) e estica no caminho (BarraDeBaixo.jsx) */
   .bb-indicador {
     position: absolute; z-index: 1; top: 0; left: 0; width: 20%; height: 100%;
     transform: translateX(calc(var(--i) * 100%));
@@ -60,15 +60,15 @@
   }
   .bb-bolha {
     position: absolute; left: 50%; top: 8px; width: 66px; height: 52px; margin-left: -33px;
-    border-radius: 18px; background: #C6FE32; box-shadow: 0 6px 16px rgba(150, 200, 20, .45);
+    border-radius: 18px; background: #B0DE7C; box-shadow: 0 6px 16px rgba(114, 174, 46, .45);
   }
   .barra-de-baixo[data-aba="-1"] .bb-indicador, .barra-de-baixo[data-aba="2"] .bb-indicador { opacity: 0; }
 
-  /* de vez em quando, um brilho verde-limão passa por cima da barra */
+  /* de vez em quando, um brilho verde claro passa por cima da barra */
   .bb-brilho { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: inherit; pointer-events: none; }
   .bb-brilho::after {
     content: ""; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; opacity: 0;
-    background: linear-gradient(90deg, transparent, rgba(198, 254, 50, .35), transparent);
+    background: linear-gradient(90deg, transparent, rgba(176, 222, 124, .35), transparent);
     transform: skewX(-20deg);
     animation: bb-passar 5s ease-in-out 1s infinite;
   }
@@ -80,7 +80,7 @@
   }
 
   /* o número de conversas novas, em cima do ícone de Mensagens */
-  .barra-de-baixo .selo-msg { top: 8px; right: auto; left: 50%; margin-left: 4px; background: #16281C; color: #C6FE32; box-shadow: 0 0 0 2px #fff; }
+  .barra-de-baixo .selo-msg { top: 8px; right: auto; left: 50%; margin-left: 4px; background: #16281C; color: #B0DE7C; box-shadow: 0 0 0 2px #fff; }
 
   /* as páginas ganham espaço embaixo para nada ficar atrás da barra, e o "+ Anunciar" flutuante sai: o
      Anunciar agora fica no meio da barra */

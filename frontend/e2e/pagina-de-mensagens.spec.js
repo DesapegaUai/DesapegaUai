@@ -55,12 +55,12 @@ test.describe('Página de Mensagens', () => {
     await expect(vendedor.locator('.lista-vazia')).toHaveText('Nenhuma conversa em que você está comprando.')
     await vendedor.locator('.chips-conv').getByRole('button', { name: 'Todas', exact: true }).click()
 
-    // "Responder Larissa" abre a conversa, que vira o cartão verde-limão da lista
+    // "Responder Larissa" abre a conversa, que vira o cartão verde claro da lista
     await cartao.getByRole('link', { name: 'Responder Larissa' }).click()
     await expect(vendedor).toHaveURL(new RegExp(`/conversas/${CONVERSA}$`))
     await expect(vendedor.locator('.msgs')).toContainText(texto)
     await expect(daLarissa).toHaveClass(/\bon\b/)
-    await expect(daLarissa).toHaveCSS('background-color', 'rgb(198, 254, 50)')
+    await expect(daLarissa).toHaveCSS('background-color', 'rgb(176, 222, 124)')
     await expect(vendedor.locator('.painel-prosa')).toHaveCount(0)
     expect(erros).toEqual([])
     await contexto.close()
@@ -115,14 +115,14 @@ test.describe('Página de Mensagens', () => {
     await expect(convite).toContainText('Dica da vez:')
     const ideias = convite.getByRole('group', { name: 'Ideias de primeira mensagem' }).getByRole('button')
     await expect(ideias).toHaveText(['Oi! Ainda está disponível?', 'Posso buscar hoje?', 'Faz por R$ 45?'])
-    // o preço no topo da conversa é a etiqueta verde-limão
+    // o preço no topo da conversa é a etiqueta verde claro
     await expect(comprador.locator('.conv-anuncio .etiqueta-preco').first()).toHaveText('R$ 50')
 
     await ideias.first().click()
     await expect(comprador.locator('.linha-msg.eu').last()).toContainText('Oi! Ainda está disponível?')
     await expect(convite).toHaveCount(0)
-    // o dia fica na etiqueta verde-limão e chega para o vendedor
-    await expect(comprador.locator('.dia span').first()).toHaveCSS('background-color', 'rgb(198, 254, 50)')
+    // o dia fica na etiqueta verde claro e chega para o vendedor
+    await expect(comprador.locator('.dia span').first()).toHaveCSS('background-color', 'rgb(176, 222, 124)')
     await expect.poll(async () => (await (await vendedor.request.get(`/api/conversas/${conversa}/mensagens`)).json()).mensagens.map((m) => m.texto)).toContain('Oi! Ainda está disponível?')
     expect(erros).toEqual([])
 

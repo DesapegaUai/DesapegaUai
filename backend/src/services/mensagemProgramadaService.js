@@ -4,6 +4,7 @@
 // mesma transação (salvarMensagem com programadaId): nunca sai duas vezes, nem se perde se o servidor cair.
 import * as programadaModel from '../models/mensagemProgramadaModel.js'
 import { participantesDaConversa, salvarMensagem } from '../models/mensagemModel.js'
+import * as usuarioModel from '../models/usuarioModel.js'
 import { avisarUsuarios, marcarEntregueSeOnline } from '../socket.js'
 import { erroHttp } from '../utils/erroHttp.js'
 import { registrar } from '../utils/log.js'
@@ -99,6 +100,13 @@ export async function processarVencidas() {
   let enviadas = 0
   for (const programada of await programadaModel.vencidas()) {
     try {
+      // conta bloqueada não manda mensagem (não entra, e o tempo real dela cai): a programada de antes do
+      // bloqueio também não sai. Sem isso, quem foi bloqueado continuava falando pela fila.
+      if (await usuarioModel.bloqueioAtivo(programada.remetente_id)) {
+        await programadaModel.descartar(programada.id)
+        registrar('mensagem_programada.descartada', { programada_id: programada.id, motivo: 'conta bloqueada' })
+        continue
+      }
       await enviar(programada)
       enviadas += 1
     } catch (erro) {

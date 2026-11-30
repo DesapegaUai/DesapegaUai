@@ -4,6 +4,7 @@ import webpush from 'web-push'
 import { env } from '../config/env.js'
 import * as notificacaoRepository from '../repositories/notificacaoRepository.js'
 import { registrar } from '../utils/log.js'
+import { ehServicoDePush } from '../utils/push.js'
 
 export const pushConfigurado = Boolean(env.vapid.publica && env.vapid.privada)
 
@@ -74,6 +75,8 @@ export async function enviarPara(usuarioIds, conteudo) {
   let enviados = 0
   await Promise.all(inscricoes.map(async (i) => {
     try {
+      // inscrição de antes da regra dos endereços (ou gravada direto no banco): não sai pedido para ela
+      if (!ehServicoDePush(i.endpoint)) return void (await notificacaoRepository.apagarInscricaoPorHash(i.endpoint_hash))
       await webpush.sendNotification({ endpoint: i.endpoint, keys: { p256dh: i.p256dh, auth: i.auth } }, corpo, { TTL: 60 * 60 * 24, urgency: 'normal' })
       enviados++
     } catch (erro) {

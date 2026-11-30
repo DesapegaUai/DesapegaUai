@@ -1,29 +1,46 @@
-/* Barra de referência e raio da busca, no visual novo (28/11, o mesmo jeito da caixa da cidade): o pino no círculo
-   verde-limão, o "Usar minha localização" escuro e as distâncias num trilho, com a escolhida verde-limão. */
+/* Barra de referência e raio da busca, numa linha só no computador (proposta de 30/11): à esquerda o pino no círculo
+   verde claro, a cidade com quantos anúncios e, logo depois, o "Usar minha localização" em pílula de contorno; à
+   direita, encostadas, as distâncias num trilho, com a escolhida verde. Quando não cabe numa linha, o trilho desce
+   inteiro para a linha de baixo; no celular são três linhas: a cidade, o botão e as distâncias (rolando para o lado). */
 
-.raio-barra { display: grid; gap: 12px; margin: 16px 0 18px; padding: 14px 16px; border: 0; border-radius: 22px; background: var(--sup); box-shadow: 0 8px 22px rgba(20, 51, 31, .07), 0 0 0 1px rgba(20, 51, 31, .05); }
-.raio-ref { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.raio-pino { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C6FE32; color: #16281C; }
+/* min-width 0: dentro da grade do mapa, o trilho (que rola no celular) não alarga a página */
+.raio-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; min-width: 0; margin: 12px 0 18px; padding: 12px 16px; border: 0; border-radius: 22px; background: var(--sup); box-shadow: 0 8px 22px rgba(20, 51, 31, .07), 0 0 0 1px rgba(20, 51, 31, .05); }
+.raio-ref { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; }
+.raio-pino { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #B0DE7C; color: #16281C; }
 .raio-ref > span:not(.raio-pino) { display: grid; flex: 1; min-width: 180px; }
 .raio-ref b { font-size: 15.5px; font-weight: 800; color: var(--tinta); }
 .raio-ref i { font-style: normal; font-size: 13px; color: var(--texto-2); }
-.raio-gps { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #16281C; color: #C6FE32; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 14px rgba(22, 40, 28, .2); transition: box-shadow .2s ease; }
+.raio-gps { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #16281C; color: #B0DE7C; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 14px rgba(22, 40, 28, .2); transition: box-shadow .2s ease; }
 .raio-gps:hover { box-shadow: 0 8px 18px rgba(22, 40, 28, .3); }
+/* na barra, o "Usar minha localização" é uma pílula de contorno: fundo branco, borda clara de 1 px e texto escuro
+   (o do painel de filtros, embaixo da distância, continua escuro) */
+.raio-barra .raio-gps { margin-left: 6px; border: 1px solid var(--linha-forte); background: var(--sup); color: var(--tinta); box-shadow: none; transition: border-color .15s ease, box-shadow .15s ease; }
+@media (hover: hover) {
+  .raio-barra .raio-gps:hover { border-color: #A8D86A; box-shadow: 0 0 0 3px rgba(176, 222, 124, .35); }
+}
 /* as distâncias num trilho, como na caixa da cidade */
 .raio-opcoes { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 16px; background: #F1F4EC; }
 .raio-opcoes > button { min-height: 36px; padding: 0 13px; border: 0; border-radius: 12px; background: none; color: var(--texto-2); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
 .raio-opcoes > button:hover { color: var(--tinta); }
-.raio-opcoes > button.on { background: #C6FE32; color: #16281C; box-shadow: 0 4px 10px rgba(150, 200, 20, .4); }
+.raio-opcoes > button.on { background: #B0DE7C; color: #16281C; box-shadow: 0 4px 10px rgba(114, 174, 46, .4); }
 .raio-outro { position: relative; flex: none; display: flex; gap: 4px; margin-left: 4px; } /* relative: prende o rótulo invisível aqui dentro */
 .raio-outro input { width: 78px; height: 36px; padding: 0 10px; border: 1.5px solid transparent; border-radius: 12px; background: #fff; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--tinta); outline: none; }
-.raio-outro input:focus { border-color: #A8D86A; box-shadow: 0 0 0 3px rgba(198, 254, 50, .45); }
-.raio-outro button { height: 36px; padding: 0 14px; border: 0; border-radius: 12px; background: #16281C; color: #C6FE32; font: inherit; font-weight: 800; cursor: pointer; }
-.raio-aviso { margin: 0; font-size: 13px; line-height: 1.4; color: #9A3412; }
+.raio-outro input:focus { border-color: #A8D86A; box-shadow: 0 0 0 3px rgba(176, 222, 124, .45); }
+.raio-outro button { height: 36px; padding: 0 14px; border: 0; border-radius: 12px; background: #16281C; color: #B0DE7C; font: inherit; font-weight: 800; cursor: pointer; }
+/* os avisos (localização negada, raio inválido, sem conexão) ficam numa linha própria, embaixo */
+.raio-aviso { flex: 1 1 100%; margin: 0; font-size: 13px; line-height: 1.4; color: #9A3412; }
 .carregando-tela { padding: 48px 16px; text-align: center; color: var(--texto-2); }
-.ampliar-raio { margin-top: 10px; min-height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: #16281C; color: #C6FE32; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px rgba(22, 40, 28, .22); }
+.ampliar-raio { margin-top: 10px; min-height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: #16281C; color: #B0DE7C; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px rgba(22, 40, 28, .22); }
+/* na categoria, as etiquetas de tipo e a grade ficam mais perto da caixa: os anúncios sobem (proposta de 30/11).
+   No computador e no tablet são 18 px da caixa até as etiquetas e das etiquetas até a grade, como na imagem; no
+   celular ficam os 20 px de antes, que já batiam com a imagem do celular */
+.raio-barra + .barra-chips { margin-top: 20px; }
+@media (min-width: 601px) {
+  .raio-barra + .barra-chips, .raio-barra + .barra-chips + .corpo { margin-top: 18px; }
+}
 @media (max-width: 600px) {
-  .raio-barra { padding: 12px; }
-  .raio-opcoes { position: relative; flex-wrap: nowrap; width: auto; overflow-x: auto; scrollbar-width: none; }
+  .raio-barra { gap: 20px 12px; padding: 12px; }
+  .raio-opcoes { position: relative; flex: 1 1 100%; flex-wrap: nowrap; width: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .raio-opcoes::-webkit-scrollbar { display: none; }
   .raio-opcoes > button { flex: 0 0 auto; }
 }

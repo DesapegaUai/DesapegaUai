@@ -90,7 +90,7 @@ export default function Cabecalho({ busca, onBusca }) {
         <div className="cabecalho__acoes">
           {/* a mesma ordem em todas as telas: Início, avisos, mensagens, favoritos, conta e Anunciar.
               No celular e no tablet ficam Início, avisos, mensagens e o ☰ (o resto está no menu); no computador,
-              num dock com o nome embaixo e a bolha verde-limão no da página (styles/topo-do-site.css) */}
+              num dock com o nome embaixo e a bolha verde claro no da página (styles/topo-do-site.css) */}
           <nav className="topo-dock" aria-label="Atalhos" style={{ '--i': atalhoAtivo }} data-atalho={atalhoAtivo}>
           <span className="topo-bolha" aria-hidden="true" />
           <button type="button" className={`cabecalho__icone topo-atalho topo-tem-embaixo${atalhoAtivo === 0 ? ' on' : ''}`} aria-label="Início" title="Início" onClick={() => navegar('/')}>

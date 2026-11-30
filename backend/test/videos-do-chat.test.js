@@ -1,8 +1,8 @@
 // Vídeo no chat: envio com legenda, entrega em tempo real, quem pode ver, assistir em pedaços (Range),
 // arquivo que não é vídeo e apagar para todos (o arquivo sai do disco).
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { readFileSync, rmSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { access } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -99,10 +99,14 @@ test('o vídeo abre só para quem participa, e dá para assistir em pedaços (av
   const inteiro = await fetch(url, { headers: { Cookie: vendedor } })
   assert.equal(inteiro.status, 200)
   assert.equal(inteiro.headers.get('content-type'), 'video/mp4')
-  assert.equal(Number(inteiro.headers.get('content-length')), VIDEO_MP4.length)
+  // o arquivo guardado é o mesmo vídeo sem os dados do aparelho: o tamanho não é igual ao do que foi enviado
+  const tamanho = Number(inteiro.headers.get('content-length'))
+  assert.ok(tamanho > 1000, 'o vídeo guardado tem conteúdo')
+  assert.equal((await inteiro.arrayBuffer()).byteLength, tamanho)
 
   const pedaco = await fetch(url, { headers: { Cookie: vendedor, Range: 'bytes=0-99' } })
   assert.equal(pedaco.status, 206)
+  assert.equal(pedaco.headers.get('content-range'), `bytes 0-99/${tamanho}`)
   assert.equal((await pedaco.arrayBuffer()).byteLength, 100)
 
   assert.equal((await fetch(url, { headers: { Cookie: outraPessoa } })).status, 403)
@@ -117,6 +121,47 @@ test('o vídeo do iPhone (MOV) é aceito e toca como MP4', async () => {
   assert.match(mensagem.video.url, /\.mov$/)
   const resposta = await fetch(`${origem}${mensagem.video.url}`, { headers: { Cookie: vendedor } })
   assert.equal(resposta.headers.get('content-type'), 'video/mp4')
+})
+
+// o que o ffmpeg lê do arquivo: lugar, marca, modelo, data, posição (em pé ou deitado) e duração
+function dadosDoArquivo(dados, formato) {
+  const arquivo = path.join(os.tmpdir(), `desapegauai-teste-video-lido-${process.pid}.${formato}`)
+  writeFileSync(arquivo, dados)
+  const leitura = spawnSync(caminhoDoFfmpeg, ['-hide_banner', '-i', arquivo], { encoding: 'utf8' })
+  rmSync(arquivo, { force: true })
+  return leitura.stderr
+}
+
+test('o vídeo chega para a outra pessoa sem os dados do aparelho (lugar, data, marca e modelo)', async () => {
+  // um vídeo como o do celular: com o lugar (GPS), a marca, o modelo, a data e gravado em pé (girado 90 graus)
+  const base2s = path.join(os.tmpdir(), `desapegauai-teste-video-base-${process.pid}.mp4`)
+  const arquivo = path.join(os.tmpdir(), `desapegauai-teste-video-gps-${process.pid}.mov`)
+  execFileSync(caminhoDoFfmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=duration=2:size=320x240:rate=15',
+    '-f', 'lavfi', '-i', 'sine=frequency=440:duration=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', base2s])
+  execFileSync(caminhoDoFfmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-display_rotation', '90', '-i', base2s, '-c', 'copy',
+    '-metadata', 'location=-20.7546-042.8825/', '-metadata', 'com.apple.quicktime.location.ISO6709=-20.7546-042.8825+650.000/',
+    '-metadata', 'make=Apple', '-metadata', 'model=iPhone 15', '-metadata', 'creation_time=2026-11-29T14:03:22Z',
+    '-movflags', 'use_metadata_tags', '-f', 'mov', arquivo])
+  const doCelular = readFileSync(arquivo)
+  rmSync(base2s, { force: true })
+  rmSync(arquivo, { force: true })
+  const antes = dadosDoArquivo(doCelular, 'mov')
+  assert.match(antes, /-20\.7546/, 'o vídeo de teste tem o lugar gravado')
+  assert.match(antes, /iPhone 15/)
+  assert.match(antes, /rotation of 90/, 'o vídeo de teste foi gravado em pé')
+
+  const r = await enviarVideo(comprador, doCelular, { tipo: 'video/quicktime', nome: 'IMG_0002.MOV' })
+  assert.equal(r.status, 201)
+  const { mensagem } = await r.json()
+  const recebido = Buffer.from(await (await fetch(`${origem}${mensagem.video.url}`, { headers: { Cookie: vendedor } })).arrayBuffer())
+  const depois = dadosDoArquivo(recebido, 'mov')
+  assert.doesNotMatch(depois, /20\.7546|042\.8825|location/i, 'sem o lugar')
+  assert.doesNotMatch(depois, /Apple|iPhone|creation_time|2026-11-29/, 'sem a marca, o modelo e a data')
+  // continua o mesmo vídeo: imagem e som, 2 segundos, e na mesma posição
+  assert.match(depois, /Duration: 00:00:02/)
+  assert.match(depois, /Video: h264/)
+  assert.match(depois, /Audio: aac/)
+  assert.match(depois, /rotation of 90/, 'a posição do vídeo não muda')
 })
 
 test('arquivo que não é vídeo, sem vídeo ou de quem não participa é recusado', async () => {

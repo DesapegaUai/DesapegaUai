@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import useMediaQuery, { TABLET } from '../hooks/useMediaQuery.js'
+import CaixaTopo from './CaixaTopo.jsx'
 import './Acessibilidade.css'
 
 // Botões de acessibilidade no canto direito de todas as telas.
@@ -310,12 +311,7 @@ export default function Acessibilidade() {
 
       {aberto && (
         <div ref={painel} id="acs-painel" className={`acs-painel${comAlca ? ' acs-com-alca' : ''}`} role="dialog" aria-labelledby="acs-titulo">
-          <div className="acs-topo">
-            <h2 id="acs-titulo">Acessibilidade</h2>
-            <button type="button" className="acs-fechar" aria-label="Fechar" onClick={() => fechar()}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-            </button>
-          </div>
+          <CaixaTopo id="acs-titulo" titulo="Acessibilidade" etiqueta="Para todo mundo" icone="olho" onFechar={() => fechar()} />
 
           <div className="acs-texto">
             <span id="acs-texto-rotulo">Tamanho do texto</span>

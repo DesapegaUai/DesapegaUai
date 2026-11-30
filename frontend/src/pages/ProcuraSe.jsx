@@ -123,7 +123,7 @@ export default function ProcuraSe() {
   return (
     <LayoutMarketplace comFab={false} classeConteudo="pag-procura">
       <Toast aviso={toast} onFechar={() => setToast(null)} />
-      {/* o crachá verde-limão com a lupa (visual novo, 28/11), como o crachá do Perfil */}
+      {/* o crachá verde claro com a lupa (visual novo, 28/11), como o crachá do Perfil */}
       <section className="pro-cracha" aria-labelledby="pro-titulo-pagina">
         <span className="pro-cracha-ic" aria-hidden="true"><Icone nome="busca" tamanho={22} cor="currentColor" espessura={2} /></span>
         <div className="pro-cracha-txt">

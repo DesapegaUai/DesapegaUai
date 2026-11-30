@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
+import CaixaTopo from './CaixaTopo.jsx';
 import Icone from './IconeMarketplace.jsx';
 import useGaveta from '../hooks/useGaveta.js';
 import useFecharAoMexer from '../hooks/useFecharAoMexer.js';
 import { excluirAnuncio, mudarStatus } from '../services/mercadoApi.js';
 import '../styles/marketplace-acoes.css';
 
-const ALTURA_MENU = 260;
+const ALTURA_MENU = 300; // até 5 itens de 52 px (o ícone no quadradinho) + o respiro
 
 function ConfirmarExclusao({ anuncio, onCancelar, onConfirmar }) {
   const cancelarRef = useRef(null);
@@ -15,16 +16,21 @@ function ConfirmarExclusao({ anuncio, onCancelar, onConfirmar }) {
 
   return createPortal(
     <div className="telas-marketplace">
-      <div className="acoes-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancelar(); }}>
-        <div className="acoes-dialogo" role="alertdialog" aria-modal="true" aria-labelledby="acoes-titulo" aria-describedby="acoes-texto">
-          <h2 id="acoes-titulo">Excluir este anúncio?</h2>
-          <p id="acoes-texto">
-            <b>{anuncio.titulo}</b> será apagado com as fotos, os favoritos e as conversas ligadas a ele.
-            A exclusão não pode ser desfeita.
-          </p>
-          <div className="acoes-botoes">
-            <button type="button" className="acoes-btn" onClick={onCancelar} ref={cancelarRef}>Cancelar</button>
-            <button type="button" className="acoes-btn perigo" onClick={onConfirmar}>Excluir anúncio</button>
+      <div className="caixa-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancelar(); }}>
+        <div className="caixa-janela" role="alertdialog" aria-modal="true" aria-labelledby="acoes-titulo" aria-describedby="acoes-texto">
+          <CaixaTopo id="acoes-titulo" titulo="Excluir este anúncio?" etiqueta="Atenção" icone="alerta" />
+          <div className="caixa-corpo">
+            <p id="acoes-texto" className="caixa-texto">
+              <b>{anuncio.titulo}</b> será apagado com as fotos, os favoritos e as conversas ligadas a ele.
+              A exclusão não pode ser desfeita.
+            </p>
+            <div className="caixa-botoes">
+              <button type="button" className="caixa-btn" onClick={onCancelar} ref={cancelarRef}>Cancelar</button>
+              <button type="button" className="caixa-btn perigo" onClick={onConfirmar}>
+                <span className="caixa-bola" aria-hidden="true"><Icone nome="lixeira" tamanho={18} cor="currentColor" espessura={2} /></span>
+                Excluir anúncio
+              </button>
+            </div>
           </div>
         </div>
       </div>

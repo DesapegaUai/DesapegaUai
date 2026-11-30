@@ -147,6 +147,28 @@ const TIPOS = [
   { id: 'airfryer', genero: 'a', nome: 'Air fryer', plural: 'air fryers', termos: ['air fryer', 'airfryer', 'fritadeira'], acessorios: ['forma', 'cesto'], carac: ['litros', 'voltagem'] },
   { id: 'ventilador', genero: 'o', nome: 'Ventilador', plural: 'ventiladores', termos: ['ventilador', 'circulador'], acessorios: [], carac: ['voltagem', 'centimetros'] },
   { id: 'impressora', genero: 'a', nome: 'Impressora', plural: 'impressoras', termos: ['impressora', 'multifuncional'], acessorios: ['cartucho', 'toner', 'tinta', 'cabo'], carac: [] },
+  // 29/11: o que mais se vende em Viçosa e a IA ainda não reconhecia (termos que não confundem: "carrinho de
+  // bebê", e não só "carrinho", que pega carrinho de mão e de brinquedo)
+  { id: 'arcondicionado', genero: 'o', nome: 'Ar-condicionado', plural: 'ares-condicionados', termos: ['ar condicionado', 'ar condicionados', 'split'], acessorios: ['controle', 'suporte'], carac: ['voltagem'] },
+  { id: 'liquidificador', genero: 'o', nome: 'Liquidificador', plural: 'liquidificadores', termos: ['liquidificador', 'mixer', 'processador de alimentos', 'batedeira'], acessorios: ['copo', 'jarra', 'lamina'], carac: ['voltagem'] },
+  { id: 'aspirador', genero: 'o', nome: 'Aspirador de pó', plural: 'aspiradores de pó', termos: ['aspirador', 'aspirador de po', 'robo aspirador'], acessorios: ['filtro', 'bocal', 'mangueira'], carac: ['voltagem'] },
+  { id: 'berco', genero: 'o', nome: 'Berço', plural: 'berços', termos: ['berco', 'mini berco', 'bercinho'], acessorios: ['colchao', 'mosquiteiro', 'protetor'], carac: [] },
+  { id: 'carrinhobebe', genero: 'o', nome: 'Carrinho de bebê', plural: 'carrinhos de bebê', termos: ['carrinho de bebe', 'bebe conforto', 'travel system'], acessorios: ['capa de chuva', 'mosquiteiro'], carac: [] },
+  { id: 'tenis', genero: 'o', nome: 'Tênis', plural: 'tênis', termos: ['tenis', 'sneaker'], acessorios: ['cadarco', 'palmilha'], carac: [] },
+  // "tênis de mesa" é o esporte, não o calçado (o termo mais comprido na mesma posição ganha)
+  { id: 'pingpong', genero: 'o', nome: 'Tênis de mesa', plural: 'artigos de tênis de mesa', termos: ['tenis de mesa', 'ping pong', 'pingue pongue'], acessorios: ['bolinha', 'rede'], carac: [] },
+  { id: 'vestido', genero: 'o', nome: 'Vestido', plural: 'vestidos', termos: ['vestido'], acessorios: [], carac: [] },
+  { id: 'livro', genero: 'o', nome: 'Livro', plural: 'livros', termos: ['livro', 'livros', 'apostila', 'box de livros'], acessorios: ['marcador'], carac: [] },
+  { id: 'calculadora', genero: 'a', nome: 'Calculadora', plural: 'calculadoras', termos: ['calculadora', 'hp 12c', 'hp12c'], acessorios: [], carac: [] },
+  { id: 'moto', genero: 'a', nome: 'Moto', plural: 'motos', termos: ['moto', 'motocicleta', 'honda cg', 'titan', 'fan 160', 'biz', 'scooter'], acessorios: ['capacete', 'bau', 'retrovisor', 'pneu', 'jaqueta', 'luva'], carac: [] },
+  { id: 'patinete', genero: 'o', nome: 'Patinete', plural: 'patinetes', termos: ['patinete', 'patinete eletrico'], acessorios: ['carregador'], carac: [] },
+  { id: 'violao', genero: 'o', nome: 'Violão', plural: 'violões', termos: ['violao', 'ukulele'], acessorios: ['capa', 'corda', 'cordas', 'afinador', 'palheta'], carac: [] },
+  { id: 'guitarra', genero: 'a', nome: 'Guitarra', plural: 'guitarras', termos: ['guitarra', 'contrabaixo', 'baixo eletrico'], acessorios: ['amplificador', 'pedal', 'cabo', 'capa', 'corda', 'cordas', 'palheta'], carac: [] },
+  { id: 'fone', genero: 'o', nome: 'Fone de ouvido', plural: 'fones de ouvido', termos: ['fone', 'fone de ouvido', 'headphone', 'headset', 'airpods', 'earbuds'], acessorios: ['case', 'capa', 'almofada'], carac: [] },
+  { id: 'mouse', genero: 'o', nome: 'Mouse', plural: 'mouses', termos: ['mouse'], acessorios: ['mousepad'], carac: [] },
+  { id: 'smartwatch', genero: 'o', nome: 'Smartwatch', plural: 'smartwatches', termos: ['smartwatch', 'relogio inteligente', 'apple watch', 'galaxy watch', 'mi band', 'smartband'], acessorios: ['pulseira', 'carregador'], carac: [] },
+  { id: 'aula', genero: 'a', nome: 'Aula particular', plural: 'aulas particulares', termos: ['aula', 'aulas', 'aula particular', 'reforco escolar', 'professor particular'], acessorios: [], carac: [] },
+  { id: 'frete', genero: 'o', nome: 'Frete e mudança', plural: 'fretes e mudanças', termos: ['frete', 'fretes', 'carreto', 'mudanca'], acessorios: [], carac: [] },
 ].map((tipo) => ({
   ...tipo,
   termos: tipo.termos.map((t) => palavras(t).join(' ')),
@@ -530,12 +552,23 @@ export function termosDeBusca(item) {
 export function combinaComItem(item, anuncio, leitura = lerAnuncio(anuncio)) {
   if (item.precoMax && Number(anuncio.preco) > item.precoMax) return false
   if (item.condicao && anuncio.condicao && !ESTADOS_ACEITOS[item.condicao].includes(anuncio.condicao)) return false
+  const texto = () => ` ${palavras(`${anuncio.titulo} ${anuncio.descricao ?? ''}`).join(' ')} `
   if (item.tipo) {
     if (leitura.tipo !== item.tipo || leitura.acessorio) return false
-    if (item.variante) return leitura.variante?.id === item.variante.id
-    return !leitura.variante?.especial
+    if (item.variante ? leitura.variante?.id !== item.variante.id : leitura.variante?.especial) return false
+    // o que a pessoa escreveu além do tipo e da variação (a marca, o modelo: "Violão Yamaha", "Tênis Nike")
+    // também tem de estar no anúncio: quem pediu Yamaha não quer aviso de Giannini
+    const extras = palavrasAlemDoTipo(item)
+    if (!extras.length) return true
+    const doAnuncio = texto()
+    return extras.every((palavra) => doAnuncio.includes(` ${palavra}`))
   }
   if (!item.termos.length) return false
-  const texto = ` ${palavras(`${anuncio.titulo} ${anuncio.descricao ?? ''}`).join(' ')} `
-  return item.termos.every((termo) => texto.includes(` ${termo}`))
+  const doAnuncio = texto()
+  return item.termos.every((termo) => doAnuncio.includes(` ${termo}`))
+}
+
+function palavrasAlemDoTipo(item) {
+  const doTipo = new Set([...item.tipo.termos, ...(item.variante?.termos ?? [])].flatMap((termo) => termo.split(' ')).map(singular))
+  return item.termos.filter((palavra) => !doTipo.has(palavra) && !doTipo.has(singular(palavra)))
 }

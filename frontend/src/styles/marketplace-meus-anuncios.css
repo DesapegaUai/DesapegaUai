@@ -8,14 +8,14 @@
 .ma-novo { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 22px; border-radius: 14px; background: var(--marca); box-shadow: 0 6px 16px rgba(62, 139, 34, .22); color: #fff; font-weight: 700; font-size: 16px; white-space: nowrap; }
 .ma-novo:hover { background: var(--marca-escura); color: #fff; }
 
-/* os filtros num trilho só, com o escolhido escuro e o número na bolinha verde-limão (igual às Mensagens) */
+/* os filtros num trilho só, com o escolhido escuro e o número na bolinha verde claro (igual às Mensagens) */
 .ma-abas { display: flex; gap: 2px; width: fit-content; max-width: 100%; margin-top: 24px; padding: 4px; border-radius: 16px; background: #EAEFE4; overflow-x: auto; scrollbar-width: none; }
 .ma-abas::-webkit-scrollbar { display: none; }
 .ma-abas button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--texto-2); font-family: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
 .ma-abas button:hover { color: var(--tinta); }
 .ma-abas button span { min-width: 22px; padding: 2px 7px; border-radius: 11px; background: #fff; color: var(--tinta); font-weight: 800; font-size: 12.5px; text-align: center; }
 .ma-abas button.on { background: #16281C; color: #fff; box-shadow: 0 4px 10px rgba(22, 40, 28, .22); }
-.ma-abas button.on span { background: #C6FE32; color: #16281C; }
+.ma-abas button.on span { background: #B0DE7C; color: #16281C; }
 
 .ma-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 20px 0 0; padding: 0; list-style: none; }
 .ma-item { display: flex; gap: 16px; min-width: 0; padding: 14px; border: 1px solid var(--linha); border-radius: 16px; background: var(--sup); box-shadow: var(--elev-2); }
@@ -76,14 +76,21 @@
 .ma-analise { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0 !important; padding: 10px 12px; border-radius: 12px; background: #FDF3F2; color: #7A271A; font-size: 14px; line-height: 1.45; }
 .ma-analise svg { flex: none; margin-top: 2px; }
 
-/* Meus anúncios no visual novo (prévia de 28/11, opção A): o cartão deitado como antes, com o preço na
-   etiqueta, o "Disponível" verde-limão, o "Vendido" escuro e o "Continuar rascunho" escuro com o lápis na bolinha */
+/* Meus anúncios no visual novo (prévia de 28/11, opção A): o cartão deitado como antes, o "Disponível"
+   verde claro, o "Vendido" escuro e o "Continuar rascunho" escuro com o lápis na bolinha */
 .ma-item { padding: 10px; border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #E4EADF, 0 10px 26px rgba(20, 51, 31, .06); }
 .ma-foto { border-radius: 18px; }
 .ma-info { padding: 4px 6px 4px 0; }
 .ma-tag { min-height: 26px; padding: 0 11px; border-radius: 999px; font-weight: 800; font-size: 12.5px; }
-.ma-tag.ativo { background: #C6FE32; color: #16281C; }
-.ma-tag.vendido { background: #16281C; color: #C6FE32; }
+.ma-tag.ativo { background: #B0DE7C; color: #16281C; }
+.ma-tag.vendido { background: #16281C; color: #B0DE7C; }
 .ma-preco { display: flex; margin-top: 8px; }
+/* o preço em texto forte, sem a etiqueta (proposta de 30/11): 19 px como nos cartões e 17,5 px no celular, onde o
+   título também diminui; o "Preço a definir" do rascunho fica cinza, menor e mais leve, para não parecer preço */
+.ma-preco .sem-preco { color: var(--texto-2); font-weight: 600; font-size: 15px; }
+@media (max-width: 600px) {
+  .ma-preco .preco-tag { font-size: 17.5px; }
+  .ma-preco .sem-preco { font-size: 14.5px; }
+}
 .ma-continuar { gap: 10px; min-height: 46px; padding: 0 20px 0 7px; border-radius: 999px; background: #16281C; box-shadow: 0 10px 22px rgba(22, 40, 28, .22); font-weight: 800; }
 .ma-continuar:hover { background: #16281C; box-shadow: 0 12px 26px rgba(22, 40, 28, .3); }

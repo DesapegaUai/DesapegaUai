@@ -3,11 +3,12 @@
   Dentro da caixa da foto tudo é medido em cqw (porcentagem da largura da própria caixa),
   então a composição inteira cresce e encolhe junta e os cards não saem do lugar na foto.
   Computador: acima de 1100. Tablet: 761 a 1100. Celular: até 760.
+  A largura e o respiro lateral são os das outras páginas (--inicio-largura e --inicio-respiro, em pages/Home.css).
 */
 .conecta {
-  max-width: 1548px;
+  max-width: var(--inicio-largura);
   margin: 0 auto;
-  padding: 36px 24px 64px;
+  padding: 36px var(--inicio-respiro) 64px;
 }
 
 .rg-grade {
@@ -87,7 +88,7 @@
   justify-content: center;
   gap: 0.862cqw;
   border-radius: 999px;
-  /* visual novo (28/11): escuro com a setinha na bolinha verde-limão, como o "Ver todas" */
+  /* visual novo (28/11): escuro com a setinha na bolinha verde claro, como o "Anunciar agora" do topo */
   padding-right: 7px;
   background: #16281c;
   box-shadow: 0 10px 22px rgba(22, 40, 28, 0.25);
@@ -113,7 +114,7 @@
   margin-left: 6px;
   padding: 8px;
   border-radius: 50%;
-  background: #c6fe32;
+  background: #B0DE7C;
   color: #16281c;
 }
 
@@ -399,7 +400,7 @@
 /* Tablet: texto em duas colunas em cima, foto embaixo */
 @media (max-width: 1100px) {
   .conecta {
-    padding: 56px 16px 64px;
+    padding: 56px var(--inicio-respiro) 64px;
   }
 
   .rg-grade {
@@ -455,7 +456,7 @@
 /* Celular: uma coluna (título, texto, foto, botão), com 2 cards em vez de 4 */
 @media (max-width: 760px) {
   .conecta {
-    padding: 52px 16px 60px;
+    padding: 52px var(--inicio-respiro) 60px;
   }
 
   .rg-grade {
@@ -504,33 +505,25 @@
 
 /* =========================================================
    Visual novo (prévia de 28/11, opção A): o "Viçosa e região" num selo escuro, o "sua região" grifado em
-   verde-limão e, nos cartões, o preço na etiqueta verde-limão com o furinho (igual aos cartões dos anúncios).
-   As medidas em cqw acompanham o tamanho da seção, como o resto dela.
+   verde claro e, nos cartões, o preço em texto forte escuro, sem etiqueta, igual aos cartões dos anúncios
+   (proposta de 30/11). As medidas em cqw acompanham o tamanho da seção, como o resto dela.
    ========================================================= */
-.rg-sobre { width: fit-content; padding: 0.5cqw 1cqw; border-radius: 999px; background: #16281c; color: #c6fe32; }
-.rg-sobre i { background: #c6fe32; }
-.rg-tit span { color: #16281c; background: linear-gradient(transparent 64%, #c6fe32 64%, #c6fe32 92%, transparent 92%); }
+.rg-sobre { width: fit-content; padding: 0.5cqw 1cqw; border-radius: 999px; background: #16281c; color: #B0DE7C; }
+.rg-sobre i { background: #B0DE7C; }
+.rg-tit span { color: #16281c; background: linear-gradient(transparent 64%, #B0DE7C 64%, #B0DE7C 92%, transparent 92%); }
 .rg-card { border-radius: 1.6cqw; }
 .rg-card :is(img, .rg-sf) { border-radius: 1.1cqw; }
 .rg-preco {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: 0.3em 0.65em 0.3em 1.15em;
-  background: #c6fe32;
   color: #16281c;
   font-weight: 800;
-  font-size: 1.15cqw;
-  clip-path: polygon(0.62em 0, 100% 0, 100% 100%, 0.62em 100%, 0 50%);
+  font-size: 1.25cqw;
 }
-.rg-preco::before { content: ""; position: absolute; left: 0.48em; top: 50%; width: 0.34em; height: 0.34em; margin-top: -0.17em; border-radius: 50%; background: #fff; }
 .rg-local .icone { color: #3e8b22; }
 
 @media (max-width: 1100px) {
   .rg-sobre { padding: 6px 12px; }
-  .rg-preco { font-size: 2cqw; }
+  .rg-preco { font-size: 2.1cqw; }
 }
 @media (max-width: 760px) {
-  .rg-preco { font-size: 4.2cqw; }
+  .rg-preco { font-size: 4.4cqw; }
 }

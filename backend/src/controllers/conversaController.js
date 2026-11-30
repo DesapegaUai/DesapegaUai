@@ -11,6 +11,7 @@ import { conversasFixadas } from '../models/fixadasModel.js'
 import * as fixadas from '../services/fixadasService.js'
 import { exigirFotoPermitida, exigirVideoPermitido } from '../services/moderacaoDeImagem.js'
 import { exigirTextoPermitido } from '../services/moderacaoDeTexto.js'
+import { tirarDadosDoVideo } from '../services/videoDoChat.js'
 import { lerId, lerOpcao, lerTexto } from '../utils/validacao.js'
 import { apagarParaMim, apagarParaTodos, buscarMensagens, editarMensagem as editarNoBanco, liberarMidiasQueNinguemVe, participantesDaConversa, salvarMensagem } from '../models/mensagemModel.js'
 import { apagarDoDisco } from '../utils/arquivos.js'
@@ -244,9 +245,11 @@ export async function enviarVideo(req, res) {
   await mkdir(pastaDaConversa(conversaId), { recursive: true })
   await writeFile(caminho, req.file.buffer)
 
-  // a IA confere quadros espalhados pelo vídeo: nudez ou conteúdo sexual não entra (e o arquivo sai do disco)
+  // a IA confere quadros espalhados pelo vídeo: nudez ou conteúdo sexual não entra (e o arquivo sai do disco).
+  // Depois o vídeo fica sem os dados do aparelho (lugar, data e modelo), como a foto e o áudio já ficam.
   try {
     await exigirVideoPermitido(caminho, { usuarioId })
+    await tirarDadosDoVideo(caminho, extensao)
   } catch (erro) {
     await rm(caminho, { force: true }).catch(() => {})
     throw erro

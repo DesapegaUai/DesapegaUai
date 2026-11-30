@@ -138,7 +138,7 @@ export default function CompararAnuncios() {
             <div className="cmp-rotulo cmp-rotulo-topo" aria-hidden="true" />
             {anuncios.map((anuncio) => celula(anuncio, (
               <>
-                {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#C6FE32" espessura={1.9} />Melhor custo-benefício</span>}
+                {anuncio.melhor && <span className="cmp-fita"><Icone nome="medalha" tamanho={15} cor="#B0DE7C" espessura={1.9} />Melhor custo-benefício</span>}
                 <Link to={`/anuncio/${anuncio.id}`} className="cmp-foto" tabIndex={-1} aria-hidden="true">
                   {anuncio.foto ? <img src={anuncio.foto} alt="" loading="lazy" /> : <SemFoto categoria={anuncio.categoria} tamanho={56} />}
                 </Link>

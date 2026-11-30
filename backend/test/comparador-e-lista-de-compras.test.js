@@ -90,10 +90,12 @@ describe('IA: leitura dos anúncios', () => {
     assert.deepEqual(tipo('Bike infantil'), ['bicicleta', 'infantil', false])
     assert.deepEqual(tipo('PS4 Slim com 2 controles'), ['videogame', 'ps4', false])
     assert.deepEqual(tipo('Micro-ondas Electrolux 20L'), ['microondas', null, false])
-    assert.deepEqual(tipo('Livro de cálculo'), [null, null, false])
+    // o que a IA não conhece fica sem tipo (desde 29/11 ela conhece livro, fone, violão, tênis...)
+    assert.deepEqual(tipo('Pá de jardim'), [null, null, false])
+    assert.deepEqual(tipo('Livro de cálculo'), ['livro', null, false])
     assert.deepEqual(tipo('Moto G54 128GB'), ['celular', null, false])
     assert.deepEqual(tipo('Redmi Note 12'), ['celular', null, false])
-    assert.deepEqual(tipo('Moto Honda CG 160'), [null, null, false])
+    assert.deepEqual(tipo('Moto Honda CG 160'), ['moto', null, false]) // a moto, não o celular Moto G (tipo próprio desde 29/11)
   })
 
   test('lê as características do tipo e ignora as negadas', () => {
@@ -176,7 +178,8 @@ describe('IA: lista de compras', () => {
     assert.deepEqual(entendi('Mesa de escritório'), ['mesa', 'escritorio', null, null, ['Mesa', 'Escritório']])
     assert.deepEqual(entendi('notebook i5 até 2 mil'), ['notebook', null, null, 2000, ['Notebook', 'Até R$ 2.000']])
     assert.deepEqual(entendi('geladeira frost free ate 1.500,00'), ['geladeira', null, null, 1500, ['Geladeira', 'Até R$ 1.500']])
-    assert.deepEqual(entendi('Fone até R$ 99,90'), [null, null, null, 99.9, ['Fone', 'Até R$ 99,90']])
+    assert.deepEqual(entendi('Pá de jardim até R$ 99,90'), [null, null, null, 99.9, ['Pá de jardim', 'Até R$ 99,90']])
+    assert.deepEqual(entendi('Fone até R$ 99,90'), ['fone', null, null, 99.9, ['Fone de ouvido', 'Até R$ 99,90']])
     assert.deepEqual(entendi('Quero um PS4 seminovo por até 1200 reais'), ['videogame', 'ps4', 'seminovo', 1200, ['Videogame', 'PS4', 'Seminovo', 'Até R$ 1.200']])
     assert.deepEqual(ia.entenderItem('Violão Yamaha').termos, ['violao', 'yamaha'])
   })
@@ -199,6 +202,12 @@ describe('IA: lista de compras', () => {
     const violao = ia.entenderItem('Violão Yamaha')
     assert.equal(ia.combinaComItem(violao, { titulo: 'Violão', descricao: 'Yamaha C40, cordas novas.', preco: 500 }), true)
     assert.equal(ia.combinaComItem(violao, { titulo: 'Violão Giannini', descricao: '', preco: 300 }), false)
+    // desde 29/11 o violão é um tipo conhecido: a marca escrita continua valendo, e o acessório não entra
+    assert.equal(violao.tipo?.id, 'violao')
+    assert.equal(ia.combinaComItem(violao, { titulo: 'Capa para violão Yamaha', descricao: '', preco: 50 }), false)
+    assert.equal(ia.combinaComItem(ia.entenderItem('Tênis Nike'), { titulo: 'Tênis Adidas 40', preco: 150 }), false)
+    assert.equal(ia.combinaComItem(ia.entenderItem('Tênis Nike'), { titulo: 'Tênis Nike Air 40', preco: 150 }), true)
+    assert.equal(ia.combinaComItem(ia.entenderItem('Tênis'), { titulo: 'Tênis Adidas 40', preco: 150 }), true)
   })
 })
 

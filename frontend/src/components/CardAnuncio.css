@@ -1,6 +1,6 @@
 /* Card de anúncio: foto, botão de favoritar, título, preço e bairro.
-   No visual novo (prévia de 28/11): cantos redondos, sombra leve, o preço na etiqueta verde-limão
-   (styles/etiqueta-preco.css) e a distância numa pílula. */
+   No visual novo (prévia de 28/11): cantos redondos, sombra leve e a distância numa pílula. O preço é texto
+   forte, sem a etiqueta (proposta de 30/11, styles/etiqueta-preco.css). */
 .card-anuncio {
   position: relative;
   min-width: 0;

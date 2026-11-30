@@ -6,7 +6,7 @@ import { io as conectarSocket } from 'socket.io-client'
 process.env.PERMITIR_LOGIN_TESTE = 'true'
 const { app } = await import('../src/app.js')
 const { db } = await import('../src/config/db.js')
-const { encerrarSocket, iniciarSocket } = await import('../src/socket.js')
+const { encerrarSocket, iniciarSocket, zerarLimitesDoTempoReal } = await import('../src/socket.js')
 
 const servidor = await new Promise((pronto) => {
   const s = app.listen(0, '127.0.0.1', () => pronto(s))
@@ -118,13 +118,18 @@ test('online agora: a lista de conversas mostra quem está conectado e avisa qua
 })
 
 test('limite: mais de 20 mensagens em 10 segundos são recusadas', async () => {
+  // o limite é por pessoa (soma as abas e os aparelhos dela): as mensagens dos testes de antes não contam aqui
+  zerarLimitesDoTempoReal()
   const doComprador = await abrirSocket(comprador)
+  const outraAba = await abrirSocket(comprador)
   let recusadas = 0
   for (let i = 0; i < 22; i++) {
-    const r = await emitir(doComprador, 'enviar_mensagem', { conversa_id: 1, texto: `Teste do chat: rajada ${i}` })
+    // alternando as duas conexões: abrir outra aba não libera mais mensagens
+    const r = await emitir(i % 2 ? outraAba : doComprador, 'enviar_mensagem', { conversa_id: 1, texto: `Teste do chat: rajada ${i}` })
     if (!r.ok) recusadas++
   }
   assert.equal(recusadas, 2)
+  zerarLimitesDoTempoReal() // os próximos testes mandam mensagem com a mesma conta
 })
 
 test('WebSocket vindo de outro site é recusado', async () => {

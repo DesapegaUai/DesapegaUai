@@ -81,8 +81,8 @@ export async function salvarPreferencias(usuarioId, p) {
 
 // ---------------------------------------------------------------- localização dos anúncios
 
-export async function buscarLocalizacaoDoAnuncio(anuncioId) {
-  const [linhas] = await db.query(
+export async function buscarLocalizacaoDoAnuncio(anuncioId, conexao = db) {
+  const [linhas] = await conexao.query(
     `SELECT a.id AS anuncio_id, a.usuario_id, a.status, a.bairro_id AS bairro_do_anuncio,
             la.latitude, la.longitude, la.latitude_publica, la.longitude_publica, la.precisao_m, la.origem,
             la.cidade_id, la.cidade, la.bairro_id, la.bairro, la.rua, la.cep, la.criada_em, la.atualizada_em, c.uf

@@ -34,14 +34,17 @@ export function tratarErros(erro, req, res, next) {
 
   const status = Number.isInteger(erro.status) && erro.status >= 400 && erro.status < 600 ? erro.status : 500
   // 4xx não vai para o terminal; o 500 vai sem o corpo da requisição (pode ter dado pessoal)
-  if (status >= 500) console.error(`[${req.method} ${req.path}]`, erro)
+  if (status >= 500) console.error(`[${req.method} ${req.path}]`, erro.daApi ? erro.message : erro)
   if (erro.tentarDeNovoEm) res.set('Retry-After', String(erro.tentarDeNovoEm))
   // texto ou foto recusados pela moderação contam para o bloqueio temporário (services/comportamentoSuspeito.js)
   if (erro.codigo === 'CONTEUDO_PROIBIDO' && req.usuario?.id) {
     anotarRecusa(req.usuario.id).catch((falha) => console.error('Não foi possível anotar a recusa:', falha.message))
   }
 
-  responder(res, status, status < 500 ? erro.message : 'Erro interno no servidor.', {
+  // 503 que a própria API avisou ("Não foi possível conferir a foto agora. Tente de novo em instantes."): a
+  // pessoa lê o aviso. Antes ele virava "Erro interno no servidor." e ninguém sabia que era só tentar de novo.
+  const avisoDaApi = status === 503 && erro.daApi === true
+  responder(res, status, status < 500 || avisoDaApi ? erro.message : 'Erro interno no servidor.', {
     ...(erro.codigo ? { codigo: erro.codigo } : {}),
     ...(erro.campos ? { campos: erro.campos } : {}),
     ...(!env.producao && status >= 500 ? { detalhe: erro.message } : {}),

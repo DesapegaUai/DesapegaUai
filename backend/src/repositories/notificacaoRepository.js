@@ -181,6 +181,14 @@ export async function salvarInscricao(usuarioId, { endpoint, p256dh, auth }, ses
   )
 }
 
+// no máximo `maximo` aparelhos por conta: os mais antigos saem
+export async function manterSoOsMaisNovos(usuarioId, maximo) {
+  const [linhas] = await db.query('SELECT id FROM inscricao_push WHERE usuario_id = ? ORDER BY id DESC', [usuarioId])
+  const sobrando = linhas.slice(maximo).map((linha) => linha.id)
+  if (sobrando.length) await db.query('DELETE FROM inscricao_push WHERE usuario_id = ? AND id IN (?)', [usuarioId, sobrando])
+  return sobrando.length
+}
+
 // sessão encerrada: o aparelho dela para de receber notificação (com trecho de mensagem) desta conta
 export async function apagarInscricoesDasSessoes(usuarioId, sessaoIds) {
   if (!sessaoIds.length) return

@@ -18,7 +18,7 @@ const NOME = 'Vínculo acadêmico verificado';
  * Selo azul de quem entrou com o e-mail da UFV ou da Univiçosa (prévia de 29/11, opção A: só o selo, logo depois
  * do nome). A API diz só sim ou não: o e-mail não aparece. O leitor de tela fala "Vínculo acadêmico verificado",
  * e passar o mouse ou tocar mostra o mesmo texto numa dica.
- * tamanho: em px. anel: contorno branco, para o selo em cima do crachá verde-limão.
+ * tamanho: em px. anel: contorno branco, para o selo em cima do crachá verde claro.
  * focavel: false quando o selo fica dentro de um botão ou link (não pode ter um interativo dentro do outro).
  */
 export default function SeloVinculo({ tamanho = 18, anel = false, focavel = true }) {
