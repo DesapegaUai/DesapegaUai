@@ -87,6 +87,9 @@ test('no app, a carinha se desenha no verde-limão e só sai depois de pronta e 
     await pagina.waitForTimeout(2300) // a carinha já terminou de se desenhar (2,1 s)
     await expect(tela).toBeVisible()
     expect(await tela.locator('.cg-b3').evaluate((el) => getComputedStyle(el).opacity)).not.toBe('0')
+    // o letreiro do DesapegaUai entrou embaixo junto com a carinha, escuro como ela (30/11)
+    expect(await tela.locator('.cg-letreiro').evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    expect(await tela.locator('.cg-l-desapega').evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(46, 51, 53)')
     await expect(tela).toHaveCount(0, { timeout: 5000 })
     expect(await pagina.evaluate(() => window.carregamentoSaiuEm)).toBeGreaterThan(3500)
     expect(await temaDaPagina(pagina)).toBe('#FFFFFF')
@@ -154,7 +157,20 @@ test('no Android, ao abrir o app a carinha já começa pronta e no meio (continu
     // a carinha não fica torta: o peso dela está no meio na largura; na altura, sobe 13 px para ficar onde o
     // Android desenha a dele (no meio da tela inteira, contando as barras)
     expect(await pagina.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--carinha-sobe').trim())).toBe('13.0px')
+    // o letreiro embaixo, no lugar do nome em letra simples que o Android escreve na abertura dele (30/11):
+    // branco com o "Uai" verde da logo, no meio da largura e perto do pé da tela
+    const letreiro = tela.locator('.cg-letreiro')
+    await expect(letreiro).toBeVisible()
+    expect(await letreiro.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    expect(await letreiro.locator('.cg-l-desapega').evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(255, 255, 255)')
+    expect(await letreiro.locator('.cg-l-uai').evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(130, 192, 58)')
+    const caixaDoLetreiro = await letreiro.boundingBox()
+    expect(Math.abs(caixaDoLetreiro.x + caixaDoLetreiro.width / 2 - TELA_DO_CELULAR.width / 2)).toBeLessThan(1)
+    expect(caixaDoLetreiro.y).toBeGreaterThan(TELA_DO_CELULAR.height * 0.8)
+    // o peso medido é só o da carinha: o letreiro sai da foto da medida
+    await letreiro.evaluate((el) => { el.style.visibility = 'hidden' })
     const foto = await pagina.screenshot()
+    await letreiro.evaluate((el) => { el.style.visibility = '' })
     const fora = await pesoForaDoMeio(pagina, `data:image/png;base64,${foto.toString('base64')}`, { claro: true })
     expect(Math.abs(fora.x)).toBeLessThan(1)
     expect(Math.abs((fora.y / 100) * TELA_DO_CELULAR.height + 13)).toBeLessThan(2)
