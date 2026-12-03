@@ -195,7 +195,7 @@ Testes em `backend/test/seguranca-dos-anuncios.test.js` (integração, pela API)
 Limites conhecidos:
 - a impressão digital da foto (dHash) reconhece a mesma foto com outro tamanho e compressão, mas não uma foto girada ou muito recortada;
 - a foto de verificação prova que a pessoa tinha o produto à mão na hora, não que é a dona legal dele;
-- o limite de anúncios conta os que existem: quem publica e apaga em seguida é segurado pelo limite de publicações por IP;
+- o limite de anúncios conta os que existem: quem publica e apaga em seguida é segurado pelo limite de 30 publicações por hora, por conta;
 - palavra disfarçada que começa com número ("4d14nt4do") ainda escapa da normalização do texto.
 
 ### 3.2 Autorização e IDOR
@@ -957,7 +957,7 @@ Conferidos na API em modo de produção.
 
 ### 3.11 Limite de requisições
 
-Os limites são por minuto. Quando o 429 aparece antes do número esperado é porque os cenários anteriores já tinham usado parte do limite no mesmo minuto.
+Quase todos os limites são por minuto. São diferentes o de login (100 a cada 15 minutos, por IP), o de publicação de anúncios (30 por hora, por conta) e o de fotos, vídeos e áudios (60 a cada 10 minutos, por conta). Quando o 429 aparece antes do número esperado é porque os cenários anteriores já tinham usado parte do limite no mesmo período.
 
 #### RL-01
 - **Objetivo:** Consulta de endereço por coordenada (usa serviço externo).
@@ -986,7 +986,7 @@ Os limites são por minuto. Quando o 429 aparece antes do número esperado é po
 #### RL-04
 - **Objetivo:** Tentativas de login (produção).
 - **Requisição:** POST /auth/google 105 vezes em sequência na API em modo de produção
-- **Resultado esperado:** HTTP 429 até o 101º pedido no mesmo minuto
+- **Resultado esperado:** HTTP 429 até o 101º pedido em 15 minutos, pelo mesmo IP
 - **Resultado obtido:** HTTP 429 no 101º pedido
 - **Evidência:** HTTP 429 {"erro":"Muitas tentativas de login. Aguarde alguns minutos e tente de novo.","codigo":"MUITAS_REQUISICOES","status":429}
 - **Status:** Aprovado
@@ -994,7 +994,7 @@ Os limites são por minuto. Quando o 429 aparece antes do número esperado é po
 #### RL-05
 - **Objetivo:** Publicação de anúncios pela mesma conta (produção).
 - **Requisição:** POST /anuncios (rascunho) 35 vezes em sequência na API em modo de produção
-- **Resultado esperado:** HTTP 429 até o 31º pedido no mesmo minuto
+- **Resultado esperado:** HTTP 429 até o 31º pedido em 1 hora, pela mesma conta
 - **Resultado obtido:** HTTP 429 no 31º pedido
 - **Evidência:** HTTP 429 {"erro":"Você salvou muitos anúncios em pouco tempo. Aguarde um pouco e tente de novo.","codigo":"MUITAS_REQUISICOES","status":429}
 - **Status:** Aprovado

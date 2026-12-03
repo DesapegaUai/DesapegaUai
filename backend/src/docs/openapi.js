@@ -8,6 +8,11 @@ const erro = (descricao, exemplo = { erro: 'Mensagem em português.', codigo: 'D
 const ok = (descricao, schema) => ({ description: descricao, content: { 'application/json': { schema } } })
 const ref = (nome) => ({ $ref: `#/components/schemas/${nome}` })
 const corpo = (schema, exemplo) => ({ required: true, content: { 'application/json': { schema, ...(exemplo ? { example: exemplo } : {}) } } })
+const corpoOpcional = (schema, exemplo) => ({ ...corpo(schema, exemplo), required: false })
+// envio com arquivo (multipart/form-data): os campos de texto vão junto
+const formulario = (properties, required) => ({ required: true, content: { 'multipart/form-data': { schema: { type: 'object', ...(required ? { required } : {}), properties } } } })
+const arquivo = (description) => ({ type: 'string', format: 'binary', description })
+const arquivos = (maxItems, description) => ({ type: 'array', maxItems, items: { type: 'string', format: 'binary' }, description })
 const query = (name, schema, description, required = false) => ({ in: 'query', name, schema, description, required })
 const caminho = (name, description) => ({ in: 'path', name, required: true, schema: { type: 'integer', minimum: 1 }, description })
 const login = [{ cookieLogin: [] }]
@@ -18,6 +23,8 @@ const E403 = erro('Sem permissão', { erro: 'Só o dono pode alterar a localiza�
 const E404 = erro('Não encontrado', { erro: 'Anúncio não encontrado.', codigo: 'ANUNCIO_NAO_ENCONTRADO', status: 404 })
 const E422 = erro('Fora da Zona da Mata mineira', { erro: 'Essa localização fica fora da Zona da Mata mineira.', codigo: 'FORA_DA_AREA', status: 422 })
 const E429 = erro('Muitas requisições', { erro: 'Muitas atualizações de localização em pouco tempo.', codigo: 'MUITAS_REQUISICOES', status: 429 })
+const FORA_DA_CONVERSA = erro('Não participa da conversa', { erro: 'Você não participa desta conversa.', codigo: 'SEM_PERMISSAO', status: 403 })
+const SEM_CONVERSA = erro('Conversa não encontrada', { erro: 'Conversa não encontrada.', codigo: 'NAO_ENCONTRADO', status: 404 })
 
 const filtrosDaBusca = [
   query('busca', { type: 'string', maxLength: 100 }, 'Palavra-chave no título e na descrição'),
@@ -27,6 +34,36 @@ const filtrosDaBusca = [
   query('preco_min', { type: 'number' }, 'Preço mínimo'),
   query('preco_max', { type: 'number' }, 'Preço máximo'),
 ]
+const soDaCidade = query('so_cidade_id', { type: 'integer' }, 'Só os anúncios dessa cidade')
+const paginacao = (padrao) => [
+  query('pagina', { type: 'integer', minimum: 1 }, 'Página (padrão 1)'),
+  query('por_pagina', { type: 'integer', minimum: 1, maximum: 50 }, `Itens por página (padrão ${padrao}, máximo 50)`),
+]
+
+// o que a publicação (multipart) e a edição (JSON) do anúncio recebem
+const camposDoAnuncio = {
+  titulo: { type: 'string', minLength: 3, maxLength: 80, example: 'Bicicleta aro 29' },
+  descricao: { type: 'string', minLength: 10, maxLength: 1000, example: 'Bicicleta revisada, com os pneus novos.' },
+  preco: { type: 'number', minimum: 0.01, maximum: 99999999.99, example: 850.5, description: 'com ponto e até 2 casas depois dele' },
+  categoria_id: { type: 'integer', example: 8 },
+  subcategoria_id: { type: 'integer', nullable: true, description: 'da categoria escolhida' },
+  bairro_id: { type: 'integer', example: 1 },
+  condicao: { type: 'string', enum: ['novo', 'seminovo', 'usado'], description: 'obrigatória, menos em Serviços' },
+  forma_entrega: { type: 'string', example: 'retirada,combinar', description: 'retirada e/ou combinar, separadas por vírgula' },
+  transporte: { type: 'string', nullable: true, example: 'mochila,carro', description: 'como levar: mochila, carro e/ou carreto, separados por vírgula (Serviços não tem)' },
+  localizacao: { type: 'string', maxLength: 120, nullable: true, description: 'ponto de referência, aparece para todos' },
+  latitude: { type: 'number' }, longitude: { type: 'number' },
+  origem_localizacao: { type: 'string', enum: ['gps', 'manual', 'bairro'], description: 'gps e manual exigem latitude e longitude na cidade do bairro' },
+  precisao_m: { type: 'number', minimum: 0, maximum: 100000 },
+  rua: { type: 'string', maxLength: 150, description: 'só para o dono' },
+  cep: { type: 'string', example: '36570087', description: 'só para o dono' },
+}
+
+// denúncia de pessoa, pelo chat ou pelo perfil: os mesmos motivos (controllers/denunciaController.js)
+const MOTIVOS_DE_DENUNCIA = ['perfil_falso', 'foto_de_outro', 'golpe', 'suspeito', 'ofensa', 'spam', 'proibido', 'falsificado', 'roubado', 'enganoso', 'outro']
+const denunciaDePessoa = (exemplo) => corpo({ type: 'object', required: ['motivo'], properties: { motivo: { type: 'string', enum: MOTIVOS_DE_DENUNCIA }, descricao: { type: 'string', maxLength: 500, description: 'obrigatória quando o motivo é outro' } } }, exemplo)
+
+const conversaAberta = { type: 'object', properties: { conversa: { type: 'object', properties: { id: { type: 'integer' }, anuncio_id: { type: 'integer' }, comprador_id: { type: 'integer' }, criada_em: { type: 'string', format: 'date-time' }, atualizada_em: { type: 'string', format: 'date-time' } } } } }
 
 export const especificacao = {
   openapi: '3.0.3',
@@ -178,7 +215,13 @@ export const especificacao = {
       Notificacao: {
         type: 'object',
         properties: {
-          id: { type: 'integer' }, tipo: { type: 'string', enum: ['novo_anuncio', 'nova_avaliacao'] }, anuncio_id: { type: 'integer', nullable: true },
+          id: { type: 'integer' },
+          tipo: {
+            type: 'string',
+            enum: ['novo_anuncio', 'nova_avaliacao', 'procura_atendida', 'lista_compras', 'queda_preco', 'anuncio_em_analise', 'anuncio_liberado', 'anuncio_removido', 'novo_acesso', 'acesso_suspeito'],
+            description: 'novo_anuncio (perto ou na cidade escolhida), nova_avaliacao, procura_atendida (Procura-se), lista_compras (item da lista), queda_preco (favorito que baixou), anuncio_em_analise, anuncio_liberado e anuncio_removido (revisão da equipe), novo_acesso e acesso_suspeito (segurança da conta)',
+          },
+          anuncio_id: { type: 'integer', nullable: true },
           titulo: { type: 'string' }, texto: { type: 'string' }, lida: { type: 'boolean' }, criada_em: { type: 'string', format: 'date-time' },
         },
       },
@@ -227,7 +270,7 @@ export const especificacao = {
           query('cidade_id', { type: 'integer' }, 'Origem manual: sede da cidade'),
           query('raio_km', { type: 'integer', minimum: 1, maximum: 300 }, `Raio. Sugeridos: ${RAIOS.map((r) => r.km).join(', ')} km`),
           query('ordenar', { type: 'string', enum: ['proximos', 'recentes', 'menor_preco', 'maior_preco'] }, 'Padrão: proximos'),
-          ...filtrosDaBusca,
+          ...filtrosDaBusca, soDaCidade,
           query('pagina', { type: 'integer', minimum: 1 }, 'Página'),
           query('por_pagina', { type: 'integer', minimum: 1, maximum: 50 }, 'Máximo 50'),
         ],
@@ -237,7 +280,7 @@ export const especificacao = {
     '/api/localizacao/mapa': {
       get: {
         tags: ['Localização'], summary: 'Marcadores do mapa na área visível',
-        parameters: [query('bbox', { type: 'string', example: '-42.95,-20.80,-42.80,-20.70' }, 'lng_min,lat_min,lng_max,lat_max', true), query('limite', { type: 'integer', maximum: 500 }, 'Padrão 300'), ...filtrosDaBusca],
+        parameters: [query('bbox', { type: 'string', example: '-42.95,-20.80,-42.80,-20.70' }, 'lng_min,lat_min,lng_max,lat_max', true), query('limite', { type: 'integer', maximum: 500 }, 'Padrão 300'), ...filtrosDaBusca, soDaCidade],
         responses: { 200: ok('Marcadores (ponto aproximado)', { type: 'object' }), 400: E400 },
       },
     },
@@ -297,16 +340,30 @@ export const especificacao = {
     '/api/cidades/{id}/bairros': { get: { tags: ['Locais'], summary: 'Bairros e localidades da cidade', parameters: [caminho('id', 'Id da cidade'), query('busca', { type: 'string' }, 'Filtra pelo nome')], responses: { 200: ok('Bairros', { type: 'array', items: { type: 'object' } }), 404: E404 } } },
     '/api/cidades/{id}/ruas': { get: { tags: ['Locais'], summary: 'Ruas da cidade com CEP (autocompletar)', parameters: [caminho('id', 'Id da cidade'), query('busca', { type: 'string' }, 'Parte do nome'), query('bairro_id', { type: 'integer' }, ''), query('limite', { type: 'integer', maximum: 50 }, '')], responses: { 200: ok('Ruas', { type: 'array', items: { type: 'object' } }), 404: E404 } } },
     '/api/anuncios': {
-      get: { tags: ['Anúncios'], summary: 'Busca (com distância a partir da cidade ou das coordenadas)', parameters: [query('cidade_id', { type: 'integer' }, 'Padrão 1 (Viçosa)'), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, ''), query('distancia_max', { type: 'number' }, 'km'), query('ordenar', { type: 'string', enum: ['recentes', 'menor_preco', 'maior_preco', 'proximos'] }, ''), ...filtrosDaBusca], responses: { 200: ok('Página de anúncios', { type: 'object' }) } },
-      post: { tags: ['Anúncios'], summary: 'Publicar (multipart, fotos no campo fotos). Ao publicar: declaracao_posse=true (400 DECLARACAO_NECESSARIA sem ela), descrição de 10 a 1.000 letras, sem links (422 LINK_NAO_PERMITIDO), sem golpe nem produto proibido (422 CONTEUDO_PROIBIDO), sem duas fotos iguais (400 FOTO_REPETIDA), sem anúncio igual no ar (409 ANUNCIO_DUPLICADO) e até 10 por hora e 30 por dia (429 MUITOS_ANUNCIOS). Com sinal de risco (foto igual à de outro anúncio, preço muito abaixo dos parecidos), o anúncio volta com status verificacao e o objeto verificacao (código para a foto de verificação). Aceita forma_entrega (retirada, combinar) e transporte (mochila, carro, carreto) com uma ou mais opções separadas por vírgula, e latitude, longitude, origem_localizacao, rua, cep e precisao_m', security: login, responses: { 201: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401, 422: E422 } },
+      get: { tags: ['Anúncios'], summary: 'Busca (com distância a partir da cidade ou das coordenadas)', parameters: [query('cidade_id', { type: 'integer' }, 'Padrão 1 (Viçosa)'), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, ''), query('distancia_max', { type: 'number' }, 'km'), query('ordenar', { type: 'string', enum: ['recentes', 'menor_preco', 'maior_preco', 'proximos'] }, ''), query('bairro_id', { type: 'string', example: '1,2' }, 'Bairros, separados por vírgula'), ...filtrosDaBusca, ...paginacao(12)], responses: { 200: ok('Página de anúncios', { type: 'object' }) } },
+      post: {
+        tags: ['Anúncios'], summary: 'Publicar (multipart, fotos no campo fotos). Ao publicar: declaracao_posse=true (400 DECLARACAO_NECESSARIA sem ela), descrição de 10 a 1.000 letras, sem links (422 LINK_NAO_PERMITIDO), sem golpe nem produto proibido (422 CONTEUDO_PROIBIDO), sem duas fotos iguais (400 FOTO_REPETIDA), sem anúncio igual no ar (409 ANUNCIO_DUPLICADO) e até 10 por hora e 30 por dia (429 MUITOS_ANUNCIOS). Com sinal de risco (foto igual à de outro anúncio, preço muito abaixo dos parecidos), o anúncio volta com status verificacao e o objeto verificacao (código para a foto de verificação). Aceita forma_entrega (retirada, combinar) e transporte (mochila, carro, carreto) com uma ou mais opções separadas por vírgula, e latitude, longitude, origem_localizacao, rua, cep e precisao_m', security: login,
+        requestBody: formulario({
+          status: { type: 'string', enum: ['ativo', 'rascunho'], default: 'ativo', description: 'rascunho guarda sem publicar, e basta um campo preenchido. Para publicar são obrigatórios: fotos, titulo, descricao, preco, categoria_id, bairro_id, condicao (menos em Serviços), forma_entrega e declaracao_posse' },
+          declaracao_posse: { type: 'boolean', description: 'o produto é seu (ou você tem autorização) e pode ser vendido' },
+          fotos: arquivos(8, 'JPG, PNG ou WebP de até 8 MB cada, no máximo 8'),
+          ...camposDoAnuncio,
+        }),
+        responses: {
+          201: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401,
+          409: erro('Anúncio igual já no ar', { erro: 'Você já tem um anúncio igual no ar: "Bicicleta aro 29". Edite o que já existe em vez de publicar de novo.', codigo: 'ANUNCIO_DUPLICADO', status: 409 }),
+          422: E422,
+          429: erro('Muitos anúncios em pouco tempo', { erro: 'Você já publicou muitos anúncios em pouco tempo (até 10 por hora e 30 por dia). Espere um pouco para publicar de novo.', codigo: 'MUITOS_ANUNCIOS', status: 429 }),
+        },
+      },
     },
     '/api/anuncios/{id}': {
       get: { tags: ['Anúncios'], summary: 'Detalhe (com localizacao_anuncio aproximada; exata só para o dono). O vendedor vem com vinculo_academico (verdadeiro ou falso), sem e-mail. historico_preco traz cada mudança de preço ({ preco, em }) e baixou ({ de, para, diferenca, em }) aparece por 30 dias depois de uma queda. Rascunho e anúncio em análise (denunciado) só existem para o dono', parameters: [caminho('id', 'Id')], responses: { 200: ok('Anúncio', { type: 'object' }), 404: E404 } },
-      put: { tags: ['Anúncios'], summary: 'Editar (só o dono; também aceita os campos de localização)', security: login, parameters: [caminho('id', 'Id')], responses: { 200: ok('Anúncio', { type: 'object' }), 403: E403 } },
+      put: { tags: ['Anúncios'], summary: 'Editar (só o dono; também aceita os campos de localização)', security: login, parameters: [caminho('id', 'Id')], requestBody: corpo({ type: 'object', description: 'manda só o que mudou', properties: camposDoAnuncio }, { preco: 790, forma_entrega: 'retirada' }), responses: { 200: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401, 403: E403, 404: E404 } },
       delete: { tags: ['Anúncios'], summary: 'Excluir (só o dono); some das buscas na hora', security: login, parameters: [caminho('id', 'Id')], responses: { 204: { description: 'Excluído' }, 403: E403 } },
     },
     '/api/anuncios/{id}/status': {
-      patch: { tags: ['Anúncios'], summary: 'Mudar o status (só o dono): ativo (disponível), reservado (continua na busca) ou vendido (sai da busca)', security: login, parameters: [caminho('id', 'Id')], requestBody: corpo({ type: 'object', required: ['status'], properties: { status: { type: 'string', enum: ['ativo', 'reservado', 'vendido'] } } }), responses: { 200: ok('Anúncio', { type: 'object' }), 400: E400, 403: E403 } },
+      patch: { tags: ['Anúncios'], summary: 'Mudar o status (só o dono): ativo (disponível), reservado (continua na busca) ou vendido (sai da busca)', security: login, parameters: [caminho('id', 'Id')], requestBody: corpo({ type: 'object', required: ['status'], properties: { status: { type: 'string', enum: ['ativo', 'reservado', 'vendido'] }, declaracao_posse: { type: 'boolean', description: 'obrigatória só para publicar um rascunho' } } }, { status: 'reservado' }), responses: { 200: ok('Anúncio', { type: 'object' }), 400: E400, 401: E401, 403: E403, 404: E404, 409: erro('Em análise, esperando a foto de verificação ou rascunho ainda não publicado', { erro: 'Publique o rascunho antes de marcar como reservado.', codigo: 'CONFLITO', status: 409 }) } },
     },
     '/api/procuras': {
       get: { tags: ['Procura-se'], summary: 'Pedidos de quem está procurando algo (os mais novos primeiro), sem telefone e e-mail', parameters: [query('cidade_id', { type: 'integer' }, 'Só os pedidos dessa cidade')], responses: { 200: ok('Pedidos', { type: 'object', properties: { itens: { type: 'array', items: { type: 'object' } } } }) } },
@@ -316,7 +373,7 @@ export const especificacao = {
       delete: { tags: ['Procura-se'], summary: 'Excluir o pedido (só quem publicou)', security: login, parameters: [caminho('id', 'Id do pedido')], responses: { 204: { description: 'Excluído' }, 403: E403, 404: E404 } },
     },
     '/api/comparacao/busca': {
-      get: { tags: ['Comparador e lista de compras'], summary: 'Compara os anúncios parecidos da busca (mesmos filtros e mesmo raio): menor preço, média e maior, a nota de 0 a 10 de cada um (preço 35%, estado 20%, características 20%, fotos e informações 15%, distância 10%) com o motivo, e os que ficaram fora da conta. Sem termo de busca ou com menos de 2 parecidos, anuncios vem vazio', parameters: [query('cidade_id', { type: 'integer' }, 'Referência de local (ou bairro_id, ou latitude e longitude)'), query('bairro_id', { type: 'integer' }, ''), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, ''), query('raio_km', { type: 'number' }, 'Padrão: o das preferências, ou 5 km'), ...filtrosDaBusca], responses: { 200: ok('Comparação', { type: 'object', properties: { tipo: { type: 'object', nullable: true }, precos: { type: 'object', nullable: true }, total: { type: 'integer' }, anuncios: { type: 'array', items: { type: 'object' } }, fora: { type: 'array', items: { type: 'object' } } } }), 400: E400, 404: E404 } },
+      get: { tags: ['Comparador e lista de compras'], summary: 'Compara os anúncios parecidos da busca (mesmos filtros e mesmo raio): menor preço, média e maior, a nota de 0 a 10 de cada um (preço 35%, estado 20%, características 20%, fotos e informações 15%, distância 10%) com o motivo, e os que ficaram fora da conta. Sem termo de busca ou com menos de 2 parecidos, anuncios vem vazio', parameters: [query('cidade_id', { type: 'integer' }, 'Referência de local (ou bairro_id, ou latitude e longitude)'), query('bairro_id', { type: 'integer' }, ''), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, ''), query('raio_km', { type: 'number' }, 'Padrão: o das preferências, ou 5 km'), ...filtrosDaBusca, soDaCidade], responses: { 200: ok('Comparação', { type: 'object', properties: { tipo: { type: 'object', nullable: true }, precos: { type: 'object', nullable: true }, total: { type: 'integer' }, anuncios: { type: 'array', items: { type: 'object' } }, fora: { type: 'array', items: { type: 'object' } } } }), 400: E400, 404: E404 } },
     },
     '/api/comparacao/sugestao-de-preco': {
       get: {
@@ -348,11 +405,11 @@ export const especificacao = {
     },
     '/api/anuncios/{id}/verificacao': {
       get: { tags: ['Anúncios'], summary: 'Verificação de posse do meu anúncio (só a dona): o código (ex.: DU-4827), os motivos em linguagem simples e até quando vale. O código vencido (7 dias) é trocado por um novo. Anúncio que não espera verificação: { verificacao: null }', security: login, parameters: [caminho('id', 'Id do anúncio')], responses: { 200: ok('Verificação', { type: 'object', example: { verificacao: { codigo: 'DU-4827', sinais: ['foto_repetida'], motivos: ['uma das fotos é igual à de um anúncio de outra pessoa'], expira_em: '2026-12-06T22:00:00.000Z', vencida: false } } }), 401: E401, 403: E403, 404: E404 } },
-      post: { tags: ['Anúncios'], summary: 'Enviar a foto do produto ao lado de um papel com o código (multipart: foto, JPG, PNG ou WebP de até 10 MB). Tem que ser uma foto nova (não uma que já está em anúncio); passa pela moderação; fica guardada como evidência, só para a equipe, e o anúncio vai ao ar', security: login, parameters: [caminho('id', 'Id do anúncio')], responses: { 200: ok('Anúncio no ar', { type: 'object' }), 400: E400, 401: E401, 403: E403, 404: E404, 409: erro('Não espera verificação ou o código venceu') } },
+      post: { tags: ['Anúncios'], summary: 'Enviar a foto do produto ao lado de um papel com o código (multipart: foto, JPG, PNG ou WebP de até 10 MB). Tem que ser uma foto nova (não uma que já está em anúncio); passa pela moderação; fica guardada como evidência, só para a equipe, e o anúncio vai ao ar', security: login, parameters: [caminho('id', 'Id do anúncio')], requestBody: formulario({ foto: arquivo('o produto ao lado do papel com o código: JPG, PNG ou WebP de até 10 MB') }, ['foto']), responses: { 200: ok('Anúncio no ar', { type: 'object' }), 400: E400, 401: E401, 403: E403, 404: E404, 409: erro('Não espera verificação ou o código venceu') } },
     },
     '/api/usuarios/{id}/denuncia': {
       get: { tags: ['Perfil e login'], summary: 'A denúncia que eu fiz neste perfil pelo perfil público (ou null)', security: login, parameters: [caminho('id', 'Id do perfil')], responses: { 200: ok('Denúncia', { type: 'object' }), 401: E401 } },
-      post: { tags: ['Perfil e login'], summary: 'Denunciar um perfil sem precisar de conversa: perfil_falso, foto_de_outro, golpe, suspeito, ofensa, spam, proibido, falsificado, roubado, enganoso ou outro (com descricao). A pessoa não é avisada; com 3 pessoas diferentes a conta fica bloqueada até a equipe revisar', security: login, parameters: [caminho('id', 'Id do perfil')], requestBody: corpo({ type: 'object', required: ['motivo'], properties: { motivo: { type: 'string' }, descricao: { type: 'string', maxLength: 500 } } }, { motivo: 'perfil_falso', descricao: 'Está usando o nome e a foto de outra pessoa.' }), responses: { 201: ok('Denúncia registrada', { type: 'object' }), 400: E400, 401: E401, 404: E404, 409: erro('Já denunciou este perfil') } },
+      post: { tags: ['Perfil e login'], summary: 'Denunciar um perfil sem precisar de conversa: perfil_falso, foto_de_outro, golpe, suspeito, ofensa, spam, proibido, falsificado, roubado, enganoso ou outro (com descricao). A pessoa não é avisada; com 3 pessoas diferentes a conta fica bloqueada até a equipe revisar', security: login, parameters: [caminho('id', 'Id do perfil')], requestBody: denunciaDePessoa({ motivo: 'perfil_falso', descricao: 'Está usando o nome e a foto de outra pessoa.' }), responses: { 201: ok('Denúncia registrada', { type: 'object' }), 400: E400, 401: E401, 404: E404, 409: erro('Já denunciou este perfil') } },
     },
     '/api/comparacao': {
       get: { tags: ['Comparador e lista de compras'], summary: 'Compara de 2 a 4 anúncios escolhidos, na ordem pedida. Vendido ou excluído sai da conta (vem em fora)', parameters: [query('ids', { type: 'string', example: '3,7,9' }, 'Ids separados por vírgula'), query('cidade_id', { type: 'integer' }, 'Referência da distância (ou bairro_id, ou latitude e longitude)'), query('bairro_id', { type: 'integer' }, ''), query('latitude', { type: 'number' }, ''), query('longitude', { type: 'number' }, '')], responses: { 200: ok('Comparação', { type: 'object' }), 400: E400, 404: E404 } },
@@ -397,31 +454,55 @@ export const especificacao = {
       get: { tags: ['Conversas'], summary: 'A minha resposta sobre o combinado desta conversa (ou null)', security: login, parameters: [caminho('id', 'Id da conversa')], responses: { 200: ok('Resposta', { type: 'object' }), 403: E403, 404: E404 } },
       post: { tags: ['Conversas'], summary: 'Compromisso nas entregas: depois da venda, quem negociou (os dois mandaram mensagem na conversa) diz se a outra pessoa compareceu ao combinado (uma vez por conversa)', security: login, parameters: [caminho('id', 'Id da conversa')], requestBody: corpo({ type: 'object', required: ['compareceu'], properties: { compareceu: { type: 'boolean' } } }), responses: { 201: ok('Resposta', { type: 'object' }), 400: E400, 403: E403, 409: erro('Anúncio ainda não vendido, as duas pessoas ainda não conversaram pelo chat ou a resposta já foi enviada') } },
     },
-    '/api/notificacoes': { get: { tags: ['Notificações'], summary: 'Avisos do sininho', security: login, responses: { 200: ok('Avisos', { type: 'object', properties: { nao_lidas: { type: 'integer' }, itens: { type: 'array', items: ref('Notificacao') } } }), 401: E401 } } },
-    '/api/notificacoes/lidas': { patch: { tags: ['Notificações'], summary: 'Marcar como lidas (todas ou { ids })', security: login, responses: { 200: ok('Não lidas restantes', { type: 'object' }) } } },
+    '/api/notificacoes': { get: { tags: ['Notificações'], summary: 'Avisos do sininho', security: login, parameters: paginacao(20), responses: { 200: ok('Avisos', { type: 'object', properties: { nao_lidas: { type: 'integer' }, itens: { type: 'array', items: ref('Notificacao') } } }), 401: E401 } } },
+    '/api/notificacoes/lidas': { patch: { tags: ['Notificações'], summary: 'Marcar como lidas (todas ou { ids })', security: login, requestBody: corpoOpcional({ type: 'object', properties: { ids: { type: 'array', maxItems: 100, items: { type: 'integer' }, description: 'sem ids, marca todas' } } }, { ids: [12, 15] }), responses: { 200: ok('Não lidas restantes', { type: 'object', properties: { nao_lidas: { type: 'integer' } } }), 400: E400, 401: E401 } } },
     '/api/notificacoes/preferencias': {
       get: { tags: ['Notificações'], summary: 'Preferências de aviso e situação do push', security: login, responses: { 200: ok('Preferências', { type: 'object' }) } },
-      put: { tags: ['Notificações'], summary: 'Ativar/desativar avisos de anúncio novo e raio', security: login, requestBody: corpo({ type: 'object', properties: { anuncios: { type: 'boolean' }, raio_km: { type: 'integer', nullable: true } } }), responses: { 200: ok('Preferências', { type: 'object' }) } },
+      put: {
+        tags: ['Notificações'], summary: 'Ligar ou desligar os avisos de anúncio novo e de mensagem e escolher de onde vêm; manda só o que mudou', security: login,
+        requestBody: corpo({
+          type: 'object',
+          properties: {
+            anuncios: { type: 'boolean' }, mensagens: { type: 'boolean' },
+            raio_km: { type: 'integer', minimum: 1, maximum: 300, nullable: true, description: 'null avisa de qualquer distância' },
+            cidade_id: { type: 'integer', nullable: true, description: 'só os anúncios dessa cidade; null volta para a distância' },
+            bairro_id: { type: 'integer', nullable: true, description: 'só os desse bairro; precisa da cidade' },
+          },
+        }, { anuncios: true, cidade_id: 1 }),
+        responses: { 200: ok('Preferências', { type: 'object' }), 400: E400, 401: E401 },
+      },
     },
     '/api/notificacoes/push': {
-      post: { tags: ['Notificações'], summary: 'Inscrever este aparelho no push (PushSubscription do navegador; o endpoint tem de ser de um serviço de notificações de navegador: Chrome, Firefox, Edge ou Safari; no máximo 10 aparelhos por conta, o mais antigo sai)', security: login, responses: { 201: ok('Inscrito', { type: 'object' }), 400: erro('Inscrição inválida ou endpoint que não é de um serviço de notificações de navegador'), 503: erro('Push não configurado no servidor') } },
-      delete: { tags: ['Notificações'], summary: 'Desinscrever este aparelho', security: login, responses: { 204: { description: 'Removido' } } },
+      post: { tags: ['Notificações'], summary: 'Inscrever este aparelho no push (PushSubscription do navegador; o endpoint tem de ser de um serviço de notificações de navegador: Chrome, Firefox, Edge ou Safari; no máximo 10 aparelhos por conta, o mais antigo sai)', security: login, requestBody: corpo({ type: 'object', required: ['endpoint', 'keys'], properties: { endpoint: { type: 'string', maxLength: 1000, description: 'https, de um serviço de notificações de navegador' }, keys: { type: 'object', required: ['p256dh', 'auth'], properties: { p256dh: { type: 'string' }, auth: { type: 'string' } } } } }), responses: { 201: ok('Inscrito', { type: 'object' }), 400: erro('Inscrição inválida ou endpoint que não é de um serviço de notificações de navegador'), 503: erro('Push não configurado no servidor') } },
+      delete: { tags: ['Notificações'], summary: 'Desinscrever este aparelho', security: login, requestBody: corpo({ type: 'object', required: ['endpoint'], properties: { endpoint: { type: 'string' } } }), responses: { 204: { description: 'Removido' }, 400: E400, 401: E401 } },
     },
     '/api/notificacoes/push/chave': { get: { tags: ['Notificações'], summary: 'Chave pública VAPID', responses: { 200: ok('Chave', { type: 'object' }) } } },
     '/api/usuarios/{id}': { get: { tags: ['Perfil e login'], summary: 'Perfil público de um usuário (sem telefone e e-mail) com o selo vinculo_academico, a taxa de compromisso nas entregas e os anúncios ativos e reservados dele', parameters: [caminho('id', 'Id do usuário')], responses: { 200: ok('Perfil público', { type: 'object' }), 404: erro('Usuário não encontrado') } } },
-    '/api/conversas': { get: { tags: ['Conversas'], summary: 'Minhas conversas (com online agora e último acesso do outro)', security: login, responses: { 200: ok('Conversas', { type: 'object' }) } }, post: { tags: ['Conversas'], summary: 'Abrir conversa em um anúncio', security: login, responses: { 201: ok('Conversa', { type: 'object' }) } } },
-    '/api/conversas/{id}/mensagens': { get: { tags: ['Conversas'], summary: 'Mensagens (marca as recebidas como lidas)', security: login, parameters: [caminho('id', 'Id')], responses: { 200: ok('Mensagens', { type: 'object' }) } }, post: { tags: ['Conversas'], summary: 'Enviar mensagem (também pelo Socket.IO: enviar_mensagem)', security: login, parameters: [caminho('id', 'Id')], responses: { 201: ok('Mensagem', { type: 'object' }) } } },
-    '/api/conversas/{id}/mensagens/{mensagemId}': { patch: { tags: ['Conversas'], summary: 'Editar a própria mensagem até 15 minutos depois de enviar ({ texto })', security: login, parameters: [caminho('id', 'Id da conversa'), caminho('mensagemId', 'Id da mensagem')], responses: { 200: ok('Mensagem editada (editada: true)', { type: 'object' }), 403: erro('Mensagem de outra pessoa ou conversa de outras pessoas'), 404: erro('Mensagem não encontrada'), 409: erro('Passou dos 15 minutos ou a mensagem foi apagada') } }, delete: { tags: ['Conversas'], summary: 'Apagar mensagem: para=mim (some só para você, qualquer mensagem) ou para=todos (a sua, até 2 dias depois; texto e foto saem)', security: login, parameters: [caminho('id', 'Id da conversa'), caminho('mensagemId', 'Id da mensagem'), { in: 'query', name: 'para', schema: { type: 'string', enum: ['mim', 'todos'] }, description: 'Padrão: mim' }], responses: { 200: ok('Apagada para todos (apagada: true)', { type: 'object' }), 204: { description: 'Apagada só para você' }, 403: erro('Mensagem de outra pessoa (para todos) ou conversa de outras pessoas'), 404: erro('Mensagem não encontrada'), 409: erro('Passou dos 2 dias para apagar para todos') } } },
-    '/api/conversas/{id}/fotos': { post: { tags: ['Conversas'], summary: 'Enviar fotos na conversa (multipart: fotos = até 5 imagens JPG, PNG ou WebP; texto = legenda opcional)', security: login, parameters: [caminho('id', 'Id')], responses: { 201: ok('Mensagens criadas, uma por foto', { type: 'object' }), 400: erro('Sem foto, arquivo inválido ou mais de 5 fotos'), 403: erro('Não participa da conversa') } } },
-    '/api/conversas/{id}/videos': { post: { tags: ['Conversas'], summary: 'Enviar um vídeo na conversa (multipart: video = MP4, MOV ou WebM de até 25 MB; texto = legenda opcional). O vídeo é guardado sem os dados do aparelho (lugar, data, marca e modelo)', security: login, parameters: [caminho('id', 'Id')], responses: { 201: ok('Mensagem criada com o vídeo', { type: 'object' }), 400: erro('Sem vídeo, arquivo inválido ou maior que 25 MB'), 403: erro('Não participa da conversa') } } },
+    '/api/conversas': {
+      get: { tags: ['Conversas'], summary: 'Minhas conversas (com online agora e último acesso do outro)', security: login, parameters: [query('filtro', { type: 'string', enum: ['todas', 'nao_lidas', 'vendendo', 'comprando'] }, 'Padrão: todas')], responses: { 200: ok('Conversas', { type: 'object' }), 400: E400, 401: E401 } },
+      post: {
+        tags: ['Conversas'], summary: 'Abrir conversa em um anúncio (201 na primeira vez, 200 se a conversa já existia)', security: login,
+        requestBody: corpo({ type: 'object', required: ['anuncio_id'], properties: { anuncio_id: { type: 'integer' } } }, { anuncio_id: 1 }),
+        responses: {
+          201: ok('Conversa criada', conversaAberta), 200: ok('A conversa já existia', conversaAberta),
+          400: erro('Anúncio da própria pessoa ou id inválido', { erro: 'Você não pode abrir conversa no próprio anúncio.', codigo: 'DADOS_INVALIDOS', status: 400 }),
+          401: E401, 404: E404,
+          409: erro('Anúncio já vendido', { erro: 'Este anúncio já foi vendido.', codigo: 'CONFLITO', status: 409 }),
+        },
+      },
+    },
+    '/api/conversas/{id}/mensagens': { get: { tags: ['Conversas'], summary: 'Mensagens (marca as recebidas como lidas)', security: login, parameters: [caminho('id', 'Id')], responses: { 200: ok('Mensagens', { type: 'object' }) } }, post: { tags: ['Conversas'], summary: 'Enviar mensagem (também pelo Socket.IO: enviar_mensagem)', security: login, parameters: [caminho('id', 'Id')], requestBody: corpo({ type: 'object', required: ['texto'], properties: { texto: { type: 'string', minLength: 1, maxLength: 1000 } } }, { texto: 'Oi! Ainda está disponível?' }), responses: { 201: ok('Mensagem', { type: 'object', properties: { mensagem: { type: 'object' } } }), 400: E400, 401: E401, 403: FORA_DA_CONVERSA, 404: SEM_CONVERSA, 429: E429 } } },
+    '/api/conversas/{id}/mensagens/{mensagemId}': { patch: { tags: ['Conversas'], summary: 'Editar a própria mensagem até 15 minutos depois de enviar ({ texto })', security: login, parameters: [caminho('id', 'Id da conversa'), caminho('mensagemId', 'Id da mensagem')], requestBody: corpo({ type: 'object', required: ['texto'], properties: { texto: { type: 'string', maxLength: 1000, description: 'na foto e no vídeo é a legenda e pode ficar vazio; áudio não se edita' } } }, { texto: 'Consigo buscar amanhã às 18h.' }), responses: { 200: ok('Mensagem editada (editada: true)', { type: 'object' }), 403: erro('Mensagem de outra pessoa ou conversa de outras pessoas'), 404: erro('Mensagem não encontrada'), 409: erro('Passou dos 15 minutos ou a mensagem foi apagada') } }, delete: { tags: ['Conversas'], summary: 'Apagar mensagem: para=mim (some só para você, qualquer mensagem) ou para=todos (a sua, até 2 dias depois; texto e foto saem)', security: login, parameters: [caminho('id', 'Id da conversa'), caminho('mensagemId', 'Id da mensagem'), { in: 'query', name: 'para', schema: { type: 'string', enum: ['mim', 'todos'] }, description: 'Padrão: mim' }], responses: { 200: ok('Apagada para todos (apagada: true)', { type: 'object' }), 204: { description: 'Apagada só para você' }, 403: erro('Mensagem de outra pessoa (para todos) ou conversa de outras pessoas'), 404: erro('Mensagem não encontrada'), 409: erro('Passou dos 2 dias para apagar para todos') } } },
+    '/api/conversas/{id}/fotos': { post: { tags: ['Conversas'], summary: 'Enviar fotos na conversa (multipart: fotos = até 5 imagens JPG, PNG ou WebP; texto = legenda opcional)', security: login, parameters: [caminho('id', 'Id')], requestBody: formulario({ fotos: arquivos(5, 'JPG, PNG ou WebP de até 8 MB cada'), texto: { type: 'string', maxLength: 1000, description: 'legenda (opcional), vai na última foto' } }, ['fotos']), responses: { 201: ok('Mensagens criadas, uma por foto', { type: 'object' }), 400: erro('Sem foto, arquivo inválido ou mais de 5 fotos'), 403: erro('Não participa da conversa') } } },
+    '/api/conversas/{id}/videos': { post: { tags: ['Conversas'], summary: 'Enviar um vídeo na conversa (multipart: video = MP4, MOV ou WebM de até 25 MB; texto = legenda opcional). O vídeo é guardado sem os dados do aparelho (lugar, data, marca e modelo)', security: login, parameters: [caminho('id', 'Id')], requestBody: formulario({ video: arquivo('MP4, MOV ou WebM de até 25 MB'), texto: { type: 'string', maxLength: 1000, description: 'legenda (opcional)' } }, ['video']), responses: { 201: ok('Mensagem criada com o vídeo', { type: 'object' }), 400: erro('Sem vídeo, arquivo inválido ou maior que 25 MB'), 403: erro('Não participa da conversa') } } },
     '/api/conversas/{id}/videos/{arquivo}': { get: { tags: ['Conversas'], summary: 'Assistir um vídeo da conversa (só quem participa; aceita Range para avançar sem baixar tudo)', security: login, parameters: [caminho('id', 'Id'), { in: 'path', name: 'arquivo', required: true, schema: { type: 'string' }, description: 'Nome do arquivo, ex.: <video>.mp4' }], responses: { 200: { description: 'Vídeo' }, 206: { description: 'Pedaço do vídeo' }, 403: erro('Não participa da conversa'), 404: erro('Vídeo não encontrado') } } },
-    '/api/conversas/{id}/audios': { post: { tags: ['Conversas'], summary: 'Enviar um áudio gravado na conversa (multipart: audio = WebM, OGG ou MP4 de até 5 MB e 2 minutos). O servidor converte para M4A, mede a duração e devolve as ondas: um caractere por barrinha, de "0" (silêncio) a "v" (fala alta)', security: login, parameters: [caminho('id', 'Id')], responses: { 201: ok('Mensagem criada com o áudio: audio = { url, segundos, ondas }', { type: 'object' }), 400: erro('Sem áudio, arquivo que não é áudio, mais curto que meio segundo, mais longo que 2 minutos ou maior que 5 MB'), 403: erro('Não participa da conversa') } } },
+    '/api/conversas/{id}/audios': { post: { tags: ['Conversas'], summary: 'Enviar um áudio gravado na conversa (multipart: audio = WebM, OGG ou MP4 de até 5 MB e 2 minutos). O servidor converte para M4A, mede a duração e devolve as ondas: um caractere por barrinha, de "0" (silêncio) a "v" (fala alta)', security: login, parameters: [caminho('id', 'Id')], requestBody: formulario({ audio: arquivo('WebM, OGG ou MP4 de até 5 MB, de meio segundo a 2 minutos') }, ['audio']), responses: { 201: ok('Mensagem criada com o áudio: audio = { url, segundos, ondas }', { type: 'object' }), 400: erro('Sem áudio, arquivo que não é áudio, mais curto que meio segundo, mais longo que 2 minutos ou maior que 5 MB'), 403: erro('Não participa da conversa') } } },
     '/api/conversas/{id}/audios/{arquivo}': { get: { tags: ['Conversas'], summary: 'Ouvir um áudio da conversa (só quem participa; aceita Range para avançar sem baixar tudo)', security: login, parameters: [caminho('id', 'Id'), { in: 'path', name: 'arquivo', required: true, schema: { type: 'string' }, description: 'Nome do arquivo, ex.: <audio>.m4a' }], responses: { 200: { description: 'Áudio M4A' }, 206: { description: 'Pedaço do áudio' }, 403: erro('Não participa da conversa'), 404: erro('Áudio não encontrado') } } },
     '/api/conversas/{id}/fotos/{arquivo}': { get: { tags: ['Conversas'], summary: 'Abrir uma foto da conversa (só quem participa)', security: login, parameters: [caminho('id', 'Id'), { in: 'path', name: 'arquivo', required: true, schema: { type: 'string' }, description: 'Nome do arquivo, ex.: <foto>-480.webp' }], responses: { 200: { description: 'Imagem WebP' }, 403: erro('Não participa da conversa'), 404: erro('Foto não encontrada') } } },
-    '/api/conversas/{id}/denuncia': { get: { tags: ['Conversas'], summary: 'A denúncia que eu fiz nesta conversa (ou null)', security: login, parameters: [caminho('id', 'Id')], responses: { 200: ok('Denúncia', { type: 'object' }) } }, post: { tags: ['Conversas'], summary: 'Denunciar a outra pessoa da conversa (motivo: golpe, ofensa, spam, proibido, perfil_falso ou outro)', security: login, parameters: [caminho('id', 'Id')], responses: { 201: ok('Denúncia', { type: 'object' }), 409: erro('Já denunciou esta conversa') } } },
-    '/api/avaliacoes/conversas/{id}': { post: { tags: ['Avaliações'], summary: 'Avaliar o vendedor (comprador, após a venda e depois de conversarem)', security: login, parameters: [caminho('id', 'Id da conversa')], responses: { 201: ok('Avaliação', { type: 'object' }), 409: erro('Antes da venda, sem conversa ou repetida') } } },
+    '/api/conversas/{id}/denuncia': { get: { tags: ['Conversas'], summary: 'A denúncia que eu fiz nesta conversa (ou null)', security: login, parameters: [caminho('id', 'Id')], responses: { 200: ok('Denúncia', { type: 'object' }) } }, post: { tags: ['Conversas'], summary: 'Denunciar a outra pessoa da conversa (uma vez por conversa). A pessoa não é avisada; com 3 pessoas diferentes a conta fica bloqueada até a equipe revisar', security: login, parameters: [caminho('id', 'Id')], requestBody: denunciaDePessoa({ motivo: 'golpe', descricao: 'Pediu pagamento adiantado por Pix.' }), responses: { 201: ok('Denúncia', { type: 'object' }), 400: E400, 401: E401, 403: FORA_DA_CONVERSA, 404: SEM_CONVERSA, 409: erro('Já denunciou esta conversa', { erro: 'Você já denunciou esta conversa. A denúncia está em análise.', codigo: 'CONFLITO', status: 409 }) } } },
+    '/api/avaliacoes/conversas/{id}': { post: { tags: ['Avaliações'], summary: 'Avaliar o vendedor (comprador, após a venda e depois de conversarem)', security: login, parameters: [caminho('id', 'Id da conversa')], requestBody: corpo({ type: 'object', required: ['nota'], properties: { nota: { type: 'integer', minimum: 1, maximum: 5 }, qualidades: { type: 'array', items: { type: 'string', enum: ['respondeu_rapido', 'como_anunciado', 'pontual', 'educado', 'negociacao_facil'] }, description: 'pontos fortes (opcional)' }, comentario: { type: 'string', maxLength: 300, nullable: true } } }, { nota: 5, qualidades: ['pontual', 'educado'], comentario: 'Entrega combinada e produto conferido.' }), responses: { 201: ok('Avaliação', { type: 'object', properties: { avaliacao: { type: 'object' } } }), 400: E400, 401: E401, 403: erro('Só quem comprou avalia', { erro: 'Somente quem comprou pode avaliar esta negociação.', codigo: 'SEM_PERMISSAO', status: 403 }), 404: SEM_CONVERSA, 409: erro('Antes da venda, sem conversa ou repetida', { erro: 'Você já enviou uma avaliação para esta negociação.', codigo: 'CONFLITO', status: 409 }) } } },
     '/api/avaliacoes/usuarios/{id}': { get: { tags: ['Avaliações'], summary: 'Avaliações recebidas por um usuário', parameters: [caminho('id', 'Id')], responses: { 200: ok('Avaliações', { type: 'object' }) } } },
-    '/api/favoritos': { get: { tags: ['Favoritos'], summary: 'Meus favoritos', security: login, responses: { 200: ok('Favoritos', { type: 'object' }) } } },
+    '/api/favoritos': { get: { tags: ['Favoritos'], summary: 'Meus favoritos', security: login, parameters: [query('categoria_id', { type: 'integer' }, 'Categoria'), query('ordenar', { type: 'string', enum: ['recentes', 'menor_preco', 'maior_preco'] }, 'Padrão: recentes'), ...paginacao(12)], responses: { 200: ok('Favoritos', { type: 'object' }), 400: E400, 401: E401 } } },
     '/api/perfil': {
       get: { tags: ['Perfil e login'], summary: 'Meu perfil (com membro desde e último acesso)', security: login, responses: { 200: ok('Perfil', { type: 'object' }) } },
       put: {
@@ -442,6 +523,7 @@ export const especificacao = {
     '/api/anuncios/{id}/fotos': {
       post: {
         tags: ['Anúncios'], summary: 'Acrescentar fotos (só o dono; multipart: fotos = JPG, PNG ou WebP de até 8 MB; no máximo 8 por anúncio)', security: login, parameters: [caminho('id', 'Id do anúncio')],
+        requestBody: formulario({ fotos: arquivos(8, 'JPG, PNG ou WebP de até 8 MB cada') }, ['fotos']),
         responses: { 200: ok('Anúncio com as fotos novas', { type: 'object' }), 400: E400, 401: E401, 403: E403, 404: E404 },
       },
     },
@@ -465,12 +547,12 @@ export const especificacao = {
     '/api/conversas/{id}': { delete: { tags: ['Conversas'], summary: 'Excluir a conversa da minha lista (a outra pessoa continua com a dela; quando as duas excluem, as fotos e os vídeos saem do disco)', security: login, parameters: [caminho('id', 'Id da conversa')], responses: { 204: { description: 'Excluída' }, 401: E401, 403: E403, 404: E404 } } },
     '/api/avaliacoes/minhas': { get: { tags: ['Avaliações'], summary: 'As avaliações que eu recebi e as que eu fiz', security: login, responses: { 200: ok('Avaliações', { type: 'object', properties: { usuario_id: { type: 'integer' }, recebidas: { type: 'array', items: { type: 'object' } }, feitas: { type: 'array', items: { type: 'object' } } } }), 401: E401 } } },
     '/api/perfil/foto': {
-      put: { tags: ['Perfil e login'], summary: 'Trocar a foto de perfil (multipart: foto = JPG, PNG ou WebP de até 5 MB). A foto antiga sai do disco', security: login, responses: { 200: ok('Perfil com a foto nova', { type: 'object' }), 400: E400, 401: E401 } },
+      put: { tags: ['Perfil e login'], summary: 'Trocar a foto de perfil (multipart: foto = JPG, PNG ou WebP de até 5 MB). A foto antiga sai do disco', security: login, requestBody: formulario({ foto: arquivo('JPG, PNG ou WebP de até 5 MB') }, ['foto']), responses: { 200: ok('Perfil com a foto nova', { type: 'object' }), 400: E400, 401: E401 } },
       delete: { tags: ['Perfil e login'], summary: 'Tirar a foto de perfil (o arquivo sai do disco)', security: login, responses: { 200: ok('Perfil sem foto', { type: 'object' }), 401: E401 } },
     },
     '/api/auth/sessao': { get: { tags: ['Perfil e login'], summary: 'Sessão atual (registra o acesso ao entrar)', responses: { 200: ok('Usuário ou null', { type: 'object' }) } } },
     '/api/auth/google': { post: { tags: ['Perfil e login'], summary: 'Login com Google (o servidor confere assinatura, validade, client id, emissor e e-mail verificado; abre a sessão deste aparelho; aparelho novo gera o aviso "Novo acesso"; conta bloqueada recebe 403 CONTA_BLOQUEADA com até quando)', requestBody: corpo({ type: 'object', properties: { credential: { type: 'string' } } }), responses: { 200: ok('Usuário', { type: 'object' }), 400: E400, 403: { description: 'CONTA_BLOQUEADA: comportamento suspeito, com a data em que o bloqueio acaba (token do Google inválido ou e-mail não verificado: 401)' } } } },
-    '/api/auth/logout': { post: { tags: ['Perfil e login'], summary: 'Sair deste aparelho: a sessão fecha no servidor (o cookie e qualquer cópia dele param de valer) e o tempo real dele cai. Com { push_endpoint }, desinscreve o aparelho', responses: { 204: { description: 'Saiu' } } } },
+    '/api/auth/logout': { post: { tags: ['Perfil e login'], summary: 'Sair deste aparelho: a sessão fecha no servidor (o cookie e qualquer cópia dele param de valer) e o tempo real dele cai. Com { push_endpoint }, desinscreve o aparelho', requestBody: corpoOpcional({ type: 'object', properties: { push_endpoint: { type: 'string', description: 'o endpoint da inscrição deste aparelho' } } }), responses: { 204: { description: 'Saiu' } } } },
     '/api/auth/confirmar': {
       post: {
         tags: ['Perfil e login'], summary: 'Confirmar que é você (o Google de novo, com a mesma conta e uma credencial de agora). Libera por 10 minutos, nesta sessão, o que pede CONFIRMACAO_NECESSARIA: excluir a conta, trocar o telefone e encerrar aparelhos', security: login,
@@ -499,6 +581,7 @@ const CONTEUDO_PROIBIDO = {
 }
 const COM_MODERACAO = [
   ['/api/anuncios', 'post'], ['/api/anuncios/{id}', 'put'], ['/api/anuncios/{id}/status', 'patch'], ['/api/anuncios/{id}/fotos', 'post'],
+  ['/api/anuncios/{id}/verificacao', 'post'],
   ['/api/conversas/{id}/mensagens', 'post'], ['/api/conversas/{id}/mensagens/{mensagemId}', 'patch'], ['/api/conversas/{id}/fotos', 'post'],
   ['/api/conversas/{id}/videos', 'post'], ['/api/conversas/{id}/programadas', 'post'], ['/api/perfil', 'put'], ['/api/perfil/foto', 'put'],
   ['/api/procuras', 'post'], ['/api/lista-compras', 'post'], ['/api/avaliacoes/conversas/{id}', 'post'],
