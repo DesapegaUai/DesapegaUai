@@ -83,7 +83,7 @@ describe('Banco e configuração', () => {
       'o banco deveria recusar subcategoria de outra categoria (Moda + Celulares)',
     )
     await assert.rejects(
-      db.query(`UPDATE usuario SET telefone = '(31) 99752-6486' WHERE id = 3`),
+      db.query(`UPDATE usuario SET telefone = '(31) 99999-0002' WHERE id = 3`),
       /ck_usuario_telefone/,
       'o banco deveria recusar telefone fora do formato só números',
     )
@@ -277,10 +277,10 @@ describe('Perfil', () => {
     try {
       const editado = await chamar('PUT', '/perfil', {
         cookie,
-        corpo: { telefone: '(31) 99752-6486', bio: '  Estudante da UFV  ', email: 'outro@example.com' },
+        corpo: { telefone: '(31) 99999-0002', bio: '  Estudante da UFV  ', email: 'outro@example.com' },
       })
       assert.equal(editado.status, 200)
-      assert.equal(editado.dados.telefone, '31997526486')
+      assert.equal(editado.dados.telefone, '31999990002')
       assert.equal(editado.dados.bio, 'Estudante da UFV')
       assert.equal(editado.dados.email, 'usuario.teste@example.com')
 
