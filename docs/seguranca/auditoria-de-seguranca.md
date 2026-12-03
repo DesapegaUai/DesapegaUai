@@ -1,6 +1,6 @@
 # Auditoria de segurança e testes do DesapegaUai
 
-Conferência feita em 21/11/2026, na versão que vai para o GitHub, e atualizada em 24/11/2026 com o áudio no chat (cenários IDOR-20, IDOR-21, UPL-10 a UPL-15 e IMG-10) e com a varredura de dados sensíveis no site (PRV-07 a PRV-09).
+Conferência feita em 21/11/2026, na versão que vai para o GitHub, e atualizada em 24/11/2026 com o áudio no chat (cenários IDOR-20, IDOR-21, UPL-10 a UPL-15 e IMG-10) e com a varredura de dados sensíveis no site (PRV-07 a PRV-09). Em 29/11/2026 entraram as seções 3.1.1 e 3.1.2. Em 03/12/2026 os testes automáticos da API e do navegador (Chrome) foram rodados de novo; os outros resultados continuam os das datas indicadas.
 
 Este documento registra o que foi testado, o que foi aprovado e quais riscos ainda existem antes de publicar a plataforma. Cada cenário tem identificação, objetivo, requisição, resultado esperado, resultado obtido, evidência e status.
 
@@ -27,12 +27,14 @@ Um aviso importante: os números abaixo mostram que os cenários definidos passa
 | Outras conferências | Resultado |
 | --- | --- |
 | SQL injection | 1.441 pedidos de ataque, nenhuma injeção funcionou |
-| Testes automáticos da API (`npm test`) | 287 de 287 aprovados, em 29 arquivos |
-| Testes de navegador (`npm run e2e`, Chrome) | 50 de 50 aprovados |
-| Outros navegadores (seção 5) | 50 de 50 no Edge, no tablet e no celular Android; 48 de 50 no Firefox; 47 de 50 no WebKit e no iPhone (os que ficam de fora são limites do navegador de teste, explicados na seção 5) |
+| Testes automáticos da API (`npm test`, 03/12/2026) | 467 de 467 aprovados, em 42 arquivos |
+| Testes de navegador (`npm run e2e`, Chrome, 03/12/2026) | 101 de 101 aprovados |
+| Outros navegadores (seção 5, rodada de 24/11) | 50 de 50 no Edge, no tablet e no celular Android; 48 de 50 no Firefox; 47 de 50 no WebKit e no iPhone (os que ficam de fora são limites do navegador de teste, explicados na seção 5) |
 | Tempo de resposta (seção 7) | 24 rotas, 29 telas e 13 ações dentro do limite |
 | Verificação do código do site (`npm run lint` e `npm run build`) | Sem erros |
-| Dependências com falha conhecida (`npm audit`) | Nenhuma, na API e no site |
+| Dependências com falha conhecida (`npm audit`, 24/11/2026) | Nenhuma, na API e no site |
+
+Os 28 casos das seções 3.1.1 e 3.1.2 (proteção de conta e segurança dos anúncios) são conferidos pelos testes automáticos e não entram nos 115 da tabela.
 
 ## 2. Como os testes foram feitos
 
@@ -1073,6 +1075,8 @@ SQL injection e IDOR são problemas diferentes. A API pode estar protegida contr
 
 Os testes de navegador abrem o site de verdade, ligado em uma API de verdade, e fazem o caminho do usuário: buscar por proximidade, trocar a distância, usar sem GPS, publicar anúncio com foto, conversar entre duas contas ao mesmo tempo, receber aviso, perder a conexão e voltar, publicar pedido no Procura-se e reservar anúncio.
 
+Resultado da rodada de 24/11/2026, com os 50 testes que existiam nessa data. Em 03/12/2026 só o Chrome foi rodado de novo, com 101 de 101 aprovados.
+
 | Navegador | Resultado |
 | --- | --- |
 | Chrome | 50 de 50 |
@@ -1091,7 +1095,7 @@ Falhas reais que os outros navegadores mostraram e que foram corrigidas no site:
 
 ## 6. Testes automáticos da API
 
-São 287 testes em 29 arquivos, na pasta `backend/test`. Cobrem login, perfil, anúncios, rascunho, favoritos, busca, localização, conversas, chat em tempo real, fotos do chat, áudio do chat (conversão para M4A, duração, ondas, quem pode ouvir, recusas e apagar), avaliações, denúncias, notificações, Procura-se, compromisso nas entregas, tag de transporte, status reservado, selo de vínculo acadêmico, segurança, falha do banco e exclusão de imagens.
+São 467 testes em 42 arquivos, na pasta `backend/test` (todos aprovados em 03/12/2026). Cobrem login, perfil, anúncios, rascunho, favoritos, busca, localização, conversas, chat em tempo real, fotos do chat, áudio do chat (conversão para M4A, duração, ondas, quem pode ouvir, recusas e apagar), avaliações, denúncias, notificações, Procura-se, compromisso nas entregas, tag de transporte, status reservado, selo de vínculo acadêmico, segurança, falha do banco e exclusão de imagens. Desde 25/11 também cobrem comparador e lista de compras, mensagem programada, fixar, sugestão e queda de preço, moderação de texto e imagem, denúncia de anúncio e de perfil, busca com erro de digitação, sessões por aparelho, análise de risco e verificação de posse.
 
 Os testes de exclusão de imagens (`exclusao-de-imagens.test.js`) incluem dois casos que a auditoria por fora não consegue provocar:
 
@@ -1146,14 +1150,14 @@ Observações:
 - A tela Entrar é a mais demorada (1166 ms na cópia de testes e 2385 ms no endereço de desenvolvimento) porque carrega o botão do Google, que vem de fora. Na cópia de testes o Google recusa o botão com HTTP 403, porque o endereço temporário não está cadastrado. No endereço de desenvolvimento o botão carrega normalmente.
 - As telas Início, Busca e Mapa cancelam um pedido e fazem de novo quando a cidade do visitante é definida. Não causa erro nem atraso visível, mas é um pedido a mais.
 - A publicação com 3 fotos grandes leva alguns segundos porque a API gera 3 tamanhos de cada foto. O botão do formulário mostra que está enviando.
-- O site foi medido em modo de desenvolvimento. A versão final (`npm run build`) tem 213 kB de JavaScript e 39 kB de CSS compactados.
+- O site foi medido em modo de desenvolvimento. A versão de 30/11 (`npm run build`) tem 283 kB de JavaScript e 72 kB de CSS compactados no arquivo principal.
 - Tudo foi medido neste computador. Na internet entra o tempo da rede, que aqui é zero.
 
 ## 8. Defeitos encontrados e corrigidos
 
 | Defeito | Como aparecia | Correção |
 | --- | --- | --- |
-| O token continuava valendo depois de sair da conta | Quem tivesse copiado o cookie usava a conta até o token vencer | Cada conta tem um número de sessão. Sair da conta troca o número e os tokens antigos param de valer |
+| O token continuava valendo depois de sair da conta | Quem tivesse copiado o cookie usava a conta até o token vencer | Sair da conta encerra a sessão, e o token dela para de valer. Desde 29/11 cada aparelho tem a própria sessão no banco (seção 3.1.1) |
 | O chat em tempo real ignorava a saída da conta (29/11) | A conexão aberta com um cookie copiado continuava recebendo e mandando mensagens depois que a dona saía | Sessões no banco; sair, encerrar o aparelho ou o bloqueio derrubam a conexão na hora, o login vencido derruba no horário e a conexão confere a sessão de minuto em minuto e antes de cada mensagem |
 | Excluir a conta pedia só o texto EXCLUIR (29/11) | Quem pegasse o cookie apagava a conta de outra pessoa | Pede o Google de novo (mesma conta) quando o login tem mais de 10 minutos |
 | Um link em outro site marcava mensagens como lidas | Abrir a lista de mensagens por um link de fora mudava o estado da conversa | A API recusa navegação vinda de outro site (HTTP 403) |
@@ -1174,7 +1178,7 @@ Nenhum cenário ficou reprovado. Mesmo assim, estes pontos não foram cobertos o
 6. **A conferência de fotos é manual.** `npm run fotos -- --apagar` precisa ser rodado de tempos em tempos. Ela não roda sozinha de propósito: com o banco errado no `.env`, toda foto pareceria sem registro.
 7. **As fotos ficam no disco do servidor.** O servidor faz uma cópia do banco e das fotos todo dia (`servidor/copia-de-seguranca.sh`), mas ela fica na mesma máquina. Se a hospedagem cair, só se salva a cópia que tiver sido baixada para outro computador.
 8. **A documentação da API (`/api/docs`) é pública.** Ela mostra só as rotas, sem dados. Se a equipe preferir, dá para desligar em produção.
-9. **Denúncias sem tela de administração.** Elas ficam gravadas no banco, mas ninguém é avisado. Alguém precisa olhar a tabela.
+9. **Denúncias sem tela de administração.** Elas ficam gravadas no banco, e a equipe revisa com `npm run denuncias` e `npm run bloqueios`. Ninguém da equipe é avisado sozinho: alguém precisa rodar os comandos. Com 3 pessoas denunciando, o anúncio sai da busca ou a conta é bloqueada sem depender da equipe.
 10. **Carga medida em um computador só.** 30 pedidos ao mesmo tempo, com os dados de exemplo. Não representa a hospedagem nem um banco com milhares de anúncios.
 11. **Aparelhos reais.** O Safari foi testado pelo motor WebKit no Windows. iPhone e Mac de verdade, e o GPS de um celular na rua, ainda não foram testados.
 12. **Celular e tablet testados por simulação.** O menu do celular, o sininho e as mensagens foram testados em telas simuladas de celular e tablet nos navegadores da seção 5; no aparelho de verdade, foram conferidos à mão.
