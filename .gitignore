@@ -34,3 +34,6 @@ desktop.ini
 # Relatórios dos testes de navegador
 frontend/e2e-relatorio/
 frontend/test-results/
+
+# Cópias de rascunho
+*.bak
