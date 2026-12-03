@@ -106,7 +106,7 @@ As fotos ficam em `/api/uploads/anuncios/<id do anúncio>/<arquivo>-400.webp` (e
 
 As fotos mandadas no chat são privadas: ficam em `backend/uploads-privados/` (fora da pasta pública) e só quem participa da conversa consegue abrir, por `GET /api/conversas/:id/fotos/<foto>-480.webp` (e `-1600`). O envio é `multipart/form-data` com até 5 imagens JPG, PNG ou WebP de até 8 MB no campo `fotos` e, se quiser, a legenda no campo `texto`. Cada foto vira uma mensagem com `foto: { pequena, grande }`.
 
-A denúncia (`POST /api/conversas/:id/denuncia`) recebe `{ motivo, descricao }`, com `motivo` em `golpe`, `ofensa`, `spam`, `proibido`, `perfil_falso` ou `outro` (em `outro` a `descricao` é obrigatória). Fica na tabela `denuncia` com a situação `aberta`; cada pessoa denuncia uma vez por conversa.
+A denúncia (`POST /api/conversas/:id/denuncia`) recebe `{ motivo, descricao }`, com `motivo` em `perfil_falso`, `foto_de_outro`, `golpe`, `suspeito`, `ofensa`, `spam`, `proibido`, `falsificado`, `roubado`, `enganoso` ou `outro` (em `outro` a `descricao` é obrigatória). Fica na tabela `denuncia` com a situação `aberta`; cada pessoa denuncia uma vez por conversa. A denúncia de perfil (`POST /api/usuarios/:id/denuncia`) usa os mesmos motivos.
 
 ## Caminho de uma requisição
 

@@ -92,12 +92,12 @@ Ele baixa a última versão do mesmo ramo, monta o site e reinicia a API. O banc
 Do computador, dá para rodar sem entrar no servidor (no PowerShell):
 
 ```powershell
-ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@desapegauai.com.br "sudo bash /opt/desapegauai/servidor/atualizar.sh"
+ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@20.69.91.127 "sudo bash /opt/desapegauai/servidor/atualizar.sh"
 ```
 
 - Para trocar de ramo (por exemplo, para a `main` depois do merge): `sudo RAMO=main bash /opt/desapegauai/servidor/atualizar.sh`
 - Quando o `schema.sql` mudar, acrescente `--banco` no fim. Ele roda o `npm run atualizar`, que ajusta as tabelas sem apagar dados.
-- Se o código foi instalado por arquivo (`CODIGO=`), a primeira atualização pelo GitHub é com o instalador: `sudo DOMINIO=desapegauai.com.br RAMO=main bash /opt/desapegauai/servidor/instalar.sh`
+- Se o código foi instalado por arquivo (`CODIGO=`), a primeira atualização pelo GitHub é com o instalador: `sudo DOMINIO=desapegauai.com.br REDIRECIONAR="www.desapegauai.com.br" RAMO=main bash /opt/desapegauai/servidor/instalar.sh`. O `REDIRECIONAR` vai em toda vez que o instalador roda: sem ele, o Caddy é refeito só com o domínio e o `www` sai do ar.
 
 ## Trocar o endereço do site
 
@@ -160,8 +160,8 @@ Na conta gratuita da Azure, o crédito inicial vale 30 dias. Enquanto a conta é
 O servidor faz sozinho uma cópia do banco e das fotos todo dia, por volta das 3h, e guarda as 7 mais novas em `/var/backups/desapegauai`. Se a hospedagem cair ou suspender a conta, essas cópias somem junto com o servidor. Por isso, de vez em quando, baixe uma para o computador (no PowerShell):
 
 ```powershell
-ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@desapegauai.com.br "sudo bash /opt/desapegauai/servidor/copia-de-seguranca.sh --para-baixar"
-scp -i $HOME\.ssh\desapegauai_oracle ubuntu@desapegauai.com.br:desapegauai-copia.tar.gz "$HOME\Documents\desapegauai-copia-$(Get-Date -Format yyyy-MM-dd).tar.gz"
+ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@20.69.91.127 "sudo bash /opt/desapegauai/servidor/copia-de-seguranca.sh --para-baixar"
+scp -i $HOME\.ssh\desapegauai_oracle ubuntu@20.69.91.127:desapegauai-copia.tar.gz "$HOME\Documents\desapegauai-copia-$(Get-Date -Format yyyy-MM-dd).tar.gz"
 ```
 
 Para fazer uma cópia na hora, no servidor: `sudo bash /opt/desapegauai/servidor/copia-de-seguranca.sh`.
