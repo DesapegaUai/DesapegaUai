@@ -92,7 +92,7 @@ Ele baixa a última versão do mesmo ramo, monta o site e reinicia a API. O banc
 Do computador, dá para rodar sem entrar no servidor (no PowerShell):
 
 ```powershell
-ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@20.69.91.127 "sudo bash /opt/desapegauai/servidor/atualizar.sh"
+ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@desapegauai.com.br "sudo bash /opt/desapegauai/servidor/atualizar.sh"
 ```
 
 - Para trocar de ramo (por exemplo, para a `main` depois do merge): `sudo RAMO=main bash /opt/desapegauai/servidor/atualizar.sh`
@@ -134,6 +134,23 @@ sudo bash /opt/desapegauai/servidor/remover-demonstracao.sh --confirmar
 
 O primeiro comando só mostra o que seria apagado. O segundo apaga essas três contas com os anúncios, as conversas, os favoritos e as fotos delas, como o "Excluir minha conta" do site. As contas criadas pelo login do Google não são tocadas.
 
+Para tirar anúncios de teste feitos com contas de verdade, use o número de cada anúncio (o primeiro comando só mostra, o segundo apaga e avisa quem anunciou):
+
+```bash
+sudo bash /opt/desapegauai/servidor/remover-anuncios.sh 13 16 17
+sudo bash /opt/desapegauai/servidor/remover-anuncios.sh 13 16 17 --confirmar
+```
+
+## Revisar denúncias e contas bloqueadas
+
+```bash
+cd /opt/desapegauai/backend
+sudo -u desapegauai npm run denuncias
+sudo -u desapegauai npm run bloqueios
+```
+
+Sem mais nada, os dois só listam. As opções para liberar, remover, bloquear e desbloquear estão no `backend/README.md`.
+
 ## Fim do período gratuito
 
 Na conta gratuita da Azure, o crédito inicial vale 30 dias. Enquanto a conta é de avaliação, o limite de gastos fica ligado e nada é cobrado no cartão. Para continuar com os serviços gratuitos de 12 meses, como a máquina pequena, a conta precisa ser convertida para **pagamento conforme o uso** antes desse prazo; o que passar do limite gratuito é cobrado no cartão. Os gastos aparecem no portal, em **Gerenciamento de Custos**. Antes do fim dos 12 meses, baixe uma cópia do banco e das fotos (veja "Cópia de segurança").
@@ -143,8 +160,8 @@ Na conta gratuita da Azure, o crédito inicial vale 30 dias. Enquanto a conta é
 O servidor faz sozinho uma cópia do banco e das fotos todo dia, por volta das 3h, e guarda as 7 mais novas em `/var/backups/desapegauai`. Se a hospedagem cair ou suspender a conta, essas cópias somem junto com o servidor. Por isso, de vez em quando, baixe uma para o computador (no PowerShell):
 
 ```powershell
-ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@20.69.91.127 "sudo bash /opt/desapegauai/servidor/copia-de-seguranca.sh --para-baixar"
-scp -i $HOME\.ssh\desapegauai_oracle ubuntu@20.69.91.127:desapegauai-copia.tar.gz "$HOME\Documents\desapegauai-copia-$(Get-Date -Format yyyy-MM-dd).tar.gz"
+ssh -i $HOME\.ssh\desapegauai_oracle ubuntu@desapegauai.com.br "sudo bash /opt/desapegauai/servidor/copia-de-seguranca.sh --para-baixar"
+scp -i $HOME\.ssh\desapegauai_oracle ubuntu@desapegauai.com.br:desapegauai-copia.tar.gz "$HOME\Documents\desapegauai-copia-$(Get-Date -Format yyyy-MM-dd).tar.gz"
 ```
 
 Para fazer uma cópia na hora, no servidor: `sudo bash /opt/desapegauai/servidor/copia-de-seguranca.sh`.
