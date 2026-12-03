@@ -46,7 +46,7 @@ GET {{api}}/perfil
 PUT {{api}}/perfil
 Content-Type: application/json
 
-{ "telefone": "(31) 99752-6486", "bio": "Testando a edição do perfil." }
+{ "telefone": "(31) 99999-0002", "bio": "Testando a edição do perfil." }
 
 ### nome curto demais (400)
 PUT {{api}}/perfil
